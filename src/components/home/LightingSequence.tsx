@@ -49,7 +49,7 @@ export function LightingSequence() {
         if (counter.current) counter.current.textContent = "0";
         const tl = gsap.timeline({
           defaults: { ease: "none" },
-          scrollTrigger: { trigger: root.current, start: "top top", end: "+=200%", scrub: 0.6, pin: true },
+          scrollTrigger: { trigger: root.current, start: "top top", end: "+=150%", scrub: true, pin: true, anticipatePin: 1 },
         });
         const led = q("[data-bulb='led']")[0];
         const warm = q("[data-bulb='warm']")[0];
@@ -71,7 +71,7 @@ export function LightingSequence() {
   );
 
   return (
-    <section ref={root} className="relative overflow-hidden bg-[#050608] text-white lg:h-screen">
+    <section ref={root} className="relative overflow-hidden bg-ink text-white lg:h-screen">
       <div data-room-led className="pointer-events-none absolute inset-0 opacity-0 [background:radial-gradient(ellipse_45%_60%_at_28%_45%,rgba(200,225,255,0.22),transparent_70%)] motion-reduce:opacity-100" />
       <div data-room-warm className="pointer-events-none absolute inset-0 opacity-0 [background:radial-gradient(ellipse_45%_60%_at_72%_45%,rgba(255,150,60,0.25),transparent_70%)] motion-reduce:opacity-100" />
 

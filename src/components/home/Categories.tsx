@@ -24,8 +24,9 @@ export function Categories() {
             trigger: root.current,
             start: "top top",
             end: () => `+=${distance()}`,
-            scrub: 0.6,
+            scrub: true,
             pin: true,
+            anticipatePin: 1,
             invalidateOnRefresh: true,
           },
         });

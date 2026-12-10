@@ -11,7 +11,7 @@ const items = [
 
 export function WhyWasi() {
   return (
-    <section className="bg-sand py-[clamp(5rem,12vw,9rem)]">
+    <section className="bg-paper pt-6 pb-[clamp(5rem,12vw,9rem)]">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <Reveal className="grid gap-12 lg:grid-cols-12">
           <div data-reveal className="lg:col-span-4">
@@ -22,7 +22,7 @@ export function WhyWasi() {
           </div>
           <ul className="grid gap-px overflow-hidden rounded-3xl border border-ink/10 bg-ink/10 sm:grid-cols-2 lg:col-span-8">
             {items.map(({ icon: Icon, t, d }) => (
-              <li key={t} data-reveal className="group bg-sand p-8 transition-colors duration-500 hover:bg-white">
+              <li key={t} data-reveal className="group bg-paper p-8 transition-colors duration-500 hover:bg-white">
                 <span className="grid size-12 place-items-center rounded-xl bg-ink text-white transition-colors duration-500 group-hover:bg-wasi">
                   <Icon className="size-6" />
                 </span>

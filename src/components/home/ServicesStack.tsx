@@ -30,7 +30,7 @@ export function ServicesStack() {
   );
 
   return (
-    <section ref={root} className="relative bg-paper py-[clamp(5rem,12vw,9rem)]">
+    <section ref={root} className="relative bg-paper pt-6 pb-[clamp(5rem,12vw,9rem)]">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <div className="max-w-2xl">
           <Eyebrow className="text-ink/60">Servicios</Eyebrow>

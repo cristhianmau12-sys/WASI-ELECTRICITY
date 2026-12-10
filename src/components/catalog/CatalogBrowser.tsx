@@ -33,7 +33,7 @@ export function CatalogBrowser({ initialCategory }: { initialCategory?: string }
 
   return (
     <div className="mx-auto max-w-7xl px-5 py-12 sm:px-8 sm:py-16">
-      <div className="sticky top-[4.25rem] z-30 -mx-5 bg-paper/90 px-5 py-4 backdrop-blur-xl sm:-mx-8 sm:px-8">
+      <div className="sticky top-[4.25rem] z-30 -mx-5 bg-paper/95 px-5 py-4 sm:-mx-8 sm:px-8">
         <label htmlFor="buscar" className="sr-only">
           Buscar productos
         </label>

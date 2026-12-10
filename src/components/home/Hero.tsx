@@ -40,13 +40,13 @@ export function Hero() {
 
         // 2. Al hacer scroll, la cámara entra al local
         const tl = gsap.timeline({
-          scrollTrigger: { trigger: root.current, start: "top top", end: "+=130%", scrub: 0.8, pin: true },
+          scrollTrigger: { trigger: root.current, start: "top top", end: "+=120%", scrub: true, pin: true, anticipatePin: 1 },
         });
         tl.to(q("[data-copy]"), { y: -140, opacity: 0, ease: "power2.in", duration: 0.35 }, 0)
           .to(q("[data-cue]"), { opacity: 0, duration: 0.1 }, 0)
-          .to(q("[data-facade]"), { scale: 4.2, y: "-8vh", ease: "power2.in", duration: 1 }, 0.05)
-          .to(q("[data-bg-glow]"), { opacity: 1, scale: 1.6, duration: 0.8 }, 0.1)
-          .to(q("[data-flash]"), { opacity: 1, duration: 0.15, ease: "power1.in" }, 0.9);
+          .to(q("[data-facade]"), { scale: 7, ease: "power1.in", duration: 1 }, 0.05)
+          .to(q("[data-bg-glow]"), { opacity: 1, duration: 0.6 }, 0.1)
+          .to(q("[data-flash]"), { opacity: 1, duration: 0.45, ease: "none" }, 0.6);
       });
     },
     { scope: root },
@@ -105,7 +105,7 @@ export function Hero() {
         </div>
       </div>
 
-      <div data-facade className="absolute inset-x-0 bottom-[clamp(3.5rem,9vh,6rem)] origin-[50%_72%] will-change-transform">
+      <div data-facade className="absolute inset-x-0 bottom-[clamp(3.5rem,9vh,6rem)] origin-[50%_66%] will-change-transform">
         <Facade />
       </div>
 
@@ -116,7 +116,7 @@ export function Hero() {
         </span>
       </div>
 
-      <div data-flash className="pointer-events-none absolute inset-0 z-20 bg-paper opacity-0" />
+      <div data-flash className="pointer-events-none absolute inset-0 z-20 bg-[radial-gradient(circle_at_50%_60%,#fff6e6_0%,var(--color-paper)_60%)] opacity-0" />
     </section>
   );
 }

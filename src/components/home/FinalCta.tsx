@@ -16,7 +16,7 @@ export function FinalCta() {
       const mm = gsap.matchMedia();
       mm.add(MQ.motion, () => {
         const tl = gsap.timeline({
-          scrollTrigger: { trigger: root.current, start: "top 75%", end: "top 15%", scrub: 0.8 },
+          scrollTrigger: { trigger: root.current, start: "top 75%", end: "top 15%", scrub: true },
         });
         tl.fromTo("[data-house] [data-draw]", { strokeDasharray: 140, strokeDashoffset: 140 }, { strokeDashoffset: 0, ease: "none", duration: 1 })
           .fromTo("[data-house] [data-bolt]", { opacity: 0, scale: 0.4, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.4 }, 0.8)
@@ -27,7 +27,7 @@ export function FinalCta() {
   );
 
   return (
-    <section ref={root} className="relative overflow-hidden bg-ink py-[clamp(5rem,12vw,9rem)] text-white">
+    <section ref={root} className="relative overflow-hidden bg-ink pt-6 pb-[clamp(5rem,12vw,9rem)] text-white">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <div className="flex flex-col items-center text-center">
           <div className="relative">

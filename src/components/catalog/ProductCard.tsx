@@ -40,12 +40,12 @@ export function ProductCard({ product, priority }: { product: Product; priority?
   };
 
   return (
+    <div data-reveal className="flex">
     <article
       ref={card}
-      data-reveal
       onPointerMove={onMove}
       onPointerLeave={onLeave}
-      className="group relative flex flex-col overflow-hidden rounded-3xl border border-ink/10 bg-white transition-[transform,box-shadow] duration-300 [transform:perspective(900px)_rotateX(var(--rx,0))_rotateY(var(--ry,0))] hover:shadow-[0_30px_70px_-35px_rgba(10,12,15,0.45)]"
+      className="group relative flex w-full flex-col overflow-hidden rounded-3xl border border-ink/10 bg-white transition-[transform,box-shadow] duration-300 [transform:perspective(900px)_rotateX(var(--rx,0))_rotateY(var(--ry,0))] hover:shadow-[0_30px_70px_-35px_rgba(10,12,15,0.45)]"
     >
       <Link href={`/producto/${product.slug}`} className="relative block aspect-[4/3] overflow-hidden bg-sand" aria-label={`Ver ${product.name}`}>
         {product.image ? (
@@ -105,5 +105,6 @@ export function ProductCard({ product, priority }: { product: Product; priority?
         </p>
       </div>
     </article>
+    </div>
   );
 }

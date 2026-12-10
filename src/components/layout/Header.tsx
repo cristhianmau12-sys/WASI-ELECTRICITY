@@ -42,7 +42,7 @@ export function Header() {
       </a>
       <header
         className={`fixed inset-x-0 top-0 z-[66] transition-all duration-500 ${
-          scrolled || menu ? "bg-ink/85 py-3 shadow-[0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-xl" : "bg-transparent py-5"
+          scrolled || menu ? "bg-ink/95 py-3 shadow-[0_1px_0_rgba(255,255,255,0.06)]" : "bg-transparent py-5"
         }`}
       >
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">

@@ -27,9 +27,10 @@ export function SolarSequence() {
           scrollTrigger: {
             trigger: root.current,
             start: "top top",
-            end: isDesktop ? "+=260%" : "+=200%",
-            scrub: 0.7,
+            end: isDesktop ? "+=200%" : "+=160%",
+            scrub: true,
             pin: true,
+            anticipatePin: 1,
           },
         });
         const stepEls = gsap.utils.toArray<HTMLElement>("[data-step]");
