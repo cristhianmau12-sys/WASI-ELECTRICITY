@@ -16,6 +16,7 @@ npm install
 npm run dev      # http://localhost:3000
 npm run build    # compilación de producción
 npm start
+node scripts/build-preview.mjs   # vista previa estática en ./preview, servible desde cualquier ruta
 ```
 
 ## Dónde se editan los contenidos
