@@ -5,8 +5,8 @@ import { Eyebrow } from "@/components/ui/Button";
 import { gsap, MQ, useGSAP } from "@/components/motion/gsap";
 
 const text =
-  "Somos tu destino para soluciones eléctricas confiables en Shushufindi. Ofrecemos atención cordial, asistencia técnica profesional y una amplia selección de productos de calidad.";
-const highlight = new Set(["confiables", "cordial,", "técnica", "profesional", "calidad."]);
+  "Material eléctrico, iluminación LED y energía solar en Shushufindi. Asesoría técnica e instalación por personal calificado.";
+const highlight = new Set(["eléctrico,", "LED", "solar", "calificado."]);
 
 export function Manifesto() {
   const root = useRef<HTMLElement>(null);
@@ -30,7 +30,7 @@ export function Manifesto() {
   );
 
   return (
-    <section ref={root} className="relative bg-paper pt-[clamp(5rem,14vw,11rem)] pb-[clamp(4rem,10vw,8rem)]">
+    <section ref={root} className="relative bg-paper pt-[clamp(3.5rem,8vw,6.5rem)] pb-[clamp(2.5rem,5vw,4rem)]">
       <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-12">
         <div className="lg:col-span-3">
           <Eyebrow className="text-ink/60">Quiénes somos</Eyebrow>

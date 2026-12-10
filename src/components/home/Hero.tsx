@@ -6,7 +6,6 @@ import { Button, Eyebrow } from "@/components/ui/Button";
 import { Magnetic } from "@/components/motion/Magnetic";
 import { gsap, MQ, useGSAP } from "@/components/motion/gsap";
 import { waLink } from "@/lib/whatsapp";
-import { photoSrc } from "@/data/photos";
 
 export function Hero() {
   const root = useRef<HTMLElement>(null);
@@ -18,7 +17,7 @@ export function Hero() {
       const door = q("[data-door]")[0] as HTMLElement;
       const facade = q("[data-facade]")[0] as HTMLElement;
       const portal = q("[data-portal]")[0] as HTMLElement;
-      const portalImg = portal.querySelector("img")!;
+      const inside = q("[data-inside]")[0] as HTMLElement;
 
       /** Posición de un elemento respecto de la sección, sin transforms (offsets de layout). */
       const offset = (el: HTMLElement) => {
@@ -117,7 +116,7 @@ export function Hero() {
           )
           // El interior se acerca más despacio que el marco: sensación de profundidad.
           .fromTo(
-            portalImg,
+            inside,
             {
               scale: 0.42,
               transformOrigin: () => {
@@ -128,9 +127,9 @@ export function Hero() {
             { scale: 1, ease: "power2.in", duration: 1 },
             0.08,
           )
-          .fromTo(q("[data-portal-shade]"), { opacity: 0 }, { opacity: 1, duration: 0.25 }, 0.95)
+          .fromTo(q("[data-portal-shade]"), { opacity: 0 }, { opacity: 1, duration: 0.22 }, 0.92)
           .fromTo(q("[data-welcome] > *"), { y: 30, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.05, duration: 0.2 }, 1.0)
-          .to({}, { duration: 0.15 });
+          .to({}, { duration: 0.05 });
       });
 
       return () => {
@@ -207,18 +206,32 @@ export function Hero() {
 
       {/* Interior del local: se ve solo a través de la vitrina y crece hasta llenar la pantalla */}
       <div data-portal className="pointer-events-none absolute inset-0 z-[5]" style={{ clipPath: "inset(50%)" }}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={photoSrc("story-mostrador")}
-          srcSet={`${photoSrc("story-mostrador", "800")} 800w, ${photoSrc("story-mostrador")} 851w`}
-          sizes="100vw"
-          alt=""
-          className="absolute inset-0 h-full w-full object-cover"
-        />
-        <span data-portal-shade className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,12,15,0.15)_0%,rgba(10,12,15,0.35)_55%,rgba(10,12,15,0.92)_100%)] opacity-0" />
-        <div data-welcome className="absolute inset-x-0 bottom-[12%] mx-auto max-w-7xl px-5 text-white sm:px-8">
-          <p className="font-mono text-xs uppercase tracking-[0.3em] text-white/75">Bienvenido a WASI</p>
-          <p className="mt-3 max-w-3xl font-wide text-[clamp(2rem,5.6vw,4.8rem)] font-black leading-[0.95]">
+        {/* Interior blanco iluminado, como en la foto real del local */}
+        <div data-inside className="absolute inset-0 bg-[linear-gradient(180deg,#e9ecef_0%,#f7f8f9_16%,#f3f4f5_70%,#d9dde1_100%)]">
+          <span className="absolute inset-x-0 top-0 h-[13%] bg-[linear-gradient(180deg,#dfe3e7,#eef0f2)]" />
+          {[18, 50, 82].map((x) => (
+            <span
+              key={x}
+              className="absolute top-[5%] h-[1.4%] w-[22%] -translate-x-1/2 rounded-full bg-white shadow-[0_0_30px_10px_rgba(255,255,255,0.9),0_0_80px_30px_rgba(220,235,255,0.6)]"
+              style={{ left: `${x}%` }}
+            />
+          ))}
+          {/* Estanterías del fondo */}
+          <span className="absolute left-[6%] right-[6%] top-[19%] bottom-[34%] bg-[linear-gradient(180deg,#cfd4d9,#e4e7ea)] shadow-[inset_0_0_0_6px_#b9bfc6]" />
+          <span className="absolute left-[7%] right-[7%] top-[21%] bottom-[36%] bg-[repeating-linear-gradient(180deg,transparent_0_22%,#9ba2aa_22%_24.5%)]" />
+          <span className="absolute left-[7%] right-[7%] top-[21%] bottom-[36%] opacity-90 bg-[repeating-linear-gradient(90deg,#2f6fd6_0_3.2%,#f4f4f4_3.2%_5%,#e2561c_5%_8.4%,#d4d7db_8.4%_10%,#2b2f36_10%_12.2%,#f4f4f4_12.2%_13.4%,#f2b21b_13.4%_15.8%,#fff_15.8%_17%,#2a9d5c_17%_19%,#e6e8eb_19%_21%)] [mask-image:repeating-linear-gradient(180deg,transparent_0_5%,#000_5%_20%,transparent_20%_25%)]" />
+          {/* Mostrador */}
+          <span className="absolute left-[18%] right-[18%] bottom-[15%] h-[20%] bg-[linear-gradient(180deg,#3a3f47,#23272d)] shadow-[0_30px_60px_-20px_rgba(0,0,0,0.5)]" />
+          <span className="absolute left-[18%] right-[18%] bottom-[35%] h-[1.6%] bg-wasi" />
+          <span className="absolute left-[20%] right-[20%] bottom-[18%] h-[12%] bg-[repeating-linear-gradient(90deg,rgba(255,255,255,0.12)_0_24%,transparent_24%_25%)]" />
+          {/* Piso */}
+          <span className="absolute inset-x-0 bottom-0 h-[15%] bg-[linear-gradient(180deg,#cdd2d7,#e9ecef)]" />
+          <span className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_20%,rgba(255,255,255,0.55),transparent_60%)]" />
+        </div>
+        <span data-portal-shade className="absolute inset-0 bg-paper opacity-0" />
+        <div data-welcome className="absolute inset-x-0 bottom-[8%] mx-auto max-w-7xl px-5 text-ink sm:px-8">
+          <p className="font-mono text-xs uppercase tracking-[0.3em] text-ink/55">Bienvenido a WASI Electricidad</p>
+          <p className="mt-3 max-w-3xl font-wide text-[clamp(2.2rem,6vw,5rem)] font-extrabold leading-[0.95]">
             Pasa, <span className="text-wasi">te asesoramos.</span>
           </p>
         </div>

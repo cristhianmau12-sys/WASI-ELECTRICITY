@@ -7,7 +7,7 @@ import { Reveal } from "@/components/motion/Reveal";
 export function Featured() {
   const featured = products.filter((p) => p.featured);
   return (
-    <section className="bg-paper pt-6 pb-[clamp(5rem,12vw,9rem)]">
+    <section className="bg-paper pt-6 pb-[clamp(3.5rem,7vw,6rem)]">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <Reveal className="flex flex-wrap items-end justify-between gap-6">
           <div data-reveal>

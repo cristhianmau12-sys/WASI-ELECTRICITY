@@ -32,11 +32,11 @@ export default function AboutPage() {
         crumbs={[{ href: "/nosotros", label: "Nosotros" }]}
       />
       <PhotoBand
-        photo="story-mostrador"
+        photo="cierre-pueblo"
         eyebrow="WASI Electricidad · Shushufindi"
         title={<>Soluciones eléctricas <span className="text-wasi">confiables.</span></>}
       />
-      <section className="bg-paper py-[clamp(5rem,12vw,9rem)]">
+      <section className="bg-paper py-[clamp(3.5rem,7vw,6rem)]">
         <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 sm:px-8 lg:grid-cols-2">
           <Reveal>
             <div data-reveal>
@@ -72,7 +72,7 @@ export default function AboutPage() {
           </Reveal>
         </div>
       </section>
-      <section className="bg-ink py-[clamp(5rem,12vw,9rem)] text-white">
+      <section className="bg-ink py-[clamp(3.5rem,7vw,6rem)] text-white">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="flex items-center gap-4">
             <WasiMark className="size-10 text-wasi" />

@@ -12,7 +12,7 @@ const items = [
 
 export function WhyWasi() {
   return (
-    <section className="bg-paper pt-6 pb-[clamp(5rem,12vw,9rem)]">
+    <section className="bg-paper pt-6 pb-[clamp(3.5rem,7vw,6rem)]">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <Reveal className="grid gap-12 lg:grid-cols-12">
           <div data-reveal className="lg:col-span-4">

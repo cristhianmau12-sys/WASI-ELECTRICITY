@@ -29,14 +29,14 @@ export function Facade() {
             data-fascia
             className="relative flex h-[10.5cqw] items-center overflow-hidden bg-[linear-gradient(180deg,#ff7a36_0%,#ef5a1c_40%,#d9481a_100%)] pl-[3.5%] pr-[2.5%] shadow-[0_0_120px_12px_rgba(242,96,28,0.45),inset_0_-0.5cqw_0_rgba(0,0,0,0.2),inset_0_0.25cqw_0_rgba(255,255,255,0.3)]"
           >
-            <span className="font-wide whitespace-nowrap text-[6.8cqw] font-black leading-none tracking-[0.06em]">
+            <span className="font-sign whitespace-nowrap text-[6.8cqw] font-black leading-none tracking-[0.06em]">
               {wasi.map((l, i) => (
                 <span key={i} data-letter className="neon-cool inline-block">
                   {l}
                 </span>
               ))}
             </span>
-            <span className="ml-[8%] font-wide whitespace-nowrap text-[2.6cqw] font-extrabold leading-none tracking-[0.12em]">
+            <span className="ml-[8%] font-sign whitespace-nowrap text-[2.6cqw] font-extrabold leading-none tracking-[0.12em]">
               {elec.map((l, i) => (
                 <span key={i} data-letter className="neon-cool inline-block">
                   {l}

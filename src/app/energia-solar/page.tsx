@@ -46,7 +46,7 @@ export default function SolarPage() {
         title={<>Instalado por <span className="text-wasi">personal calificado.</span></>}
       />
       <SolarSequence />
-      <section className="bg-paper py-[clamp(5rem,12vw,9rem)]">
+      <section className="bg-paper py-[clamp(3.5rem,7vw,6rem)]">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <Reveal>
             <div data-reveal>

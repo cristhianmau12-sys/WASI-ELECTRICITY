@@ -15,6 +15,7 @@
   --color-whatsapp: #25d366;
 
   --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 
@@ -46,7 +47,14 @@
   }
 }
 
+/* Títulos: Plus Jakarta Sans, sobria y técnica */
 @utility font-wide {
+  font-family: var(--font-heading);
+  letter-spacing: -0.025em;
+}
+
+/* Solo para el rótulo y el logo: la letra ancha del letrero real */
+@utility font-sign {
   font-family: var(--font-display);
   font-stretch: 125%;
   font-variation-settings: "wdth" 125;

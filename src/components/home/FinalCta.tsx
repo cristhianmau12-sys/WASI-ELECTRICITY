@@ -29,13 +29,13 @@ export function FinalCta() {
   );
 
   return (
-    <section ref={root} className="relative overflow-hidden bg-ink pb-[clamp(5rem,12vw,9rem)] text-white">
+    <section ref={root} className="relative overflow-hidden bg-ink pb-[clamp(3.5rem,7vw,6rem)] text-white">
       <div className="absolute inset-x-0 top-0 h-[min(46rem,95svh)]">
       <Photo id="cierre-pueblo" reveal={false} className="h-full">
         <span className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,12,15,0.35)_0%,rgba(10,12,15,0.25)_40%,#0a0c0f_100%)]" />
       </Photo>
       </div>
-      <div className="relative mx-auto max-w-7xl px-5 pt-[clamp(5rem,12vw,9rem)] sm:px-8">
+      <div className="relative mx-auto max-w-7xl px-5 pt-[clamp(3.5rem,7vw,6rem)] sm:px-8">
         <div className="flex flex-col items-center text-center">
           <div className="relative">
             <span data-house-halo className="absolute inset-0 -z-0 scale-150 rounded-full bg-wasi/40 blur-3xl" />

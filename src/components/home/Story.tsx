@@ -22,35 +22,35 @@ const blocks: Block[] = [
     eyebrow: "Asistencia técnica",
     title: (
       <>
-        Personal calificado <span className="text-wasi">para tu instalación.</span>
+        Asistencia técnica <span className="text-wasi">eléctrica.</span>
       </>
     ),
-    text: "Te orientamos sobre la solución correcta y realizamos el trabajo con la preparación adecuada, para que tu instalación quede segura.",
+    text: "Diagnóstico de tu necesidad, selección de materiales e instalación por personal calificado.",
     cta: { label: "Ver servicios", href: "/servicios" },
   },
   {
-    photo: "story-mostrador",
+    photo: "servicio-cotizacion",
     eyebrow: "Productos",
     title: (
       <>
-        Materiales de calidad, <span className="text-wasi">a la mano.</span>
+        Material eléctrico <span className="text-wasi">e iluminación.</span>
       </>
     ),
-    text: "Iluminación, energía solar y materiales eléctricos. Revisa el catálogo y consúltanos la disponibilidad antes de tu visita.",
+    text: "Iluminación LED, paneles solares y material para instalaciones. Consulta disponibilidad y precios por WhatsApp.",
     cta: { label: "Ver catálogo", href: "/catalogo" },
   },
   {
     photo: "story-casa-noche",
-    eyebrow: "Wasi significa casa",
+    eyebrow: "Hogar y negocio",
     title: (
       <>
-        La energía <span className="text-wasi">llega a casa.</span>
+        Energía confiable <span className="text-wasi">para tu casa.</span>
       </>
     ),
-    text: "Nuestro nombre viene del kichwa. Por eso nuestro símbolo es una casa con energía: trabajamos para que la tuya tenga luz confiable.",
+    text: "Te ayudamos a elegir la iluminación y el sistema solar adecuados para tu consumo.",
     cta: {
-      label: "Escríbenos",
-      href: waLink("Hola WASI Electricidad, quisiera hacer una consulta."),
+      label: "Consultar por WhatsApp",
+      href: waLink("Hola WASI Electricidad, quisiera asesoría para mi casa o negocio."),
       external: true,
     },
   },
@@ -79,8 +79,8 @@ export function Story() {
   );
 
   return (
-    <section ref={root} className="relative bg-paper pb-[clamp(5rem,12vw,10rem)]">
-      <div className="mx-auto max-w-7xl space-y-[clamp(5rem,12vw,10rem)] px-5 sm:px-8">
+    <section ref={root} className="relative bg-paper pb-[clamp(3.5rem,7vw,6rem)]">
+      <div className="mx-auto max-w-7xl space-y-[clamp(3rem,6vw,5rem)] px-5 sm:px-8">
         {blocks.map((b, i) => {
           const flip = i % 2 === 1;
           return (
@@ -89,16 +89,15 @@ export function Story() {
                 id={b.photo}
                 sizes="(min-width: 768px) 45vw, 100vw"
                 className={cn(
-                  "aspect-[4/5] md:col-span-6 lg:col-span-5",
-                  flip ? "md:order-1 lg:col-start-1" : "md:order-2 lg:col-start-8",
-                  i === 2 && "md:aspect-[3/4]",
-                )}
+                  "aspect-[4/3] md:col-span-6 md:aspect-[5/4]",
+                  flip ? "md:order-1" : "md:order-2",
+                                  )}
               />
               <div
                 data-st
                 className={cn(
-                  "md:col-span-6 lg:col-span-5",
-                  flip ? "md:order-2 lg:col-start-8" : "md:order-1 lg:col-start-1",
+                  "md:col-span-6 md:px-4 lg:px-10",
+                  flip ? "md:order-2" : "md:order-1",
                 )}
               >
                 <Eyebrow className="text-ink/55">{b.eyebrow}</Eyebrow>

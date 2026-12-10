@@ -27,7 +27,7 @@ export function Logo({ className, tone = "dark" }: { className?: string; tone?: 
         <WasiMark className="size-6" />
       </span>
       <span className="flex flex-col leading-none">
-        <span className={cn("font-wide text-[1.35rem] font-black tracking-tight", tone === "light" ? "text-white" : "text-ink")}>
+        <span className={cn("font-sign text-[1.35rem] font-black tracking-tight", tone === "light" ? "text-white" : "text-ink")}>
           WASI
         </span>
         <span className={cn("text-[0.6rem] font-semibold uppercase tracking-[0.32em]", tone === "light" ? "text-white/70" : "text-ink/60")}>
