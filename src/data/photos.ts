@@ -1,0 +1,22 @@
+/**
+ * Fotografías de ambiente (generadas con IA, sin marcas ni personas reconocibles).
+ * Reemplazar por fotos reales del local cuando el propietario las entregue.
+ * Cada foto existe en public/img/<id>-800.webp y public/img/<id>-full.webp.
+ */
+export const photos = {
+  "story-tablero": { w: 851, h: 1068, alt: "Electricista con guantes ajustando un disyuntor en un tablero eléctrico" },
+  "story-mostrador": { w: 851, h: 1068, alt: "Estanterías con rollos de cable y materiales eléctricos" },
+  "story-casa-noche": { w: 864, h: 1152, alt: "Casa amazónica de madera iluminada al anochecer" },
+  "solar-techo": { w: 1344, h: 756, alt: "Paneles solares sobre un techo de zinc rodeado de palmeras" },
+  "solar-instalacion": { w: 851, h: 1068, alt: "Manos con guantes fijando la abrazadera de un panel solar" },
+  "luz-interior": { w: 1344, h: 756, alt: "Sala de una casa iluminada con luz LED cálida de noche" },
+  "servicio-solar": { w: 1152, h: 864, alt: "Técnico con arnés instalando paneles solares en un techo" },
+  "servicio-asistencia": { w: 1152, h: 864, alt: "Técnico midiendo un tomacorriente con un multímetro" },
+  "servicio-cotizacion": { w: 1152, h: 864, alt: "Lista de materiales anotada junto a cables y un foco LED" },
+  "cierre-pueblo": { w: 1493, h: 640, alt: "Calle de un pueblo amazónico iluminada de noche" },
+} as const;
+
+export type PhotoId = keyof typeof photos;
+
+const base = process.env.NEXT_PUBLIC_REL_ASSETS === "1" ? "" : "/";
+export const photoSrc = (id: PhotoId, size: "800" | "full" = "full") => `${base}img/${id}-${size}.webp`;

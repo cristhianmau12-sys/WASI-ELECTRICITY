@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { HandHeart, ShieldCheck, Wrench } from "lucide-react";
 import { PageHero } from "@/components/ui/PageHero";
+import { PhotoBand } from "@/components/home/PhotoBand";
 import { Facade } from "@/components/home/Facade";
 import { WasiMark } from "@/components/ui/Logo";
 import { Button, Eyebrow } from "@/components/ui/Button";
@@ -29,6 +30,11 @@ export default function AboutPage() {
         accent="desde Shushufindi."
         intro="Somos tu destino para soluciones eléctricas confiables en Shushufindi. Ofrecemos atención cordial, asistencia técnica profesional y una amplia selección de productos de calidad."
         crumbs={[{ href: "/nosotros", label: "Nosotros" }]}
+      />
+      <PhotoBand
+        photo="story-mostrador"
+        eyebrow="WASI Electricidad · Shushufindi"
+        title={<>Soluciones eléctricas <span className="text-wasi">confiables.</span></>}
       />
       <section className="bg-paper py-[clamp(5rem,12vw,9rem)]">
         <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 sm:px-8 lg:grid-cols-2">

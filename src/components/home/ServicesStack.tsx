@@ -4,7 +4,7 @@ import { SplitHeading } from "@/components/motion/SplitHeading";
 import { useRef } from "react";
 import { Check } from "lucide-react";
 import { services } from "@/data/services";
-import { Illustration } from "@/components/ui/Illustration";
+import { Photo } from "@/components/ui/Photo";
 import { Button, Eyebrow } from "@/components/ui/Button";
 import { gsap, MQ, useGSAP } from "@/components/motion/gsap";
 import { quoteRequest } from "@/lib/whatsapp";
@@ -69,12 +69,14 @@ export function ServicesStack() {
                     </Button>
                   </div>
                 </div>
-                <div className="relative hidden min-h-[22rem] place-items-center overflow-hidden bg-[radial-gradient(circle_at_60%_40%,rgba(242,96,28,0.35),transparent_60%),linear-gradient(160deg,#1c2027,#0a0c0f)] md:grid">
-                  <Illustration name={s.illustration} className="size-56 text-white/85" strokeWidth={1.4} />
-                  <span className="absolute bottom-5 right-6 font-wide text-[7rem] font-black leading-none text-white/[0.05]">
-                    0{i + 1}
-                  </span>
-                </div>
+                <Photo
+                  id={s.photo}
+                  reveal={false}
+                  sizes="(min-width: 768px) 50vw, 100vw"
+                  className="order-first aspect-[16/10] md:order-none md:aspect-auto md:min-h-[26rem]"
+                >
+                  <span className="absolute inset-0 bg-gradient-to-t from-ink/60 to-transparent md:bg-gradient-to-r md:from-ink/50" />
+                </Photo>
                 <span data-dim aria-hidden="true" className="pointer-events-none absolute inset-0 bg-ink opacity-0" />
               </article>
             </div>

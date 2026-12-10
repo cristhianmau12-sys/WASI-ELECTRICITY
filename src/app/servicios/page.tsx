@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Check } from "lucide-react";
 import { PageHero } from "@/components/ui/PageHero";
 import { services } from "@/data/services";
-import { Illustration } from "@/components/ui/Illustration";
+import { Photo } from "@/components/ui/Photo";
 import { Button } from "@/components/ui/Button";
 import { Reveal } from "@/components/motion/Reveal";
 import { quoteRequest } from "@/lib/whatsapp";
@@ -27,15 +27,14 @@ export default function ServicesPage() {
       <div className="mx-auto max-w-7xl space-y-6 px-5 py-16 sm:px-8 sm:py-24">
         {services.map((s, i) => (
           <Reveal key={s.slug} as="section" className="grid overflow-hidden rounded-[2rem] border border-ink/10 bg-white md:grid-cols-5">
-            <div
-              data-reveal
-              className={`relative grid min-h-64 place-items-center bg-[radial-gradient(circle_at_50%_45%,rgba(242,96,28,0.35),transparent_60%),linear-gradient(160deg,#1c2027,#0a0c0f)] md:col-span-2 ${
-                i % 2 ? "md:order-2" : ""
-              }`}
+            <Photo
+              id={s.photo}
+              reveal={false}
+              sizes="(min-width: 768px) 40vw, 100vw"
+              className={`aspect-[4/3] md:col-span-2 md:aspect-auto md:min-h-80 ${i % 2 ? "md:order-2" : ""}`}
             >
-              <Illustration name={s.illustration} className="size-40 text-white/90" strokeWidth={1.5} />
-              <span className="absolute left-6 top-5 font-mono text-sm text-wasi">0{i + 1}</span>
-            </div>
+              <span className="absolute left-6 top-5 rounded-full bg-ink/70 px-3 py-1 font-mono text-sm text-wasi">0{i + 1}</span>
+            </Photo>
             <div data-reveal className="flex flex-col justify-center gap-6 p-8 sm:p-12 md:col-span-3">
               <h2 id={s.slug} className="font-wide text-[clamp(1.7rem,3.4vw,2.6rem)] font-black leading-tight">
                 {s.name}

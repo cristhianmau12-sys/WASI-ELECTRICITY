@@ -8,6 +8,7 @@ const preview = process.env.PREVIEW_EXPORT === "1";
 
 const nextConfig: NextConfig = {
   // La exportación estática de la vista previa no admite Cache Components.
+  env: { NEXT_PUBLIC_REL_ASSETS: preview ? "1" : "" },
   cacheComponents: !preview,
   partialPrefetching: !preview,
   turbopack: {

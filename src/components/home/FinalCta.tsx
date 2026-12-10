@@ -4,6 +4,7 @@ import { SplitHeading } from "@/components/motion/SplitHeading";
 import { useRef } from "react";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { WasiMark } from "@/components/ui/Logo";
+import { Photo } from "@/components/ui/Photo";
 import { Button } from "@/components/ui/Button";
 import { Magnetic } from "@/components/motion/Magnetic";
 import { gsap, MQ, useGSAP } from "@/components/motion/gsap";
@@ -28,8 +29,13 @@ export function FinalCta() {
   );
 
   return (
-    <section ref={root} className="relative overflow-hidden bg-ink pt-6 pb-[clamp(5rem,12vw,9rem)] text-white">
-      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+    <section ref={root} className="relative overflow-hidden bg-ink pb-[clamp(5rem,12vw,9rem)] text-white">
+      <div className="absolute inset-x-0 top-0 h-[min(46rem,95svh)]">
+      <Photo id="cierre-pueblo" reveal={false} className="h-full">
+        <span className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,12,15,0.35)_0%,rgba(10,12,15,0.25)_40%,#0a0c0f_100%)]" />
+      </Photo>
+      </div>
+      <div className="relative mx-auto max-w-7xl px-5 pt-[clamp(5rem,12vw,9rem)] sm:px-8">
         <div className="flex flex-col items-center text-center">
           <div className="relative">
             <span data-house-halo className="absolute inset-0 -z-0 scale-150 rounded-full bg-wasi/40 blur-3xl" />

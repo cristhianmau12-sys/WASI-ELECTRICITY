@@ -9,12 +9,15 @@ import { WhyWasi } from "@/components/home/WhyWasi";
 import { Marquee } from "@/components/home/Marquee";
 import { FinalCta } from "@/components/home/FinalCta";
 import { Curtain } from "@/components/motion/Curtain";
+import { Story } from "@/components/home/Story";
+import { PhotoBand } from "@/components/home/PhotoBand";
 
 export default function Home() {
   return (
     <>
       <Hero />
       <Manifesto />
+      <Story />
       <Curtain from="paper" lift={false}>
         <Categories />
       </Curtain>
@@ -22,8 +25,20 @@ export default function Home() {
         <Featured />
       </Curtain>
       <Curtain from="paper" lift={false}>
+        <PhotoBand
+          photo="solar-techo"
+          eyebrow="Energía solar"
+          title={<>Tu techo también <span className="text-wasi">puede dar energía.</span></>}
+          link={{ label: "Conocer energía solar", href: "/energia-solar" }}
+        />
         <SolarSequence />
         <LightingSequence />
+        <PhotoBand
+          photo="luz-interior"
+          eyebrow="Iluminación LED"
+          title={<>Luz cálida para <span className="text-wasi">cada rincón.</span></>}
+          link={{ label: "Ver iluminación", href: "/catalogo/iluminacion" }}
+        />
       </Curtain>
       <Curtain from="ink">
         <ServicesStack />

@@ -1,4 +1,5 @@
 import type { IllustrationKey } from "./catalog";
+import type { PhotoId } from "./photos";
 
 /** Servicios verificados en Facebook. Agregar aquí los que confirme el propietario. */
 export type Service = {
@@ -8,6 +9,7 @@ export type Service = {
   description: string;
   benefits: string[];
   illustration: IllustrationKey;
+  photo: PhotoId;
   cta: string;
 };
 
@@ -20,6 +22,7 @@ export const services: Service[] = [
       "Evaluamos tu consumo, te recomendamos el sistema adecuado y nuestro personal lo instala en tu techo. Tu hogar o negocio tendrá luz incluso en tiempos difíciles.",
     benefits: ["Asesoría según tu consumo", "Instalación por personal calificado", "Cotización sin costo"],
     illustration: "solar",
+    photo: "servicio-solar",
     cta: "Quiero cotizar un sistema solar",
   },
   {
@@ -30,6 +33,7 @@ export const services: Service[] = [
       "Te acompañamos con asistencia técnica profesional. Cuéntanos qué necesitas y te orientamos sobre la solución y los materiales correctos.",
     benefits: ["Atención profesional", "Diagnóstico de tu necesidad", "Materiales adecuados"],
     illustration: "tool",
+    photo: "servicio-asistencia",
     cta: "Necesito asistencia técnica",
   },
   {
@@ -40,6 +44,7 @@ export const services: Service[] = [
       "¿No sabes qué producto necesitas? Escríbenos con tu proyecto y te ayudamos a armar la lista de materiales y la cotización.",
     benefits: ["Atención cordial", "Recomendación de productos", "Respuesta directa por WhatsApp"],
     illustration: "fitting",
+    photo: "servicio-cotizacion",
     cta: "Quiero una cotización",
   },
 ];

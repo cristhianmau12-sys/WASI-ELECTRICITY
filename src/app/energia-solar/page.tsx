@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/ui/PageHero";
+import { PhotoBand } from "@/components/home/PhotoBand";
 import { SolarSequence } from "@/components/home/SolarSequence";
 import { Button, Eyebrow } from "@/components/ui/Button";
 import { Reveal } from "@/components/motion/Reveal";
@@ -39,6 +40,11 @@ export default function SolarPage() {
           </Button>
         </div>
       </PageHero>
+      <PhotoBand
+        photo="solar-instalacion"
+        eyebrow="Instalación"
+        title={<>Instalado por <span className="text-wasi">personal calificado.</span></>}
+      />
       <SolarSequence />
       <section className="bg-paper py-[clamp(5rem,12vw,9rem)]">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
