@@ -8,6 +8,7 @@ import { WhatsAppFloat } from "@/components/layout/WhatsAppFloat";
 import { QuoteProvider } from "@/components/catalog/QuoteProvider";
 import { QuoteDrawer } from "@/components/catalog/QuoteDrawer";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
+import { AutoReveal } from "@/components/motion/AutoReveal";
 
 const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"], axes: ["wdth"], display: "swap" });
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
@@ -67,6 +68,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         <QuoteProvider>
           <SmoothScroll />
+          <AutoReveal />
           <Header />
           <main id="contenido">{children}</main>
           <Footer />

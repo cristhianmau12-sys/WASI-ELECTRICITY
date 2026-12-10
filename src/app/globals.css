@@ -121,3 +121,5 @@
   0% { transform: translateY(-100%); }
   100% { transform: translateY(200%); }
 }
+
+.split-line { padding-bottom: 0.06em; margin-bottom: -0.06em; }

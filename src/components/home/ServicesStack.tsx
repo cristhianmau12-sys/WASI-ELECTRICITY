@@ -1,5 +1,6 @@
 "use client";
 
+import { SplitHeading } from "@/components/motion/SplitHeading";
 import { useRef } from "react";
 import { Check } from "lucide-react";
 import { services } from "@/data/services";
@@ -17,12 +18,11 @@ export function ServicesStack() {
         const cards = gsap.utils.toArray<HTMLElement>("[data-svc]");
         cards.forEach((card, i) => {
           if (i === cards.length - 1) return;
-          gsap.to(card.firstElementChild, {
-            scale: 0.9,
-            opacity: 0.35,
-            ease: "none",
+          const art = card.firstElementChild as HTMLElement;
+          const tl = gsap.timeline({
             scrollTrigger: { trigger: cards[i + 1], start: "top bottom", end: "top 18%", scrub: true },
           });
+          tl.to(art, { scale: 0.92, ease: "none" }, 0).to(art.querySelector("[data-dim]"), { opacity: 0.65, ease: "none" }, 0);
         });
       });
     },
@@ -34,9 +34,9 @@ export function ServicesStack() {
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <div className="max-w-2xl">
           <Eyebrow className="text-ink/60">Servicios</Eyebrow>
-          <h2 className="mt-4 font-wide text-[clamp(2rem,5vw,4rem)] font-black leading-[0.95]">
+          <SplitHeading className="mt-4 font-wide text-[clamp(2rem,5vw,4rem)] font-black leading-[0.95]">
             Más que una tienda: <span className="text-wasi">te acompañamos.</span>
-          </h2>
+          </SplitHeading>
           <p className="mt-4 text-ink/65">
             Todos nuestros trabajos los realiza personal calificado. Por tu seguridad, las instalaciones eléctricas no
             deben hacerse sin la preparación adecuada.
@@ -46,7 +46,7 @@ export function ServicesStack() {
         <div className="mt-14 space-y-6">
           {services.map((s, i) => (
             <div key={s.slug} data-svc className="sticky" style={{ top: `calc(6rem + ${i * 1.25}rem)` }}>
-              <article className="grid origin-top overflow-hidden rounded-[2rem] bg-ink text-white shadow-[0_40px_80px_-40px_rgba(10,12,15,0.6)] md:grid-cols-2">
+              <article className="relative grid origin-top overflow-hidden rounded-[2rem] bg-ink text-white shadow-[0_40px_80px_-40px_rgba(10,12,15,0.6)] md:grid-cols-2">
                 <div className="flex flex-col justify-between gap-8 p-8 sm:p-12">
                   <div>
                     <span className="font-mono text-sm text-wasi">0{i + 1}</span>
@@ -75,6 +75,7 @@ export function ServicesStack() {
                     0{i + 1}
                   </span>
                 </div>
+                <span data-dim aria-hidden="true" className="pointer-events-none absolute inset-0 bg-ink opacity-0" />
               </article>
             </div>
           ))}

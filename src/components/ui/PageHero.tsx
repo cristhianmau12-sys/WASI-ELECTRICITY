@@ -1,3 +1,4 @@
+import { SplitHeading } from "@/components/motion/SplitHeading";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { Eyebrow } from "./Button";
@@ -42,9 +43,9 @@ export function PageHero({
         <div data-reveal className="mt-8">
           <Eyebrow className="text-white/60">{eyebrow}</Eyebrow>
         </div>
-        <h1 data-reveal className="mt-4 max-w-4xl font-wide text-[clamp(2.4rem,6.5vw,5.5rem)] font-black leading-[0.92] tracking-[-0.02em]">
+        <SplitHeading as="h1" className="mt-4 max-w-4xl font-wide text-[clamp(2.4rem,6.5vw,5.5rem)] font-black leading-[0.92] tracking-[-0.02em]">
           {title} {accent && <span className="text-wasi">{accent}</span>}
-        </h1>
+        </SplitHeading>
         {intro && (
           <p data-reveal className="mt-6 max-w-2xl text-lg text-white/65">
             {intro}

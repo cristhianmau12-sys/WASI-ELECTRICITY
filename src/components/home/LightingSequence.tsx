@@ -53,8 +53,7 @@ export function LightingSequence() {
         });
         const led = q("[data-bulb='led']")[0];
         const warm = q("[data-bulb='warm']")[0];
-        tl.from(q("[data-head]"), { opacity: 0, y: 40, duration: 0.6 }, 0)
-          .to(led.querySelector("[data-core]"), { opacity: 0.95, duration: 0.25, ease: "steps(4)" }, 0.5)
+        tl.to(led.querySelector("[data-core]"), { opacity: 0.95, duration: 0.25, ease: "steps(4)" }, 0.5)
           .to(led.querySelector("[data-halo]"), { opacity: 1, scale: 1.15, transformOrigin: "50% 35%", duration: 0.8 }, 0.55)
           .to(q("[data-room-led]"), { opacity: 1, duration: 0.8 }, 0.55)
           .from(q("[data-copy-led]"), { opacity: 0, y: 30, duration: 0.5 }, 0.7)

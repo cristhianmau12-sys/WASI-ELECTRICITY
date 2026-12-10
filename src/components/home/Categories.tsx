@@ -1,5 +1,6 @@
 "use client";
 
+import { SplitHeading } from "@/components/motion/SplitHeading";
 import Link from "next/link";
 import { useRef } from "react";
 import { ArrowUpRight } from "lucide-react";
@@ -64,9 +65,9 @@ export function Categories() {
       <div className="mx-auto mb-10 flex w-full max-w-7xl flex-wrap items-end justify-between gap-6 px-5 sm:px-8 lg:mb-14">
         <div>
           <Eyebrow className="text-white/60">Catálogo</Eyebrow>
-          <h2 className="mt-4 max-w-2xl font-wide text-[clamp(2rem,5vw,4rem)] font-black leading-[0.95]">
+          <SplitHeading className="mt-4 max-w-2xl font-wide text-[clamp(2rem,5vw,4rem)] font-black leading-[0.95]">
             Todo para tu instalación, <span className="text-wasi">en un solo lugar.</span>
-          </h2>
+          </SplitHeading>
         </div>
         <Link href="/catalogo" className="group inline-flex items-center gap-2 font-semibold text-white/80 hover:text-white">
           Ver catálogo completo

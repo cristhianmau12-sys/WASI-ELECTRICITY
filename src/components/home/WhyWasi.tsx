@@ -1,3 +1,4 @@
+import { SplitHeading } from "@/components/motion/SplitHeading";
 import { HandHeart, MapPin, ShieldCheck, Wrench } from "lucide-react";
 import { Eyebrow } from "@/components/ui/Button";
 import { Reveal } from "@/components/motion/Reveal";
@@ -16,9 +17,9 @@ export function WhyWasi() {
         <Reveal className="grid gap-12 lg:grid-cols-12">
           <div data-reveal className="lg:col-span-4">
             <Eyebrow className="text-ink/60">Por qué WASI</Eyebrow>
-            <h2 className="mt-4 font-wide text-[clamp(2rem,4.4vw,3.4rem)] font-black leading-[0.95]">
+            <SplitHeading className="mt-4 font-wide text-[clamp(2rem,4.4vw,3.4rem)] font-black leading-[0.95]">
               Comprar con confianza, <span className="text-wasi">cerca de casa.</span>
-            </h2>
+            </SplitHeading>
           </div>
           <ul className="grid gap-px overflow-hidden rounded-3xl border border-ink/10 bg-ink/10 sm:grid-cols-2 lg:col-span-8">
             {items.map(({ icon: Icon, t, d }) => (

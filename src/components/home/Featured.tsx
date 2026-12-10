@@ -1,3 +1,4 @@
+import { SplitHeading } from "@/components/motion/SplitHeading";
 import { products } from "@/data/catalog";
 import { ProductCard } from "@/components/catalog/ProductCard";
 import { Button, Eyebrow } from "@/components/ui/Button";
@@ -11,9 +12,9 @@ export function Featured() {
         <Reveal className="flex flex-wrap items-end justify-between gap-6">
           <div data-reveal>
             <Eyebrow className="text-ink/60">Destacados</Eyebrow>
-            <h2 className="mt-4 max-w-xl font-wide text-[clamp(2rem,5vw,4rem)] font-black leading-[0.95]">
+            <SplitHeading className="mt-4 max-w-xl font-wide text-[clamp(2rem,5vw,4rem)] font-black leading-[0.95]">
               Lo que más nos piden.
-            </h2>
+            </SplitHeading>
           </div>
           <p data-reveal className="max-w-sm text-ink/65">
             Consulta disponibilidad al instante o agrega varios productos a tu lista y cotízalos en un solo mensaje.

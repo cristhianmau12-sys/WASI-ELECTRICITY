@@ -1,5 +1,6 @@
 "use client";
 
+import { SplitHeading } from "@/components/motion/SplitHeading";
 import { useRef } from "react";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { WasiMark } from "@/components/ui/Logo";
@@ -36,9 +37,9 @@ export function FinalCta() {
               <WasiMark className="size-28 sm:size-36" strokeWidth={2.6} />
             </span>
           </div>
-          <h2 className="mt-8 max-w-3xl font-wide text-[clamp(2.2rem,6vw,5rem)] font-black leading-[0.92]">
+          <SplitHeading className="mt-8 max-w-3xl font-wide text-[clamp(2.2rem,6vw,5rem)] font-black leading-[0.92]">
             ¿Tienes un proyecto? <span className="text-wasi">Cuéntanos.</span>
-          </h2>
+          </SplitHeading>
           <p className="mt-5 max-w-xl text-white/65">
             Escríbenos por WhatsApp con lo que necesitas y te respondemos con la información y la cotización.
           </p>
