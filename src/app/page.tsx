@@ -16,8 +16,10 @@ export default function Home() {
   return (
     <>
       <Hero />
-      <Manifesto />
-      <Story />
+      <Curtain from="ink">
+        <Manifesto />
+        <Story />
+      </Curtain>
       <Curtain from="paper" lift={false}>
         <Categories />
       </Curtain>

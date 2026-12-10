@@ -123,3 +123,13 @@
 }
 
 .split-line { padding-bottom: 0.06em; margin-bottom: -0.06em; }
+
+/* Letras del rótulo real: blanco frío con halo celeste sobre el naranja */
+@utility neon-cool {
+  color: #fff;
+  text-shadow:
+    0 0 4px rgba(255, 255, 255, 0.95),
+    0 0 14px rgba(200, 225, 255, 0.9),
+    0 0 32px rgba(140, 194, 255, 0.6),
+    0 0 70px rgba(255, 200, 160, 0.45);
+}
