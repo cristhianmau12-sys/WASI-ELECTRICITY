@@ -1,0 +1,124 @@
+@import "tailwindcss";
+
+@theme {
+  --color-wasi: #f2601c;
+  --color-wasi-deep: #c8410b;
+  --color-wasi-glow: #ff8a3d;
+  --color-volt: #2f8cff;
+  --color-volt-soft: #8cc2ff;
+  --color-ink: #0a0c0f;
+  --color-ink-2: #12151a;
+  --color-ink-3: #1c2027;
+  --color-paper: #faf7f2;
+  --color-sand: #f1ece4;
+  --color-mist: #8a919c;
+  --color-whatsapp: #25d366;
+
+  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  .lenis.lenis-smooth [data-lenis-prevent] {
+    overscroll-behavior: contain;
+  }
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+  }
+  ::selection {
+    background: var(--color-wasi);
+    color: white;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-volt);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+}
+
+@utility font-wide {
+  font-family: var(--font-display);
+  font-stretch: 125%;
+  font-variation-settings: "wdth" 125;
+}
+
+@utility text-balance {
+  text-wrap: balance;
+}
+
+@utility neon {
+  color: #fff;
+  text-shadow:
+    0 0 6px rgba(255, 255, 255, 0.9),
+    0 0 18px rgba(255, 170, 110, 0.85),
+    0 0 42px rgba(242, 96, 28, 0.8),
+    0 0 90px rgba(242, 96, 28, 0.55);
+}
+
+@utility glow-wasi {
+  box-shadow:
+    0 0 0 1px rgba(242, 96, 28, 0.6),
+    0 10px 40px -10px rgba(242, 96, 28, 0.7);
+}
+
+@utility grain {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.07;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    mix-blend-mode: overlay;
+  }
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes flicker {
+  0%, 100% { opacity: 1; }
+  41% { opacity: 1; }
+  42% { opacity: 0.55; }
+  43% { opacity: 1; }
+  77% { opacity: 1; }
+  78% { opacity: 0.7; }
+  79% { opacity: 1; }
+}
+
+@keyframes pulse-ring {
+  0% { transform: scale(1); opacity: 0.55; }
+  100% { transform: scale(1.7); opacity: 0; }
+}
+
+.animate-flicker { animation: flicker 6s infinite; }
+.animate-pulse-ring { animation: pulse-ring 2.2s var(--ease-out-expo) infinite; }
+
+/* Estados iniciales que GSAP anima. Si JS falla o hay movimiento reducido, todo queda visible. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes cue {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(200%); }
+}
