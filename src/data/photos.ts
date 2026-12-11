@@ -14,6 +14,9 @@ export const photos = {
   "servicio-asistencia": { w: 1152, h: 864, alt: "Técnico midiendo un tomacorriente con un multímetro" },
   "servicio-cotizacion": { w: 1152, h: 864, alt: "Lista de materiales anotada junto a cables y un foco LED" },
   "cierre-pueblo": { w: 1493, h: 640, alt: "Calle de un pueblo amazónico iluminada de noche" },
+  "hero-1-esquina": { w: 1344, h: 756, alt: "Local esquinero de WASI Electricidad en Shushufindi, de noche, con sus dos letreros encendidos" },
+  "hero-2-vereda": { w: 1344, h: 756, alt: "Frente de WASI Electricidad visto desde la vereda, con la entrada abierta y los mostradores" },
+  "hero-3-entrada": { w: 1344, h: 756, alt: "Entrada de WASI Electricidad: mostradores de vidrio y estanterías con material eléctrico" },
 } as const;
 
 export type PhotoId = keyof typeof photos;

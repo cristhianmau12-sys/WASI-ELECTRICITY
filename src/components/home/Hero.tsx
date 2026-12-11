@@ -1,11 +1,24 @@
 "use client";
 
 import { useRef } from "react";
-import { Facade } from "./Facade";
 import { Button, Eyebrow } from "@/components/ui/Button";
 import { Magnetic } from "@/components/motion/Magnetic";
 import { gsap, MQ, useGSAP } from "@/components/motion/gsap";
 import { waLink } from "@/lib/whatsapp";
+import { photos, photoSrc, type PhotoId } from "@/data/photos";
+
+/**
+ * Recorrido de entrada: tres fotos del local (esquina → vereda → entrada).
+ * Cada foto se acerca hacia su punto focal y se funde con la siguiente,
+ * como si la cámara cruzara la calle y entrara. El punto focal se usa como
+ * object-position y como transform-origin, así queda fijo en pantalla.
+ */
+// fx/fy: punto focal (escritorio). En celular: mfx = encuadre horizontal, mox = hacia dónde avanza la cámara.
+const SHOTS: { id: PhotoId; fx: number; fy: number; mfx: number; mox: number }[] = [
+  { id: "hero-1-esquina", fx: 42, fy: 60, mfx: 8, mox: 76 },
+  { id: "hero-2-vereda", fx: 46, fy: 58, mfx: 45, mox: 45 },
+  { id: "hero-3-entrada", fx: 40, fy: 55, mfx: 36, mox: 36 },
+];
 
 export function Hero() {
   const root = useRef<HTMLElement>(null);
@@ -13,128 +26,39 @@ export function Hero() {
 
   useGSAP(
     () => {
-      const sec = root.current!;
-      const q = gsap.utils.selector(sec);
-      const door = q("[data-door]")[0] as HTMLElement;
-      const facade = q("[data-facade]")[0] as HTMLElement;
-      const portal = q("[data-portal]")[0] as HTMLElement;
-      const inside = q("[data-inside]")[0] as HTMLElement;
-
-      /** Posición de un elemento respecto de la sección, sin transforms (offsets de layout). */
-      const offset = (el: HTMLElement) => {
-        let x = 0, y = 0, n: HTMLElement | null = el;
-        while (n && n !== sec) {
-          x += n.offsetLeft;
-          y += n.offsetTop;
-          n = n.offsetParent as HTMLElement | null;
-        }
-        return { x, y, w: el.offsetWidth, h: el.offsetHeight };
-      };
-
-      // El portal muestra el interior solo a través de la vitrina, siguiéndola cuadro a cuadro.
-      let visible = true;
-      const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
-      io.observe(sec);
-      const sync = () => {
-        if (!visible) return;
-        const s = sec.getBoundingClientRect();
-        const d = door.getBoundingClientRect();
-        const top = Math.max(0, d.top - s.top);
-        const left = Math.max(0, d.left - s.left);
-        const right = Math.max(0, s.right - d.right);
-        const bottom = Math.max(0, s.bottom - d.bottom);
-        portal.style.clipPath = `inset(${top}px ${right}px ${bottom}px ${left}px)`;
-      };
-      gsap.ticker.add(sync);
-
+      const q = gsap.utils.selector(root);
+      const shots = q("[data-shot]") as HTMLElement[];
       const mm = gsap.matchMedia();
-      mm.add(MQ.motion, () => {
-        // 1. Encendido del rótulo
-        const intro = gsap.timeline({ defaults: { ease: "power2.out" } });
-        intro
-          .set(q("[data-letter]"), { opacity: 0.12 })
-          .set(q("[data-fascia]"), { filter: "brightness(0.25) saturate(0.6)" })
-          .set([...q("[data-interior]"), portal], { opacity: 0.08 })
-          .set(q("[data-sign-icon]"), { opacity: 0.1 })
-          .from(q("[data-word]"), { yPercent: 110, duration: 1.2, stagger: 0.07, ease: "expo.out" }, 0.1)
-          .from(q("[data-fade]"), { y: 24, opacity: 0, duration: 1, stagger: 0.1, ease: "expo.out" }, 0.5)
-          .to(q("[data-fascia]"), { filter: "brightness(1) saturate(1)", duration: 0.5, ease: "steps(3)" }, 0.6)
-          .to(
-            q("[data-letter]"),
-            {
-              keyframes: [{ opacity: 1, duration: 0.05 }, { opacity: 0.3, duration: 0.06 }, { opacity: 1, duration: 0.08 }],
-              stagger: { each: 0.05, from: "start" },
-            },
-            0.7,
-          )
-          .to(q("[data-sign-icon]"), { keyframes: [{ opacity: 1 }, { opacity: 0.2 }, { opacity: 1 }], duration: 0.35 }, 1.3)
-          .to([...q("[data-interior]"), portal], { opacity: 1, duration: 0.9, stagger: 0.12, ease: "power1.inOut" }, 1.35)
-          .from(q("[data-cue]"), { opacity: 0, y: 10, duration: 0.8 }, 1.8);
 
-        // 2. Al hacer scroll, la cámara camina hacia la vitrina y entra al local.
-        const geo = () => {
-          const d = offset(door);
-          const f = offset(facade);
-          const vw = sec.clientWidth;
-          const vh = sec.clientHeight;
-          const cx = d.x + d.w / 2;
-          const cy = d.y + d.h / 2;
-          return { d, f, vw, vh, cx, cy, s: Math.max(vw / d.w, vh / d.h) * 1.08 };
-        };
-        gsap.set(facade, { force3D: false });
+      mm.add(MQ.motion, () => {
+        // Encendido: la foto aparece desde la oscuridad, como el rótulo prendiéndose.
+        gsap
+          .timeline({ defaults: { ease: "expo.out" } })
+          .fromTo(shots[0], { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 2.2 }, 0)
+          .fromTo(q("[data-shot-img]")[0], { filter: "brightness(0.35)" }, { filter: "brightness(1)", duration: 1.4, ease: "steps(5)" }, 0.3)
+          .from(q("[data-word]"), { yPercent: 110, duration: 1.2, stagger: 0.07 }, 0.1)
+          .from(q("[data-fade]"), { y: 24, opacity: 0, duration: 1, stagger: 0.1 }, 0.5)
+          .from(q("[data-cue]"), { opacity: 0, y: 10, duration: 0.8 }, 1.4);
 
         const tl = gsap.timeline({
           defaults: { ease: "none" },
-          scrollTrigger: {
-            trigger: wrap.current,
-            start: "top top",
-            end: "bottom bottom",
-            scrub: true,
-            invalidateOnRefresh: true,
-          },
+          scrollTrigger: { trigger: wrap.current, start: "top top", end: "bottom bottom", scrub: 0.6 },
         });
-        tl.to(q("[data-copy]"), { y: -120, opacity: 0, ease: "power1.in", duration: 0.3 }, 0)
+        tl.to(q("[data-copy]"), { y: -100, opacity: 0, ease: "power1.in", duration: 0.35 }, 0)
           .to(q("[data-cue]"), { opacity: 0, duration: 0.1 }, 0)
-          .to(q("[data-street]"), { opacity: 0, duration: 0.5 }, 0.1)
-          // La cámara avanza: el frente crece alrededor de la vitrina y la centra.
-          .fromTo(
-            facade,
-            { scale: 1, x: 0, y: 0 },
-            {
-              scale: () => geo().s,
-              x: () => geo().vw / 2 - geo().cx,
-              y: () => geo().vh / 2 - geo().cy,
-              transformOrigin: () => {
-                const g = geo();
-                return `${g.cx - g.f.x}px ${g.cy - g.f.y}px`;
-              },
-              ease: "power2.in",
-              duration: 1,
-            },
-            0.08,
-          )
-          // El interior se acerca más despacio que el marco: sensación de profundidad.
-          .fromTo(
-            inside,
-            {
-              scale: 0.42,
-              transformOrigin: () => {
-                const g = geo();
-                return `${(g.cx / g.vw) * 100}% ${(g.cy / g.vh) * 100}%`;
-              },
-            },
-            { scale: 1, ease: "power2.in", duration: 1 },
-            0.08,
-          )
-          // Ya adentro: el interior se queda y el catálogo sube por encima.
-          .fromTo(q("[data-portal-shade]"), { opacity: 0 }, { opacity: 0.45, duration: 0.6 }, 1.1)
-          .to({}, { duration: 0.1 });
+          .to(q("[data-top-shade]"), { opacity: 0.25, duration: 0.5 }, 0)
+          // 1. Esquina: la cámara avanza hacia la entrada.
+          .to(shots[0], { scale: 2.1, ease: "power2.in", duration: 1 }, 0.05)
+          // 2. Vereda: se funde y sigue acercándose.
+          .fromTo(shots[1], { opacity: 0, scale: 1.25 }, { opacity: 1, duration: 0.22, ease: "power1.inOut" }, 0.82)
+          .to(shots[1], { scale: 2.2, ease: "power2.in", duration: 1 }, 0.8)
+          // 3. Entrada: se funde y la cámara cruza la puerta.
+          .fromTo(shots[2], { opacity: 0, scale: 1.3 }, { opacity: 1, duration: 0.22, ease: "power1.inOut" }, 1.62)
+          .to(shots[2], { scale: 1.75, ease: "power1.inOut", duration: 1 }, 1.6)
+          // Ya adentro: baja la luz y el catálogo sube por encima.
+          .to(q("[data-shade]"), { opacity: 0.55, duration: 0.5 }, 2.2)
+          .to({}, { duration: 0.15 });
       });
-
-      return () => {
-        gsap.ticker.remove(sync);
-        io.disconnect();
-      };
     },
     { scope: root },
   );
@@ -144,94 +68,100 @@ export function Hero() {
 
   return (
     // El contenedor alto da el recorrido de scroll; la sección queda fija (sticky) mientras la cámara entra.
-    <div ref={wrap} className="relative bg-ink motion-safe:h-[370svh]">
-    <section ref={root} className="grain sticky top-0 h-[100svh] min-h-[620px] overflow-hidden bg-ink text-white">
-      <div
-        data-bg-glow
-        className="pointer-events-none absolute inset-0 opacity-70 [background:radial-gradient(ellipse_70%_55%_at_50%_100%,rgba(242,96,28,0.35),transparent_70%)]"
-      />
-      <div data-street className="pointer-events-none absolute inset-x-0 bottom-0 h-[38%] [background:linear-gradient(transparent,rgba(10,12,15,0.9)),repeating-linear-gradient(90deg,rgba(255,255,255,0.04)_0_1px,transparent_1px_80px)] [mask-image:linear-gradient(transparent,#000)]" />
-
-      <div data-copy className="relative z-10 mx-auto max-w-7xl px-5 pt-[clamp(6.5rem,14vh,9rem)] text-center sm:px-8">
-        <div data-fade>
-          <Eyebrow className="text-white/70">Shushufindi <span className="max-sm:hidden">· Sucumbíos </span>· Ecuador</Eyebrow>
-        </div>
-        <h1 className="mx-auto mt-5 max-w-5xl font-wide text-[clamp(2.4rem,7.4vw,6rem)] font-black leading-[0.92] tracking-[-0.02em]">
-          <span className="block overflow-hidden pb-[0.06em]">
-            {words1.map((w) => (
-              <span key={w} data-word className="mr-[0.22em] inline-block">
-                {w}
-              </span>
-            ))}
-          </span>
-          <span className="block overflow-hidden pb-[0.08em]">
-            {words2.map((w) => (
-              <span key={w} data-word className={`mr-[0.22em] inline-block ${w === "casa." ? "text-wasi" : ""}`}>
-                {w}
-              </span>
-            ))}
-          </span>
-        </h1>
-        <p data-fade className="mx-auto mt-5 max-w-xl text-[clamp(1rem,1.6vw,1.2rem)] text-white/70">
-          Material eléctrico, iluminación, paneles solares y asistencia técnica profesional, con la atención cordial de
-          siempre.
-        </p>
-        <div data-fade className="mt-7 flex flex-wrap items-center justify-center gap-3">
-          <Magnetic>
-            <Button href="/catalogo">Ver catálogo</Button>
-          </Magnetic>
-          <Magnetic>
-            <Button
-              href={waLink("Hola WASI Electricidad, quisiera hacer una consulta.")}
-              external
-              variant="ghost"
-              icon="whatsapp"
-              className="text-white"
-            >
-              Consultar por WhatsApp
-            </Button>
-          </Magnetic>
-        </div>
-      </div>
-
-      <div data-facade className="absolute inset-x-0 bottom-[clamp(3.5rem,9vh,6rem)]">
-        <Facade />
-      </div>
-
-      <div data-cue className="absolute bottom-4 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-2 text-white/50">
-        <span className="font-mono text-[0.65rem] uppercase tracking-[0.3em]">Desliza</span>
-        <span className="relative h-8 w-px overflow-hidden bg-white/15">
-          <span className="absolute inset-x-0 top-0 h-1/2 animate-[cue_1.6s_ease-in-out_infinite] bg-wasi" />
-        </span>
-      </div>
-
-      {/* Interior del local: se ve solo a través de la vitrina y crece hasta llenar la pantalla */}
-      <div data-portal className="pointer-events-none absolute inset-0 z-[5]" style={{ clipPath: "inset(50%)" }}>
-        {/* Interior blanco iluminado, como en la foto real del local */}
-        <div data-inside className="absolute inset-0 bg-[linear-gradient(180deg,#e9ecef_0%,#f7f8f9_16%,#f3f4f5_70%,#d9dde1_100%)]">
-          <span className="absolute inset-x-0 top-0 h-[13%] bg-[linear-gradient(180deg,#dfe3e7,#eef0f2)]" />
-          {[18, 50, 82].map((x) => (
-            <span
-              key={x}
-              className="absolute top-[5%] h-[1.4%] w-[22%] -translate-x-1/2 rounded-full bg-white shadow-[0_0_30px_10px_rgba(255,255,255,0.9),0_0_80px_30px_rgba(220,235,255,0.6)]"
-              style={{ left: `${x}%` }}
+    <div ref={wrap} className="relative bg-ink motion-safe:h-[420svh]">
+      <section ref={root} className="sticky top-0 h-[100svh] min-h-[600px] overflow-hidden bg-ink text-white">
+        {SHOTS.map((s, i) => (
+          <div
+            key={s.id}
+            data-shot
+            className={`absolute inset-x-0 bottom-0 will-change-transform md:top-0 ${i === 0 ? "top-[34%]" : "top-0"}`}
+            style={
+              {
+                opacity: i === 0 ? 1 : 0,
+                transformOrigin: `var(--ox) ${s.fy}%`,
+                "--fx": `${s.mfx}%`,
+                "--ox": `${s.mox}%`,
+              } as React.CSSProperties
+            }
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              data-shot-img
+              src={photoSrc(s.id, "full")}
+              srcSet={`${photoSrc(s.id, "800")} 800w, ${photoSrc(s.id, "full")} ${photos[s.id].w}w`}
+              sizes="100vw"
+              alt={i === 0 ? photos[s.id].alt : ""}
+              aria-hidden={i === 0 ? undefined : true}
+              width={photos[s.id].w}
+              height={photos[s.id].h}
+              fetchPriority={i === 0 ? "high" : "low"}
+              loading={i === 0 ? "eager" : "lazy"}
+              decoding="async"
+              className="h-full w-full object-cover"
+              style={{ objectPosition: `var(--fx) ${s.fy}%` }}
             />
-          ))}
-          {/* Estanterías del fondo */}
-          <span className="absolute left-[6%] right-[6%] top-[19%] bottom-[34%] bg-[linear-gradient(180deg,#cfd4d9,#e4e7ea)] shadow-[inset_0_0_0_6px_#b9bfc6]" />
-          <span className="absolute left-[7%] right-[7%] top-[21%] bottom-[36%] bg-[repeating-linear-gradient(180deg,transparent_0_22%,#9ba2aa_22%_24.5%)]" />
-          <span className="absolute left-[7%] right-[7%] top-[21%] bottom-[36%] opacity-90 bg-[repeating-linear-gradient(90deg,#2f6fd6_0_3.2%,#f4f4f4_3.2%_5%,#e2561c_5%_8.4%,#d4d7db_8.4%_10%,#2b2f36_10%_12.2%,#f4f4f4_12.2%_13.4%,#f2b21b_13.4%_15.8%,#fff_15.8%_17%,#2a9d5c_17%_19%,#e6e8eb_19%_21%)] [mask-image:repeating-linear-gradient(180deg,transparent_0_5%,#000_5%_20%,transparent_20%_25%)]" />
-          {/* Mostrador */}
-          <span className="absolute left-[18%] right-[18%] bottom-[15%] h-[20%] bg-[linear-gradient(180deg,#3a3f47,#23272d)] shadow-[0_30px_60px_-20px_rgba(0,0,0,0.5)]" />
-          <span className="absolute left-[18%] right-[18%] bottom-[35%] h-[1.6%] bg-wasi" />
-          <span className="absolute left-[20%] right-[20%] bottom-[18%] h-[12%] bg-[repeating-linear-gradient(90deg,rgba(255,255,255,0.12)_0_24%,transparent_24%_25%)]" />
-          {/* Piso */}
-          <span className="absolute inset-x-0 bottom-0 h-[15%] bg-[linear-gradient(180deg,#cdd2d7,#e9ecef)]" />
-          <span className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_20%,rgba(255,255,255,0.55),transparent_60%)]" />
+            <style>{`@media (min-width: 768px){[data-shot]:nth-of-type(${i + 1}){--fx:${s.fx}%;--ox:${s.fx}%}}`}</style>
+          </div>
+        ))}
+
+        {/* Sombras: en celular funde la foto con el titular de arriba; en escritorio oscurece la calle para el texto */}
+        <div
+          data-top-shade
+          className="pointer-events-none absolute inset-0 [background:linear-gradient(180deg,#0a0c0f_0%,#0a0c0f_33%,rgba(10,12,15,0)_48%,rgba(10,12,15,0)_80%,rgba(10,12,15,0.6)_100%)] md:[background:linear-gradient(180deg,rgba(10,12,15,0.55)_0%,rgba(10,12,15,0)_22%,rgba(10,12,15,0)_55%,rgba(10,12,15,0.75)_78%,rgba(10,12,15,0.95)_100%)]"
+        />
+        <div data-shade className="pointer-events-none absolute inset-0 bg-ink opacity-0" />
+
+        <div data-copy className="relative z-10 mx-auto max-w-7xl px-5 pt-[5.5rem] text-center sm:px-8 md:absolute md:inset-x-0 md:bottom-[clamp(2.5rem,7vh,4.5rem)] md:pt-0 md:text-left">
+          <div data-fade>
+            <Eyebrow className="text-white/75">
+              Shushufindi <span className="max-sm:hidden">· Sucumbíos </span>· Ecuador
+            </Eyebrow>
+          </div>
+          <h1 className="mx-auto mt-3 max-w-3xl font-wide text-[clamp(2.2rem,5vw,4.4rem)] md:mx-0 font-black leading-[0.92] tracking-[-0.02em] [text-shadow:0_4px_30px_rgba(0,0,0,0.5)]">
+            <span className="block overflow-hidden pb-[0.06em]">
+              {words1.map((w) => (
+                <span key={w} data-word className="mr-[0.22em] inline-block">
+                  {w}
+                </span>
+              ))}
+            </span>
+            <span className="block overflow-hidden pb-[0.08em]">
+              {words2.map((w) => (
+                <span key={w} data-word className={`mr-[0.22em] inline-block ${w === "casa." ? "text-wasi" : ""}`}>
+                  {w}
+                </span>
+              ))}
+            </span>
+          </h1>
+          <p data-fade className="mx-auto mt-3 max-w-xl text-[clamp(0.95rem,1.4vw,1.1rem)] text-white/80 max-md:hidden md:mx-0">
+            Material eléctrico, iluminación, paneles solares y asistencia técnica profesional, con la atención cordial de
+            siempre.
+          </p>
+          <div data-fade className="mt-5 flex flex-wrap items-center justify-center gap-3 md:justify-start">
+            <Magnetic>
+              <Button href="/catalogo">Ver catálogo</Button>
+            </Magnetic>
+            <Magnetic>
+              <Button
+                href={waLink("Hola WASI Electricidad, quisiera hacer una consulta.")}
+                external
+                variant="ghost"
+                icon="whatsapp"
+                className="text-white"
+              >
+                Consultar por WhatsApp
+              </Button>
+            </Magnetic>
+          </div>
         </div>
-        <span data-portal-shade className="absolute inset-0 bg-ink opacity-0" />
-      </div>
-    </section>
+
+        <div data-cue className="absolute bottom-4 left-1/2 z-10 md:left-auto md:right-8 md:translate-x-0 flex -translate-x-1/2 flex-col items-center gap-2 text-white/70">
+          <span className="font-mono text-[0.65rem] uppercase tracking-[0.3em]">Desliza y entra</span>
+          <span className="relative h-8 w-px overflow-hidden bg-white/25">
+            <span className="absolute inset-x-0 top-0 h-1/2 animate-[cue_1.6s_ease-in-out_infinite] bg-wasi" />
+          </span>
+        </div>
+      </section>
     </div>
   );
 }
