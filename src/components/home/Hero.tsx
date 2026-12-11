@@ -14,8 +14,10 @@ import { photos, photoSrc, type PhotoId } from "@/data/photos";
  * object-position y como transform-origin, así queda fijo en pantalla.
  */
 // fx/fy: punto focal (escritorio). En celular: mfx = encuadre horizontal, mox = hacia dónde avanza la cámara.
-const SHOTS: { id: PhotoId; fx: number; fy: number; mfx: number; mox: number }[] = [
-  { id: "hero-1-esquina", fx: 22, fy: 33, mfx: 8, mox: 43 },
+// fx/fy: encuadre (object-position). ox/oy: punto hacia el que avanza la cámara (transform-origin),
+// calculado para que al final del zoom queden "WASI" y la casita azul del letrero izquierdo.
+const SHOTS: { id: PhotoId; fx: number; fy: number; ox: number; oy: number; mfx: number; mox: number; moy: number }[] = [
+  { id: "hero-1-esquina", fx: 22, fy: 33, ox: 8, oy: 24, mfx: 8, mox: 44, moy: 33 },
 ];
 
 export function Hero() {
@@ -40,13 +42,13 @@ export function Hero() {
 
         const tl = gsap.timeline({
           defaults: { ease: "none" },
-          scrollTrigger: { trigger: wrap.current, start: "top top", end: "bottom bottom", scrub: 0.6 },
+          scrollTrigger: { trigger: wrap.current, start: "top top", end: "bottom bottom", scrub: 0.6, invalidateOnRefresh: true },
         });
         tl.to(q("[data-copy]"), { y: -100, opacity: 0, ease: "power1.in", duration: 0.35 }, 0)
           .to(q("[data-cue]"), { opacity: 0, duration: 0.1 }, 0)
           .to(q("[data-top-shade]"), { opacity: 0.25, duration: 0.5 }, 0)
           // La cámara se acerca al letrero: "WASI" y la casita azul llenan la pantalla y se encienden.
-          .to(shots[0], { scale: 3.4, ease: "power2.in", duration: 1.4 }, 0.05)
+          .to(shots[0], { scale: () => (window.matchMedia("(min-width: 768px)").matches ? 2.9 : 1.35), ease: "power2.in", duration: 1.4 }, 0.05)
           .to(q("[data-shot-img]")[0], { filter: "brightness(1.25) saturate(1.15)", duration: 0.5 }, 0.95)
           // Ya adentro: baja la luz y el catálogo sube por encima.
           .to(q("[data-shade]"), { opacity: 0.6, duration: 0.35 }, 1.4)
@@ -71,9 +73,7 @@ export function Hero() {
             style={
               {
                 opacity: i === 0 ? 1 : 0,
-                transformOrigin: `var(--ox) ${s.fy}%`,
-                "--fx": `${s.mfx}%`,
-                "--ox": `${s.mox}%`,
+                transformOrigin: "var(--ox) var(--oy)",
               } as React.CSSProperties
             }
           >
@@ -93,7 +93,7 @@ export function Hero() {
               className="h-full w-full object-cover"
               style={{ objectPosition: `var(--fx) ${s.fy}%` }}
             />
-            <style>{`@media (min-width: 768px){[data-shot]:nth-of-type(${i + 1}){--fx:${s.fx}%;--ox:${s.fx}%}}`}</style>
+            <style>{`[data-shot]:nth-of-type(${i + 1}){--fx:${s.mfx}%;--ox:${s.mox}%;--oy:${s.moy}%}@media (min-width: 768px){[data-shot]:nth-of-type(${i + 1}){--fx:${s.fx}%;--ox:${s.ox}%;--oy:${s.oy}%}}`}</style>
           </div>
         ))}
 
