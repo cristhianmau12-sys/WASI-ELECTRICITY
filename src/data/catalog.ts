@@ -8,6 +8,8 @@
  * No se publican precios, stock ni especificaciones que no estén confirmadas.
  * Para agregar un producto basta con sumar un objeto a `products`.
  */
+import type { PhotoId } from "./photos";
+
 export type IllustrationKey =
   | "solar"
   | "led"
@@ -25,6 +27,8 @@ export type Category = {
   description: string;
   illustration: IllustrationKey;
   verified: boolean;
+  /** Foto de la categoría (provisional hasta tener fotos del local). */
+  photo?: PhotoId;
 };
 
 export type Product = {
@@ -53,6 +57,7 @@ export const categories: Category[] = [
       "Focos LED de alta eficiencia para hogar, oficina y negocio, y focos incandescentes de uso especial.",
     illustration: "led",
     verified: true,
+    photo: "cat-iluminacion",
   },
   {
     slug: "energia-solar",
@@ -62,6 +67,7 @@ export const categories: Category[] = [
       "Paneles solares para que tu hogar o negocio tenga luz incluso cuando falla la red, con asesoría e instalación.",
     illustration: "solar",
     verified: true,
+    photo: "cat-solar",
   },
   {
     slug: "cables-y-conductores",
@@ -70,6 +76,7 @@ export const categories: Category[] = [
     description: "Cables y conductores para instalaciones residenciales y comerciales.",
     illustration: "cable",
     verified: false,
+    photo: "cat-cables",
   },
   {
     slug: "interruptores-y-tomacorrientes",
@@ -78,6 +85,7 @@ export const categories: Category[] = [
     description: "Interruptores, tomacorrientes y placas para cada ambiente.",
     illustration: "switch",
     verified: false,
+    photo: "cat-interruptores",
   },
   {
     slug: "protecciones",
@@ -86,6 +94,7 @@ export const categories: Category[] = [
     description: "Breakers, tableros y elementos de protección para tu instalación.",
     illustration: "breaker",
     verified: false,
+    photo: "cat-protecciones",
   },
   {
     slug: "herramientas",
@@ -94,6 +103,7 @@ export const categories: Category[] = [
     description: "Herramientas para electricistas y mantenimiento.",
     illustration: "tool",
     verified: false,
+    photo: "cat-herramientas",
   },
   {
     slug: "accesorios",
@@ -102,6 +112,7 @@ export const categories: Category[] = [
     description: "Cajas, canaletas, terminales y accesorios para completar tu instalación.",
     illustration: "fitting",
     verified: false,
+    photo: "cat-accesorios",
   },
 ];
 

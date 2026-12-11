@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { Search, X } from "lucide-react";
 import { categories, products } from "@/data/catalog";
 import { ProductCard } from "./ProductCard";
+import { photos, photoSrc } from "@/data/photos";
 import { Illustration } from "@/components/ui/Illustration";
 import { productInquiry } from "@/lib/whatsapp";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
@@ -95,9 +96,16 @@ export function CatalogBrowser({ initialCategory }: { initialCategory?: string }
       )}
 
       {results.length === 0 && (
-        <div className="mt-6 grid gap-8 overflow-hidden rounded-3xl bg-ink p-8 text-white sm:p-12 md:grid-cols-[1fr_auto] md:items-center">
+        <div className="relative isolate mt-6 grid gap-8 overflow-hidden rounded-3xl bg-ink p-8 text-white sm:p-12 md:grid-cols-[1fr_auto] md:items-center">
+          {activeCat?.photo && (
+            <>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={photoSrc(activeCat.photo)} alt={photos[activeCat.photo].alt} className="absolute inset-0 -z-10 h-full w-full object-cover opacity-55" />
+              <span className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(10,12,15,0.95)_25%,rgba(10,12,15,0.4))]" />
+            </>
+          )}
           <div>
-            {activeCat && (
+            {activeCat && !activeCat.photo && (
               <Illustration name={activeCat.illustration} className="mb-6 size-16 text-wasi" strokeWidth={2} />
             )}
             <h2 className="font-wide text-2xl font-extrabold sm:text-3xl">
@@ -132,9 +140,14 @@ export function CatalogBrowser({ initialCategory }: { initialCategory?: string }
                 href={`/catalogo/${c.slug}`}
                 className="group flex items-center gap-4 rounded-2xl border border-ink/10 bg-white p-4 transition hover:border-wasi"
               >
-                <span className="grid size-14 shrink-0 place-items-center rounded-xl bg-sand text-ink transition group-hover:bg-wasi group-hover:text-white">
-                  <Illustration name={c.illustration} className="size-9" strokeWidth={2.6} />
-                </span>
+                {c.photo ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={photoSrc(c.photo, "800")} alt="" loading="lazy" className="size-14 shrink-0 rounded-xl object-cover" />
+                ) : (
+                  <span className="grid size-14 shrink-0 place-items-center rounded-xl bg-sand text-ink transition group-hover:bg-wasi group-hover:text-white">
+                    <Illustration name={c.illustration} className="size-9" strokeWidth={2.6} />
+                  </span>
+                )}
                 <span>
                   <span className="block font-semibold leading-tight">{c.name}</span>
                   <span className="text-sm text-ink/55">{c.verified ? c.short : "Por confirmar"}</span>

@@ -23,6 +23,17 @@ export const photos = {
   "real-local-noche": { w: 1372, h: 766, alt: "Local de WASI Electricidad en Shushufindi de noche, con estanterías de material eléctrico" },
   "real-paneles-local": { w: 1400, h: 1239, alt: "Paneles solares frente al local de WASI Electricidad, listos para instalar" },
   "real-techo-lejos": { w: 1358, h: 974, alt: "Instalación de paneles solares de WASI Electricidad sobre el techo de una casa" },
+  // Provisionales generadas con Nano Banana (reemplazar por fotos reales del local)
+  "cat-iluminacion": { w: 1152, h: 864, alt: "Focos LED de distintos tamaños, algunos encendidos, sobre una mesa de madera" },
+  "cat-solar": { w: 1152, h: 864, alt: "Panel solar pequeño, controlador de carga y cables con conectores" },
+  "cat-cables": { w: 1152, h: 864, alt: "Rollos de cable eléctrico rojo, azul, verde y negro" },
+  "cat-interruptores": { w: 1152, h: 864, alt: "Interruptores, tomacorrientes y placas blancas" },
+  "cat-protecciones": { w: 1152, h: 864, alt: "Breakers de riel DIN y una caja de tablero vacía" },
+  "cat-herramientas": { w: 1152, h: 864, alt: "Alicates, destornilladores aislados, pelacables y multímetro" },
+  "cat-accesorios": { w: 1152, h: 864, alt: "Cajas de paso, canaletas, terminales y cinta aislante" },
+  "map-rio": { w: 1152, h: 864, alt: "Canoa con motor llevando materiales por un río amazónico (imagen de ejemplo)" },
+  "map-casa": { w: 1152, h: 864, alt: "Casa de madera sobre pilotes con paneles solares junto al río (imagen de ejemplo)" },
+  "map-comunidad-estructura": { w: 1344, h: 756, alt: "Estructura de madera con paneles solares en una comunidad de la selva (imagen de ejemplo)" },
 } as const;
 
 export type PhotoId = keyof typeof photos;

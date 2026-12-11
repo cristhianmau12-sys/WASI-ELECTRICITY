@@ -6,6 +6,7 @@ import { useRef } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { categories } from "@/data/catalog";
 import { Illustration } from "@/components/ui/Illustration";
+import { photoSrc } from "@/data/photos";
 import { Eyebrow } from "@/components/ui/Button";
 import { gsap, MQ, useGSAP } from "@/components/motion/gsap";
 
@@ -57,19 +58,29 @@ export function Categories() {
               data-cat
               className="group relative flex min-h-[11rem] flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-ink-2 p-5 transition-colors duration-300 hover:border-wasi/60 hover:bg-ink-3 sm:min-h-[13rem] sm:p-6"
             >
-              <div className="flex items-start justify-between gap-2">
-                <Illustration
-                  name={c.illustration}
-                  className="size-12 text-wasi transition duration-500 group-hover:scale-110 sm:size-14"
-                  strokeWidth={1.8}
-                />
+              {c.photo && (
+                <>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={photoSrc(c.photo, "800")}
+                    alt=""
+                    loading="lazy"
+                    className="absolute inset-0 h-full w-full object-cover opacity-70 transition duration-700 group-hover:scale-105 group-hover:opacity-90"
+                  />
+                  <span className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,12,15,0.15)_0%,rgba(10,12,15,0.85)_75%)]" />
+                </>
+              )}
+              <div className="relative flex items-start justify-between gap-2">
+                {!c.photo && (
+                  <Illustration name={c.illustration} className="size-12 text-wasi sm:size-14" strokeWidth={1.8} />
+                )}
                 {!c.verified && (
-                  <span className="rounded-full border border-white/15 px-2 py-0.5 font-mono text-[0.55rem] uppercase tracking-widest text-white/45">
+                  <span className="ml-auto rounded-full bg-black/50 px-2 py-0.5 font-mono text-[0.55rem] uppercase tracking-widest text-white/70 backdrop-blur-sm">
                     Por confirmar
                   </span>
                 )}
               </div>
-              <div>
+              <div className="relative">
                 <h3 className="font-wide text-lg font-bold leading-tight sm:text-xl">{c.name}</h3>
                 <p className="mt-1 line-clamp-2 text-xs text-white/55 sm:text-sm">{c.short}</p>
               </div>
