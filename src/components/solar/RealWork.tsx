@@ -22,7 +22,7 @@ export function RealWork() {
             </Button>
           </div>
         </div>
-        <div className="grid gap-4 sm:h-[min(36rem,72svh)] sm:grid-cols-[1.2fr_1fr] lg:col-span-8">
+        <div className="grid gap-4 sm:h-[min(36rem,72svh)] sm:grid-cols-[1fr_0.95fr] lg:col-span-8">
           <Photo id="trabajo-techo" className="aspect-[4/3] rounded-[1.5rem] sm:aspect-auto sm:h-full" />
           <Photo id="trabajo-campo" className="aspect-[4/5] rounded-[1.5rem] sm:aspect-auto sm:h-full" />
         </div>
