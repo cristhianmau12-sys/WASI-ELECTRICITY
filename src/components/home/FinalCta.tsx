@@ -8,7 +8,8 @@ import { Photo } from "@/components/ui/Photo";
 import { Button } from "@/components/ui/Button";
 import { Magnetic } from "@/components/motion/Magnetic";
 import { gsap, MQ, useGSAP } from "@/components/motion/gsap";
-import { business, mapsEmbed, mapsLink } from "@/data/business";
+import { business, mapsLink } from "@/data/business";
+import { MapEmbed } from "@/components/ui/MapEmbed";
 import { waLink } from "@/lib/whatsapp";
 
 export function FinalCta() {
@@ -101,13 +102,7 @@ export function FinalCta() {
             </Button>
           </div>
           <div className="relative min-h-[20rem] lg:col-span-3">
-            <iframe
-              title="Ubicación de WASI Electricidad en el mapa"
-              src={mapsEmbed}
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-              className="absolute inset-0 h-full w-full border-0 grayscale-[0.4] invert-[0.9] hue-rotate-180"
-            />
+            <MapEmbed dark />
           </div>
         </div>
       </div>

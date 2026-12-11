@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { PageHero } from "@/components/ui/PageHero";
 import { ContactForm } from "@/components/ContactForm";
-import { business, mapsEmbed, mapsLink } from "@/data/business";
+import { business, mapsLink } from "@/data/business";
+import { MapEmbed } from "@/components/ui/MapEmbed";
 import { waLink } from "@/lib/whatsapp";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 
@@ -68,13 +69,7 @@ export default function ContactPage() {
           </div>
         </div>
         <div className="relative h-[26rem] w-full">
-          <iframe
-            title="Mapa de ubicación de WASI Electricidad"
-            src={mapsEmbed}
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
-            className="absolute inset-0 h-full w-full border-0"
-          />
+          <MapEmbed />
         </div>
       </div>
     </>
