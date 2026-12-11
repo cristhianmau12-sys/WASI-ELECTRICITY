@@ -11,13 +11,13 @@ export function Featured() {
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <Reveal className="flex flex-wrap items-end justify-between gap-6">
           <div data-reveal>
-            <Eyebrow className="text-ink/60">Destacados</Eyebrow>
+            <Eyebrow className="text-ink/60">Productos destacados</Eyebrow>
             <SplitHeading className="mt-4 max-w-xl font-wide text-[clamp(2rem,5vw,4rem)] font-black leading-[0.95]">
-              Lo que más nos piden.
+              Productos <span className="text-wasi">destacados.</span>
             </SplitHeading>
           </div>
           <p data-reveal className="max-w-sm text-ink/65">
-            Consulta disponibilidad al instante o agrega varios productos a tu lista y cotízalos en un solo mensaje.
+            Consulta precio y disponibilidad por WhatsApp, o agrega varios a tu lista y cotízalos en un solo mensaje.
           </p>
         </Reveal>
         <Reveal className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3" stagger={0.12}>

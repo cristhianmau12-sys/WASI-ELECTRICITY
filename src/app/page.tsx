@@ -16,14 +16,12 @@ export default function Home() {
   return (
     <>
       <Hero />
-      <Manifesto />
-      <Story />
-      <Curtain from="paper" lift={false}>
-        <Categories />
-      </Curtain>
+      <Categories />
       <Curtain from="ink">
         <Featured />
       </Curtain>
+      <Manifesto />
+      <Story />
       <Curtain from="paper" lift={false}>
         <PhotoBand
           photo="solar-techo"

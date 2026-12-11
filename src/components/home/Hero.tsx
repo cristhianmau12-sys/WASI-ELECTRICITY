@@ -9,6 +9,7 @@ import { waLink } from "@/lib/whatsapp";
 
 export function Hero() {
   const root = useRef<HTMLElement>(null);
+  const wrap = useRef<HTMLDivElement>(null);
 
   useGSAP(
     () => {
@@ -85,12 +86,10 @@ export function Hero() {
         const tl = gsap.timeline({
           defaults: { ease: "none" },
           scrollTrigger: {
-            trigger: sec,
+            trigger: wrap.current,
             start: "top top",
-            end: "+=170%",
+            end: "bottom bottom",
             scrub: true,
-            pin: true,
-            anticipatePin: 1,
             invalidateOnRefresh: true,
           },
         });
@@ -127,9 +126,9 @@ export function Hero() {
             { scale: 1, ease: "power2.in", duration: 1 },
             0.08,
           )
-          .fromTo(q("[data-portal-shade]"), { opacity: 0 }, { opacity: 1, duration: 0.22 }, 0.92)
-          .fromTo(q("[data-welcome] > *"), { y: 30, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.05, duration: 0.2 }, 1.0)
-          .to({}, { duration: 0.05 });
+          // Ya adentro: el interior se queda y el catálogo sube por encima.
+          .fromTo(q("[data-portal-shade]"), { opacity: 0 }, { opacity: 0.45, duration: 0.6 }, 1.1)
+          .to({}, { duration: 0.1 });
       });
 
       return () => {
@@ -144,7 +143,9 @@ export function Hero() {
   const words2 = ["llega", "a", "casa."];
 
   return (
-    <section ref={root} className="grain relative h-[100svh] min-h-[620px] overflow-hidden bg-ink text-white">
+    // El contenedor alto da el recorrido de scroll; la sección queda fija (sticky) mientras la cámara entra.
+    <div ref={wrap} className="relative bg-ink motion-safe:h-[370svh]">
+    <section ref={root} className="grain sticky top-0 h-[100svh] min-h-[620px] overflow-hidden bg-ink text-white">
       <div
         data-bg-glow
         className="pointer-events-none absolute inset-0 opacity-70 [background:radial-gradient(ellipse_70%_55%_at_50%_100%,rgba(242,96,28,0.35),transparent_70%)]"
@@ -228,14 +229,9 @@ export function Hero() {
           <span className="absolute inset-x-0 bottom-0 h-[15%] bg-[linear-gradient(180deg,#cdd2d7,#e9ecef)]" />
           <span className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_20%,rgba(255,255,255,0.55),transparent_60%)]" />
         </div>
-        <span data-portal-shade className="absolute inset-0 bg-paper opacity-0" />
-        <div data-welcome className="absolute inset-x-0 bottom-[8%] mx-auto max-w-7xl px-5 text-ink sm:px-8">
-          <p className="font-mono text-xs uppercase tracking-[0.3em] text-ink/55">Bienvenido a WASI Electricidad</p>
-          <p className="mt-3 max-w-3xl font-wide text-[clamp(2.2rem,6vw,5rem)] font-extrabold leading-[0.95]">
-            Pasa, <span className="text-wasi">te asesoramos.</span>
-          </p>
-        </div>
+        <span data-portal-shade className="absolute inset-0 bg-ink opacity-0" />
       </div>
     </section>
+    </div>
   );
 }

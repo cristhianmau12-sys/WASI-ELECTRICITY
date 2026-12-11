@@ -141,3 +141,16 @@
     0 0 32px rgba(140, 194, 255, 0.6),
     0 0 70px rgba(255, 200, 160, 0.45);
 }
+
+@keyframes drift {
+  from { transform: translateX(-180px); }
+  to { transform: translateX(980px); }
+}
+@keyframes sway {
+  0%, 100% { transform: rotate(-1.5deg); }
+  50% { transform: rotate(1.5deg); }
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}

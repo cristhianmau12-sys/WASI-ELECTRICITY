@@ -37,7 +37,14 @@ export function Curtain({
           {
             clipPath: "inset(0% 0% 0% 0% round 0px 0px 0px 0px)",
             ease: "none",
-            scrollTrigger: { trigger: outer.current, start: "top bottom", end: "top 15%", scrub: true },
+            scrollTrigger: {
+              trigger: outer.current,
+              start: "top bottom",
+              end: "top 15%",
+              scrub: true,
+              // Terminada la transición, sin recorte: así no se repinta todo el bloque en cada cuadro.
+              onLeave: () => gsap.set(inner.current, { clipPath: "none" }),
+            },
           },
         );
         if (!lift) return;
@@ -57,7 +64,7 @@ export function Curtain({
 
   return (
     <div ref={outer} style={{ background: colors[from] }}>
-      <div ref={inner} className="will-change-[clip-path]">
+      <div ref={inner}>
         <div data-curtain-content>{children}</div>
       </div>
     </div>
