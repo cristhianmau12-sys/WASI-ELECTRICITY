@@ -8,15 +8,14 @@ import { waLink } from "@/lib/whatsapp";
 import { photos, photoSrc, type PhotoId } from "@/data/photos";
 
 /**
- * Recorrido de entrada: dos fotos del local (esquina → vereda hasta la puerta).
+ * Recorrido de entrada: la foto de la esquina; al hacer scroll la cámara se acerca al letrero WASI y la casita.
  * Cada foto se acerca hacia su punto focal y se funde con la siguiente,
  * como si la cámara cruzara la calle y entrara. El punto focal se usa como
  * object-position y como transform-origin, así queda fijo en pantalla.
  */
 // fx/fy: punto focal (escritorio). En celular: mfx = encuadre horizontal, mox = hacia dónde avanza la cámara.
 const SHOTS: { id: PhotoId; fx: number; fy: number; mfx: number; mox: number }[] = [
-  { id: "hero-1-esquina", fx: 42, fy: 60, mfx: 8, mox: 76 },
-  { id: "hero-2-vereda", fx: 46, fy: 58, mfx: 45, mox: 45 },
+  { id: "hero-1-esquina", fx: 22, fy: 33, mfx: 8, mox: 43 },
 ];
 
 export function Hero() {
@@ -46,13 +45,11 @@ export function Hero() {
         tl.to(q("[data-copy]"), { y: -100, opacity: 0, ease: "power1.in", duration: 0.35 }, 0)
           .to(q("[data-cue]"), { opacity: 0, duration: 0.1 }, 0)
           .to(q("[data-top-shade]"), { opacity: 0.25, duration: 0.5 }, 0)
-          // 1. Esquina: la cámara avanza hacia la entrada.
-          .to(shots[0], { scale: 2.1, ease: "power2.in", duration: 1 }, 0.05)
-          // 2. Vereda: se funde y sigue acercándose.
-          .fromTo(shots[1], { opacity: 0, scale: 1.25 }, { opacity: 1, duration: 0.22, ease: "power1.inOut" }, 0.82)
-          .to(shots[1], { scale: 2.6, ease: "power2.in", duration: 1.2 }, 0.8)
+          // La cámara se acerca al letrero: "WASI" y la casita azul llenan la pantalla y se encienden.
+          .to(shots[0], { scale: 3.4, ease: "power2.in", duration: 1.4 }, 0.05)
+          .to(q("[data-shot-img]")[0], { filter: "brightness(1.25) saturate(1.15)", duration: 0.5 }, 0.95)
           // Ya adentro: baja la luz y el catálogo sube por encima.
-          .to(q("[data-shade]"), { opacity: 0.55, duration: 0.4 }, 1.75)
+          .to(q("[data-shade]"), { opacity: 0.6, duration: 0.35 }, 1.4)
           .to({}, { duration: 0.15 });
       });
     },
@@ -64,7 +61,7 @@ export function Hero() {
 
   return (
     // El contenedor alto da el recorrido de scroll; la sección queda fija (sticky) mientras la cámara entra.
-    <div ref={wrap} className="relative bg-ink motion-safe:h-[350svh]">
+    <div ref={wrap} className="relative bg-ink motion-safe:h-[300svh]">
       <section ref={root} className="sticky top-0 h-[100svh] min-h-[600px] overflow-hidden bg-ink text-white">
         {SHOTS.map((s, i) => (
           <div
