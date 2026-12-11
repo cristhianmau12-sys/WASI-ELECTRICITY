@@ -105,15 +105,20 @@ export function Hero() {
           data-top-shade
           className="pointer-events-none absolute inset-0 [background:linear-gradient(180deg,#0a0c0f_0%,#0a0c0f_33%,rgba(10,12,15,0)_48%,rgba(10,12,15,0)_80%,rgba(10,12,15,0.6)_100%)] md:[background:linear-gradient(180deg,rgba(10,12,15,0.55)_0%,rgba(10,12,15,0)_22%,rgba(10,12,15,0)_55%,rgba(10,12,15,0.75)_78%,rgba(10,12,15,0.95)_100%)]"
         />
+        {/* Escritorio: oscurece la esquina inferior izquierda para que el titular se lea sobre la foto */}
+        <div
+          data-top-shade
+          className="pointer-events-none absolute inset-0 max-md:hidden [background:radial-gradient(ellipse_70%_75%_at_0%_100%,rgba(10,12,15,0.96)_0%,rgba(10,12,15,0.85)_40%,rgba(10,12,15,0)_75%)]"
+        />
         <div data-shade className="pointer-events-none absolute inset-0 bg-ink opacity-0" />
 
         <div data-copy className="relative z-10 mx-auto max-w-7xl px-5 pt-[5.5rem] text-center sm:px-8 md:absolute md:inset-x-0 md:bottom-[clamp(2.5rem,7vh,4.5rem)] md:pt-0 md:text-left">
           <div data-fade>
-            <Eyebrow className="text-white/75">
+            <Eyebrow className="text-white/90 [text-shadow:0_1px_3px_rgba(0,0,0,0.8)]">
               Shushufindi <span className="max-sm:hidden">· Sucumbíos </span>· Ecuador
             </Eyebrow>
           </div>
-          <h1 className="mx-auto mt-3 max-w-3xl font-wide text-[clamp(2.2rem,5vw,4.4rem)] md:mx-0 font-black leading-[0.92] tracking-[-0.02em] [text-shadow:0_4px_30px_rgba(0,0,0,0.5)]">
+          <h1 className="mx-auto mt-3 max-w-3xl font-wide text-[clamp(2.4rem,5.6vw,5rem)] md:mx-0 font-black leading-[0.92] tracking-[-0.02em] [text-shadow:0_2px_4px_rgba(0,0,0,0.6),0_8px_40px_rgba(0,0,0,0.7)]">
             <span className="block overflow-hidden pb-[0.06em]">
               {words1.map((w) => (
                 <span key={w} data-word className="mr-[0.22em] inline-block">
@@ -129,7 +134,7 @@ export function Hero() {
               ))}
             </span>
           </h1>
-          <p data-fade className="mx-auto mt-3 max-w-xl text-[clamp(0.95rem,1.4vw,1.1rem)] text-white/80 max-md:hidden md:mx-0">
+          <p data-fade className="mx-auto mt-3 max-w-xl text-[clamp(0.95rem,1.4vw,1.1rem)] text-white/90 max-md:hidden md:mx-0 [text-shadow:0_1px_3px_rgba(0,0,0,0.8)]">
             Material eléctrico, iluminación, paneles solares y asistencia técnica profesional, con la atención cordial de
             siempre.
           </p>
