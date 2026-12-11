@@ -6,8 +6,8 @@ import { gsap, MQ, useGSAP } from "@/components/motion/gsap";
 import { quoteRequest } from "@/lib/whatsapp";
 
 const steps = [
-  { k: "01", t: "Capta", d: "Los paneles de tu techo reciben la luz del sol." },
-  { k: "02", t: "Convierte y almacena", d: "El sistema la transforma en electricidad y puede cargar una batería." },
+  { k: "01", t: "Llegamos", d: "Por carretera y por río, hasta comunidades a horas de la última vía." },
+  { k: "02", t: "Capta y almacena", d: "Los paneles reciben el sol y el sistema puede cargar una batería." },
   { k: "03", t: "Ilumina", d: "Con batería, tu casa sigue con luz cuando cae la noche." },
   { k: "04", t: "Cotiza sin costo", d: "Evaluamos tu consumo y nuestro personal calificado lo instala." },
 ];
@@ -40,6 +40,9 @@ export function SolarSequence() {
           .fromTo("[data-day]", { opacity: 0 }, { opacity: 1, duration: 1.4 }, 0)
           .fromTo("[data-stars]", { opacity: 0.8 }, { opacity: 0, duration: 0.8 }, 0)
           .fromTo("[data-clouds]", { opacity: 0 }, { opacity: 1, duration: 1 }, 0.3)
+          // La canoa con los paneles cruza el río y llega a la comunidad
+          .fromTo("[data-boat]", { x: -330 }, { x: 0, duration: 1.3, ease: "power1.out" }, 0)
+          .fromTo("[data-wake]", { opacity: 0.8 }, { opacity: 0, duration: 0.4 }, 1.1)
           // Los paneles se cargan
           .to("[data-panel]", { fill: "#2f7be0", stagger: 0.08, duration: 0.4 }, 0.7)
           .fromTo("[data-sheen]", { x: -60 }, { x: 320, duration: 1, ease: "power1.inOut" }, 1.0)
@@ -140,12 +143,12 @@ export function SolarSequence() {
   );
 }
 
-/** Casa amazónica de madera sobre pilotes con paneles, inversor y batería. */
+/** Comunidad junto al río: la canoa trae los paneles; casa de madera sobre pilotes con paneles, inversor y batería. */
 export function SolarScene() {
   const wireIn = "M630 262 V300 H700 V404";
   const wireOut = "M700 470 V492 H610 V430";
   return (
-    <svg viewBox="0 0 800 560" className="w-full overflow-visible" role="img" aria-label="Ilustración: el sol carga los paneles, la batería se llena y de noche la casa se enciende">
+    <svg viewBox="0 0 800 560" className="w-full overflow-visible" role="img" aria-label="Ilustración: una canoa lleva los paneles por el río hasta una comunidad alejada; el sol carga los paneles, la batería se llena y de noche la casa se enciende">
       <defs>
         <linearGradient id="night" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#0a1020" />
@@ -178,6 +181,14 @@ export function SolarScene() {
           <rect width="10" height="10" fill="#7d858f" />
           <rect width="2" height="10" fill="#5e6670" />
         </pattern>
+        <linearGradient id="riverNight" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#14283a" />
+          <stop offset="1" stopColor="#09131d" />
+        </linearGradient>
+        <linearGradient id="riverDay" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#6f9a8c" />
+          <stop offset="1" stopColor="#3d6b62" />
+        </linearGradient>
         <clipPath id="sky">
           <rect width="800" height="560" rx="28" />
         </clipPath>
@@ -238,7 +249,20 @@ export function SolarScene() {
         ))}
 
         {/* Suelo */}
-        <path d="M0 470 C200 450 600 455 800 470 V560 H0Z" fill="#141a16" />
+        {/* Río en primer plano */}
+        <rect y="488" width="800" height="72" fill="url(#riverNight)" />
+        <rect data-day y="488" width="800" height="72" fill="url(#riverDay)" opacity="0" />
+        <g stroke="#cfe6ff" strokeWidth="2" strokeLinecap="round">
+          {[[40, 528, 40], [210, 546, 56], [380, 522, 34], [520, 540, 60], [690, 530, 44], [120, 552, 30], [610, 554, 36]].map(([x, y, w], i) => (
+            <path key={i} d={`M${x} ${y}h${w}`} className="animate-[ripple_4s_ease-in-out_infinite]" style={{ animationDelay: `${-i * 0.7}s` }} />
+          ))}
+        </g>
+        {/* Orilla de la comunidad */}
+        <path d="M0 470 C200 450 600 455 800 470 V500 C620 508 420 498 260 506 C160 511 60 502 0 508Z" fill="#141a16" />
+        <path d="M0 508 C60 502 160 511 260 506 C420 498 620 508 800 500" stroke="#2c4a3c" strokeWidth="3" fill="none" />
+        {/* Muelle de madera */}
+        <path d="M214 500 v26 M250 500 v26" stroke="#2b1f15" strokeWidth="5" />
+        <rect x="196" y="496" width="74" height="7" rx="2" fill="#5a3f2a" />
         <ellipse data-house-glow cx="465" cy="390" rx="310" ry="170" fill="url(#houseGlow)" opacity="0" />
 
         {/* Pilotes y escalera */}
@@ -314,6 +338,46 @@ export function SolarScene() {
         <text x="701" y="502" textAnchor="middle" fill="#fff" fontSize="14" fontFamily="var(--font-jetbrains), monospace">
           <tspan data-battery-pct>5</tspan>%
         </text>
+
+        {/* Canoa con paneles: así llegamos a las comunidades */}
+        <g data-boat>
+          <g transform="translate(22 488) scale(1.3)">
+            <g data-wake stroke="#e6f2ff" strokeWidth="2" strokeLinecap="round" opacity="0.8">
+              <path d="M-36 30h26 M-56 38h34 M-30 44h20" />
+            </g>
+            <g className="animate-[bob_3.2s_ease-in-out_infinite]" style={{ transformOrigin: "80px 30px" }}>
+              {/* Paneles apilados */}
+              <path d="M44 4h66l-8 14h-66Z" fill="#2f7be0" stroke="#a9d1ff" strokeWidth="1.2" />
+              <path d="M48 -4h66l-8 14h-66Z" fill="#245fb0" stroke="#a9d1ff" strokeWidth="1.2" />
+              {/* Persona con remo */}
+              <circle cx="22" cy="-6" r="6" fill="#c98a5e" />
+              <path d="M14 22 v-18 q8 -6 16 0 v18Z" fill="#f2601c" />
+              <path d="M6 -14 L36 40" stroke="#c9a27a" strokeWidth="3" strokeLinecap="round" />
+              {/* Motor peque-peque */}
+              <path d="M-4 18 h10 v10 h-10Z M-2 28 l-10 12" stroke="#1c2027" strokeWidth="3" fill="#2a303a" />
+              {/* Casco */}
+              <path d="M0 22 H150 Q144 38 120 40 H24 Q6 38 0 22Z" fill="#5a3f2a" stroke="#2b1f15" strokeWidth="2" />
+              <path d="M8 27 H142" stroke="#7a573a" strokeWidth="2" />
+            </g>
+          </g>
+        </g>
+
+        {/* Ruta: carro, río, comunidad */}
+        <g transform="translate(22 22)">
+          <rect width="236" height="62" rx="16" fill="#0a0c0f" fillOpacity="0.62" stroke="#fff" strokeOpacity="0.14" />
+          <g fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            {/* carro */}
+            <path d="M18 24h22l-3-7h-16Z M16 24h26v6h-26Z" />
+            <circle cx="22" cy="31" r="2.5" fill="#fff" />
+            <circle cx="36" cy="31" r="2.5" fill="#fff" />
+            {/* canoa */}
+            <path d="M100 26h30q-3 6-9 6h-12q-6 0-9-6Z M108 26v-8l12 8" />
+            {/* casa */}
+            <path d="M190 30v-9l9-7 9 7v9Z" />
+          </g>
+          <path d="M48 24 H92 M138 24 H182" stroke="#f2601c" strokeWidth="2.5" strokeDasharray="4 6" strokeLinecap="round" fill="none" className="animate-[dash_1.2s_linear_infinite]" />
+          <text x="118" y="52" textAnchor="middle" fill="#fff" fontSize="12.5" fontFamily="var(--font-jetbrains), monospace">4–5 h desde la última vía</text>
+        </g>
       </g>
     </svg>
   );

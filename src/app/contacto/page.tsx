@@ -1,3 +1,4 @@
+import { Reviews } from "@/components/ui/Reviews";
 import type { Metadata } from "next";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { PageHero } from "@/components/ui/PageHero";
@@ -72,6 +73,7 @@ export default function ContactPage() {
           <MapEmbed />
         </div>
       </div>
+      <Reviews />
     </>
   );
 }

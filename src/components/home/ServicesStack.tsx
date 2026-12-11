@@ -71,6 +71,7 @@ export function ServicesStack() {
                 </div>
                 <Photo
                   id={s.photo}
+                  position={s.photoPosition}
                   reveal={false}
                   sizes="(min-width: 768px) 50vw, 100vw"
                   className="order-first aspect-[16/10] md:order-none md:aspect-auto md:min-h-[26rem]"

@@ -29,6 +29,12 @@ export const business = {
   hours: null as null | { days: string; time: string }[],
   /** pendiente: dominio definitivo. */
   siteUrl: "https://wasielectricidad.com",
+  /** pendiente: enlace del perfil de Google Business (lo crea o reclama el propietario). */
+  googleProfile: null as null | string,
+  /** pendiente: enlace "Escribir una reseña" de Google (g.page/r/...). Mientras sea null se usa Facebook. */
+  googleReviewUrl: null as null | string,
+  /** Zonas que atiende, para SEO local. pendiente: confirmar con el propietario. */
+  areaServed: ["Shushufindi", "Sucumbíos", "Lago Agrio", "Joya de los Sachas", "Amazonía ecuatoriana"],
   mapsQuery: "Av. 11 de Julio y Río Aguarico, Shushufindi, Ecuador",
 } as const;
 

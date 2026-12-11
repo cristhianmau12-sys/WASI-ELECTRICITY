@@ -10,6 +10,7 @@ import { cn } from "@/lib/cn";
 
 type Block = {
   photo: PhotoId;
+  position?: string;
   eyebrow: string;
   title: React.ReactNode;
   text: string;
@@ -18,7 +19,8 @@ type Block = {
 
 const blocks: Block[] = [
   {
-    photo: "story-tablero",
+    photo: "real-dueno-tablero",
+    position: "50% 18%",
     eyebrow: "Asistencia técnica",
     title: (
       <>
@@ -29,7 +31,7 @@ const blocks: Block[] = [
     cta: { label: "Ver servicios", href: "/servicios" },
   },
   {
-    photo: "servicio-cotizacion",
+    photo: "real-local-noche",
     eyebrow: "Productos",
     title: (
       <>
@@ -40,7 +42,8 @@ const blocks: Block[] = [
     cta: { label: "Ver catálogo", href: "/catalogo" },
   },
   {
-    photo: "story-casa-noche",
+    photo: "real-dueno-inversor",
+    position: "50% 30%",
     eyebrow: "Hogar y negocio",
     title: (
       <>
@@ -87,6 +90,7 @@ export function Story() {
             <div key={b.photo} className="grid items-center gap-10 md:grid-cols-12 md:gap-8">
               <Photo
                 id={b.photo}
+                position={b.position}
                 sizes="(min-width: 768px) 45vw, 100vw"
                 className={cn(
                   "aspect-[4/3] md:col-span-6 md:aspect-[5/4]",

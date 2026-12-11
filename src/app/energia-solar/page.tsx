@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/ui/PageHero";
+import { CoverageMap } from "@/components/solar/CoverageMap";
 import { RealWork } from "@/components/solar/RealWork";
 import { SolarSequence } from "@/components/home/SolarSequence";
 import { Button } from "@/components/ui/Button";
@@ -38,6 +39,7 @@ export default function SolarPage() {
       </PageHero>
       <RealWork />
       <SolarSequence />
+      <CoverageMap />
       <SolarGuide />
       <Faq items={solarFaq} tone="dark" title={<>Dudas sobre <span className="text-wasi">energía solar.</span></>} />
       <Marquee tone="dark" />

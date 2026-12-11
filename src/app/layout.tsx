@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, Inter, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
-import { business } from "@/data/business";
+import { business, mapsLink } from "@/data/business";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { WhatsAppFloat } from "@/components/layout/WhatsAppFloat";
@@ -29,6 +29,10 @@ export const metadata: Metadata = {
     "paneles solares Sucumbíos",
     "focos LED Sylvania",
     "tienda eléctrica Shushufindi",
+    "instalación de paneles solares Sucumbíos",
+    "electricista Shushufindi",
+    "energía solar comunidades Amazonía",
+    "material eléctrico Lago Agrio",
     "WASI Electricidad",
   ],
   openGraph: {
@@ -45,10 +49,12 @@ export const viewport: Viewport = { themeColor: "#0a0c0f" };
 
 const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "HardwareStore",
+  "@type": ["HardwareStore", "ElectricalContractor"],
+  "@id": `${business.siteUrl}/#negocio`,
   name: business.name,
   description: business.description,
   url: business.siteUrl,
+  logo: `${business.siteUrl}/icon.svg`,
   telephone: business.phoneE164,
   email: business.email,
   address: {
@@ -58,8 +64,15 @@ const jsonLd = {
     addressRegion: business.address.region,
     addressCountry: business.address.countryCode,
   },
-  areaServed: business.address.city,
-  sameAs: [business.facebook],
+  hasMap: mapsLink,
+  areaServed: business.areaServed.map((name) => ({ "@type": "Place", name })),
+  knowsAbout: ["Paneles solares", "Instalaciones eléctricas", "Iluminación LED", "Material eléctrico"],
+  makesOffer: [
+    { "@type": "Offer", itemOffered: { "@type": "Service", name: "Instalación de paneles solares" } },
+    { "@type": "Offer", itemOffered: { "@type": "Service", name: "Asistencia técnica eléctrica" } },
+    { "@type": "Offer", itemOffered: { "@type": "Service", name: "Asesoría y cotización sin costo" } },
+  ],
+  sameAs: [business.facebook, ...(business.googleProfile ? [business.googleProfile] : [])],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

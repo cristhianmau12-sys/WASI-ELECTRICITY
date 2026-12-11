@@ -1,11 +1,11 @@
 "use client";
 
+import { SolarCalculator } from "./SolarCalculator";
+
 import { useRef, useState } from "react";
 import { BatteryCharging, Cable, Cpu, Gauge, LayoutGrid, ShieldCheck, Wrench } from "lucide-react";
 import { gsap, MQ, useGSAP } from "@/components/motion/gsap";
 import { Eyebrow } from "@/components/ui/Button";
-import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
-import { waLink } from "@/lib/whatsapp";
 import { cn } from "@/lib/cn";
 
 /* Información general sobre sistemas solares. No incluye precios ni datos técnicos de productos sin confirmar. */
@@ -213,79 +213,9 @@ export function SolarGuide() {
               ))}
             </ul>
           </div>
-          <QuoteBuilder />
+          <SolarCalculator />
         </div>
       </section>
-    </div>
-  );
-}
-
-/** Arma el mensaje de cotización con los datos del cliente y lo abre en WhatsApp. No calcula precios. */
-function QuoteBuilder() {
-  const [place, setPlace] = useState("Hogar");
-  const [backup, setBackup] = useState("Sí");
-  const [kwh, setKwh] = useState("");
-  const [devices, setDevices] = useState("");
-  const [town, setTown] = useState("");
-
-  const msg = [
-    "Hola WASI Electricidad, quiero cotizar un sistema solar.",
-    `• Para: ${place}`,
-    `• Necesito luz en cortes o de noche: ${backup}`,
-    kwh && `• Consumo mensual (planilla): ${kwh} kWh`,
-    devices && `• Equipos que quiero alimentar: ${devices}`,
-    town && `• Ubicación: ${town}`,
-  ]
-    .filter(Boolean)
-    .join("\n");
-
-  const field = "mt-1.5 w-full rounded-xl border border-ink/15 bg-white px-4 py-3 outline-none transition focus:border-wasi";
-  const chip = (on: boolean) =>
-    cn("rounded-full border px-4 py-2 text-sm font-semibold transition", on ? "border-ink bg-ink text-white" : "border-ink/15 bg-white");
-
-  return (
-    <div className="rounded-3xl bg-white p-6 shadow-[0_30px_60px_-30px_rgba(10,12,15,0.3)] sm:p-8">
-      <p className="font-wide text-2xl font-bold">Prepara tu cotización</p>
-      <p className="mt-1 text-sm text-ink/60">Completa lo que sepas y envíalo por WhatsApp. La cotización no tiene costo.</p>
-      <div className="mt-6 space-y-5">
-        <div>
-          <p className="text-sm font-semibold">¿Para dónde es?</p>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {["Hogar", "Negocio", "Finca"].map((o) => (
-              <button key={o} type="button" onClick={() => setPlace(o)} className={chip(place === o)}>{o}</button>
-            ))}
-          </div>
-        </div>
-        <div>
-          <p className="text-sm font-semibold">¿Necesitas luz en cortes o de noche?</p>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {["Sí", "No", "No sé"].map((o) => (
-              <button key={o} type="button" onClick={() => setBackup(o)} className={chip(backup === o)}>{o}</button>
-            ))}
-          </div>
-        </div>
-        <label className="block text-sm font-semibold">
-          Consumo mensual en kWh <span className="font-normal text-ink/50">(está en tu planilla de luz, opcional)</span>
-          <input inputMode="numeric" value={kwh} onChange={(e) => setKwh(e.target.value.replace(/[^\d]/g, ""))} placeholder="Ej.: 150" className={field} />
-        </label>
-        <label className="block text-sm font-semibold">
-          Equipos que quieres alimentar <span className="font-normal text-ink/50">(opcional)</span>
-          <input value={devices} onChange={(e) => setDevices(e.target.value)} placeholder="Ej.: focos, refrigeradora, bomba de agua" className={field} />
-        </label>
-        <label className="block text-sm font-semibold">
-          Ubicación <span className="font-normal text-ink/50">(opcional)</span>
-          <input value={town} onChange={(e) => setTown(e.target.value)} placeholder="Ej.: Shushufindi" className={field} />
-        </label>
-        <a
-          href={waLink(msg)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex w-full items-center justify-center gap-2 rounded-full bg-whatsapp px-6 py-4 font-semibold text-ink transition hover:brightness-95"
-        >
-          <WhatsAppIcon className="size-5" />
-          Enviar por WhatsApp
-        </a>
-      </div>
     </div>
   );
 }

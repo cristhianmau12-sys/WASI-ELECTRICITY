@@ -1,5 +1,6 @@
 /**
- * Fotografías de ambiente (generadas con IA, sin marcas ni personas reconocibles).
+ * Fotografías del sitio. Las "real-*" y "trabajo-*" son fotos reales del negocio (retoque de color);
+ * el resto son fotos de ambiente generadas con IA.
  * Reemplazar por fotos reales del local cuando el propietario las entregue.
  * Cada foto existe en public/img/<id>-800.webp y public/img/<id>-full.webp.
  */
@@ -17,6 +18,11 @@ export const photos = {
   "hero-1-esquina": { w: 1344, h: 756, alt: "Local esquinero de WASI Electricidad en Shushufindi, de noche, con sus dos letreros encendidos" },
   "trabajo-techo": { w: 1167, h: 864, alt: "Instalación de paneles solares de WASI Electricidad sobre un techo de zinc" },
   "trabajo-campo": { w: 886, h: 1152, alt: "Equipo de WASI Electricidad montando paneles solares sobre postes de madera en el campo" },
+  "real-dueno-tablero": { w: 719, h: 1400, alt: "El gerente de WASI Electricidad revisando un tablero eléctrico en el local" },
+  "real-dueno-inversor": { w: 1278, h: 1400, alt: "Conexión de un inversor solar en una casa de madera, trabajo de WASI Electricidad" },
+  "real-local-noche": { w: 1372, h: 766, alt: "Local de WASI Electricidad en Shushufindi de noche, con estanterías de material eléctrico" },
+  "real-paneles-local": { w: 1400, h: 1239, alt: "Paneles solares frente al local de WASI Electricidad, listos para instalar" },
+  "real-techo-lejos": { w: 1358, h: 974, alt: "Instalación de paneles solares de WASI Electricidad sobre el techo de una casa" },
 } as const;
 
 export type PhotoId = keyof typeof photos;

@@ -23,8 +23,17 @@ export function RealWork() {
           </div>
         </div>
         <div className="grid gap-4 sm:h-[min(36rem,72svh)] sm:grid-cols-[1fr_0.95fr] lg:col-span-8">
-          <Photo id="trabajo-techo" className="aspect-[4/3] rounded-[1.5rem] sm:aspect-auto sm:h-full" />
-          <Photo id="trabajo-campo" className="aspect-[4/5] rounded-[1.5rem] sm:aspect-auto sm:h-full" />
+          {[
+            { id: "trabajo-techo" as const, cls: "aspect-[4/3]", tag: "En techo", text: "Paneles sobre techo de zinc" },
+            { id: "trabajo-campo" as const, cls: "aspect-[4/5]", tag: "En el campo", text: "Estructura sobre postes de madera" },
+          ].map((p) => (
+            <Photo key={p.id} id={p.id} priority reveal={false} position="50% 35%" className={`${p.cls} min-h-[16rem] rounded-[1.5rem] sm:aspect-auto sm:h-full`}>
+              <div className="absolute inset-x-0 bottom-0 bg-[linear-gradient(180deg,transparent,rgba(10,12,15,0.85))] p-5 pt-16 text-white">
+                <span className="rounded-full bg-wasi px-2.5 py-1 font-mono text-[0.65rem] uppercase tracking-widest">{p.tag}</span>
+                <p className="mt-2 font-wide text-lg font-bold">{p.text}</p>
+              </div>
+            </Photo>
+          ))}
         </div>
       </div>
     </section>

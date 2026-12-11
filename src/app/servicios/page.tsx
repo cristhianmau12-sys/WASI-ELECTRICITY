@@ -29,6 +29,7 @@ export default function ServicesPage() {
           <Reveal key={s.slug} as="section" className="grid overflow-hidden rounded-[2rem] border border-ink/10 bg-white md:grid-cols-5">
             <Photo
               id={s.photo}
+                  position={s.photoPosition}
               reveal={false}
               sizes="(min-width: 768px) 40vw, 100vw"
               className={`aspect-[4/3] md:col-span-2 md:aspect-auto md:min-h-80 ${i % 2 ? "md:order-2" : ""}`}

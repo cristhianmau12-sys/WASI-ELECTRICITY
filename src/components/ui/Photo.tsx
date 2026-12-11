@@ -14,11 +14,13 @@ type Props = {
   reveal?: boolean;
   priority?: boolean;
   sizes?: string;
+  /** object-position de la imagen (por defecto, centrada). */
+  position?: string;
   children?: React.ReactNode;
 };
 
 /** Foto editorial a sangre: recorte cover, parallax suave y revelado por máscara. */
-export function Photo({ id, className, parallax = true, reveal = true, priority, sizes = "100vw", children }: Props) {
+export function Photo({ id, className, parallax = true, reveal = true, priority, sizes = "100vw", position, children }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const p = photos[id];
 
@@ -67,6 +69,7 @@ export function Photo({ id, className, parallax = true, reveal = true, priority,
         alt={p.alt}
         loading={priority ? "eager" : "lazy"}
         decoding="async"
+        style={position ? { objectPosition: position } : undefined}
         className={cn("absolute inset-0 h-full w-full object-cover", parallax && "scale-[1.16]")}
       />
       {children}

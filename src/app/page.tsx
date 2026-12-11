@@ -13,6 +13,7 @@ import { Story } from "@/components/home/Story";
 import { PhotoBand } from "@/components/home/PhotoBand";
 import { Faq } from "@/components/ui/Faq";
 import { buyingFaq } from "@/data/faq";
+import { Reviews } from "@/components/ui/Reviews";
 
 export default function Home() {
   return (
@@ -47,6 +48,7 @@ export default function Home() {
         </div>
         <WhyWasi />
         <Faq items={buyingFaq} title={<>Compra <span className="text-wasi">con seguridad.</span></>} />
+        <Reviews />
       </Curtain>
       <Curtain from="paper">
         <FinalCta />

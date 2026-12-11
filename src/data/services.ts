@@ -10,6 +10,7 @@ export type Service = {
   benefits: string[];
   illustration: IllustrationKey;
   photo: PhotoId;
+  photoPosition?: string;
   cta: string;
 };
 
@@ -33,7 +34,8 @@ export const services: Service[] = [
       "Te acompañamos con asistencia técnica profesional. Cuéntanos qué necesitas y te orientamos sobre la solución y los materiales correctos.",
     benefits: ["Atención profesional", "Diagnóstico de tu necesidad", "Materiales adecuados"],
     illustration: "tool",
-    photo: "servicio-asistencia",
+    photo: "real-dueno-tablero",
+    photoPosition: "50% 15%",
     cta: "Necesito asistencia técnica",
   },
   {
@@ -44,7 +46,7 @@ export const services: Service[] = [
       "¿No sabes qué producto necesitas? Escríbenos con tu proyecto y te ayudamos a armar la lista de materiales y la cotización.",
     benefits: ["Atención cordial", "Recomendación de productos", "Respuesta directa por WhatsApp"],
     illustration: "fitting",
-    photo: "servicio-cotizacion",
+    photo: "real-local-noche",
     cta: "Quiero una cotización",
   },
 ];

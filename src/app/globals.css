@@ -154,3 +154,18 @@
   from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: none; }
 }
+@keyframes ripple {
+  0%, 100% { transform: translateX(0); opacity: 0.35; }
+  50% { transform: translateX(14px); opacity: 0.7; }
+}
+@keyframes bob {
+  0%, 100% { transform: translateY(0) rotate(-0.6deg); }
+  50% { transform: translateY(2.5px) rotate(0.6deg); }
+}
+@keyframes dash {
+  to { stroke-dashoffset: -24; }
+}
+@keyframes route {
+  from { stroke-dashoffset: 200; }
+  to { stroke-dashoffset: 0; }
+}
