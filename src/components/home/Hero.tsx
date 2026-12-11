@@ -8,7 +8,7 @@ import { waLink } from "@/lib/whatsapp";
 import { photos, photoSrc, type PhotoId } from "@/data/photos";
 
 /**
- * Recorrido de entrada: tres fotos del local (esquina → vereda → entrada).
+ * Recorrido de entrada: dos fotos del local (esquina → vereda hasta la puerta).
  * Cada foto se acerca hacia su punto focal y se funde con la siguiente,
  * como si la cámara cruzara la calle y entrara. El punto focal se usa como
  * object-position y como transform-origin, así queda fijo en pantalla.
@@ -17,7 +17,6 @@ import { photos, photoSrc, type PhotoId } from "@/data/photos";
 const SHOTS: { id: PhotoId; fx: number; fy: number; mfx: number; mox: number }[] = [
   { id: "hero-1-esquina", fx: 42, fy: 60, mfx: 8, mox: 76 },
   { id: "hero-2-vereda", fx: 46, fy: 58, mfx: 45, mox: 45 },
-  { id: "hero-3-entrada", fx: 40, fy: 55, mfx: 36, mox: 36 },
 ];
 
 export function Hero() {
@@ -51,12 +50,9 @@ export function Hero() {
           .to(shots[0], { scale: 2.1, ease: "power2.in", duration: 1 }, 0.05)
           // 2. Vereda: se funde y sigue acercándose.
           .fromTo(shots[1], { opacity: 0, scale: 1.25 }, { opacity: 1, duration: 0.22, ease: "power1.inOut" }, 0.82)
-          .to(shots[1], { scale: 2.2, ease: "power2.in", duration: 1 }, 0.8)
-          // 3. Entrada: se funde y la cámara cruza la puerta.
-          .fromTo(shots[2], { opacity: 0, scale: 1.3 }, { opacity: 1, duration: 0.22, ease: "power1.inOut" }, 1.62)
-          .to(shots[2], { scale: 1.75, ease: "power1.inOut", duration: 1 }, 1.6)
+          .to(shots[1], { scale: 2.6, ease: "power2.in", duration: 1.2 }, 0.8)
           // Ya adentro: baja la luz y el catálogo sube por encima.
-          .to(q("[data-shade]"), { opacity: 0.55, duration: 0.5 }, 2.2)
+          .to(q("[data-shade]"), { opacity: 0.55, duration: 0.4 }, 1.75)
           .to({}, { duration: 0.15 });
       });
     },
@@ -68,7 +64,7 @@ export function Hero() {
 
   return (
     // El contenedor alto da el recorrido de scroll; la sección queda fija (sticky) mientras la cámara entra.
-    <div ref={wrap} className="relative bg-ink motion-safe:h-[420svh]">
+    <div ref={wrap} className="relative bg-ink motion-safe:h-[350svh]">
       <section ref={root} className="sticky top-0 h-[100svh] min-h-[600px] overflow-hidden bg-ink text-white">
         {SHOTS.map((s, i) => (
           <div
