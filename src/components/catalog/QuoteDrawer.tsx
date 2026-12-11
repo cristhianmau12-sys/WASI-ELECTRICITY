@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useQuote } from "./QuoteProvider";
 import { quoteListMessage } from "@/lib/whatsapp";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
+import { ShareList } from "./ShareList";
 import { ResponsePromise } from "@/components/ui/ResponsePromise";
 
 export function QuoteDrawer() {
@@ -183,6 +184,7 @@ export function QuoteDrawer() {
                 <WhatsAppIcon className="size-5" />
                 Enviar lista por WhatsApp
               </a>
+              <ShareList />
               <ResponsePromise className="justify-center text-xs" />
               <button onClick={clear} className="w-full py-2 text-sm text-ink/60 hover:text-ink">
                 Vaciar lista

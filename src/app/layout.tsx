@@ -8,6 +8,8 @@ import { WhatsAppFloat } from "@/components/layout/WhatsAppFloat";
 import { QuoteProvider } from "@/components/catalog/QuoteProvider";
 import { QuoteDrawer } from "@/components/catalog/QuoteDrawer";
 import { QuoteBar } from "@/components/catalog/QuoteBar";
+import { RegisterSW } from "@/components/tools/RegisterSW";
+import { SharedListPrompt } from "@/components/catalog/SharedListPrompt";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { AutoReveal } from "@/components/motion/AutoReveal";
 
@@ -89,6 +91,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Footer />
           <WhatsAppFloat />
           <QuoteBar />
+          <SharedListPrompt />
+          <RegisterSW />
           <QuoteDrawer />
         </QuoteProvider>
       </body>

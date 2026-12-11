@@ -3,6 +3,7 @@ import { Manifesto } from "@/components/home/Manifesto";
 import { Categories } from "@/components/home/Categories";
 import { Featured } from "@/components/home/Featured";
 import { HowToBuy } from "@/components/home/HowToBuy";
+import { ToolsTeaser } from "@/components/home/ToolsTeaser";
 import { SolarSequence } from "@/components/home/SolarSequence";
 import { LightingSequence } from "@/components/home/LightingSequence";
 import { ServicesStack } from "@/components/home/ServicesStack";
@@ -24,6 +25,7 @@ export default function Home() {
       <Curtain from="ink">
         <Featured />
         <HowToBuy />
+        <ToolsTeaser />
       </Curtain>
       <Manifesto />
       <Story />

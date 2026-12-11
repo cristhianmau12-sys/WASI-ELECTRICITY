@@ -5,7 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 const root = process.cwd();
-const aside = ["src/app/robots.ts", "src/app/sitemap.ts"];
+const aside = ["src/app/robots.ts", "src/app/sitemap.ts", "src/app/manifest.ts"];
 for (const f of aside) fs.renameSync(f, f + ".off");
 try {
   execSync("npx next build", { stdio: "inherit", env: { ...process.env, PREVIEW_EXPORT: "1" } });
