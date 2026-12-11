@@ -8,7 +8,7 @@ import { categories } from "@/data/catalog";
 export function Footer() {
   return (
     <footer className="relative overflow-hidden bg-ink text-white">
-      <div className="mx-auto grid max-w-7xl gap-12 px-5 pb-10 pt-20 sm:px-8 md:grid-cols-12">
+      <div className="mx-auto grid max-w-7xl gap-12 border-t border-white/10 px-5 pb-10 pt-12 sm:px-8 md:grid-cols-12">
         <div className="md:col-span-4">
           <Logo tone="light" />
           <p className="mt-5 max-w-xs text-white/60">{business.description}</p>

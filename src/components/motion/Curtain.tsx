@@ -14,7 +14,7 @@ const colors = { ink: "#0a0c0f", paper: "#faf7f2" };
 export function Curtain({
   from,
   children,
-  lift = true,
+  lift = false,
 }: {
   from: keyof typeof colors;
   children: React.ReactNode;
@@ -29,18 +29,17 @@ export function Curtain({
       const mm = gsap.matchMedia();
       mm.add(MQ.motion, () => {
         const isDesktop = window.matchMedia("(min-width: 768px)").matches;
-        const side = isDesktop ? 4 : 3;
-        const radius = isDesktop ? 48 : 28;
+                const radius = isDesktop ? 48 : 28;
         gsap.fromTo(
           inner.current,
-          { clipPath: `inset(0% ${side}% 0% ${side}% round ${radius}px ${radius}px 0px 0px)` },
+          { clipPath: `inset(0% 0% 0% 0% round ${radius}px ${radius}px 0px 0px)` },
           {
             clipPath: "inset(0% 0% 0% 0% round 0px 0px 0px 0px)",
             ease: "none",
             scrollTrigger: {
               trigger: outer.current,
               start: "top bottom",
-              end: "top 15%",
+              end: "top top",
               scrub: true,
               // Terminada la transición, sin recorte: así no se repinta todo el bloque en cada cuadro.
               onLeave: () => gsap.set(inner.current, { clipPath: "none" }),

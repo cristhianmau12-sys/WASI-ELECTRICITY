@@ -11,6 +11,8 @@ import { FinalCta } from "@/components/home/FinalCta";
 import { Curtain } from "@/components/motion/Curtain";
 import { Story } from "@/components/home/Story";
 import { PhotoBand } from "@/components/home/PhotoBand";
+import { Faq } from "@/components/ui/Faq";
+import { buyingFaq } from "@/data/faq";
 
 export default function Home() {
   return (
@@ -44,6 +46,7 @@ export default function Home() {
           <Marquee />
         </div>
         <WhyWasi />
+        <Faq items={buyingFaq} title={<>Compra <span className="text-wasi">con seguridad.</span></>} />
       </Curtain>
       <Curtain from="paper">
         <FinalCta />

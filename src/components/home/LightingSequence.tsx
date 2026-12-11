@@ -70,11 +70,11 @@ export function LightingSequence() {
   );
 
   return (
-    <section ref={root} className="relative overflow-hidden bg-ink text-white lg:h-screen">
+    <section ref={root} className="relative flex min-h-[100svh] flex-col justify-center overflow-hidden bg-ink text-white">
       <div data-room-led className="pointer-events-none absolute inset-0 opacity-0 [background:radial-gradient(ellipse_45%_60%_at_28%_45%,rgba(200,225,255,0.22),transparent_70%)] motion-reduce:opacity-100" />
       <div data-room-warm className="pointer-events-none absolute inset-0 opacity-0 [background:radial-gradient(ellipse_45%_60%_at_72%_45%,rgba(255,150,60,0.25),transparent_70%)] motion-reduce:opacity-100" />
 
-      <div className="relative mx-auto flex h-full max-w-7xl flex-col justify-center px-5 py-20 sm:px-8 lg:py-0">
+      <div className="relative mx-auto w-full max-w-7xl px-5 py-14 sm:px-8">
         <div data-head className="max-w-2xl">
           <Eyebrow className="text-white/60">Iluminación</Eyebrow>
           <h2 className="mt-4 font-wide text-[clamp(2rem,4.6vw,3.8rem)] font-black leading-[0.95]">

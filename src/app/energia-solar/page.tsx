@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/Button";
 import { quoteRequest } from "@/lib/whatsapp";
 import { Marquee } from "@/components/home/Marquee";
 import { SolarGuide } from "@/components/solar/SolarGuide";
+import { Faq } from "@/components/ui/Faq";
+import { solarFaq } from "@/data/faq";
 
 export const metadata: Metadata = {
   title: "Paneles solares en Shushufindi: venta e instalación",
@@ -41,6 +43,7 @@ export default function SolarPage() {
       />
       <SolarSequence />
       <SolarGuide />
+      <Faq items={solarFaq} tone="dark" title={<>Dudas sobre <span className="text-wasi">energía solar.</span></>} />
       <Marquee tone="dark" />
       <section className="bg-paper py-20">
         <div className="mx-auto flex max-w-4xl flex-col items-center px-5 text-center sm:px-8">
