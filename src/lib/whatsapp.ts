@@ -14,11 +14,18 @@ export function quoteRequest(name: string) {
   return waLink(`Hola WASI Electricidad, quisiera solicitar una cotización de: ${name}.`);
 }
 
-export function quoteListMessage(items: { name: string; qty: number }[], note?: string) {
+export function quoteListMessage(
+  items: { name: string; qty: number }[],
+  note?: string,
+  delivery?: { mode: "retiro" | "envio"; place: string },
+) {
   const lines = items.map((i) => `• ${i.qty} x ${i.name}`).join("\n");
+  const how = delivery
+    ? delivery.mode === "retiro"
+      ? "\n\nEntrega: retiro en el local."
+      : `\n\nEntrega: envío${delivery.place ? ` a ${delivery.place}` : ""} (por favor confirmar si es posible y las condiciones).`
+    : "";
   return waLink(
-    `Hola WASI Electricidad, quisiera cotizar estos productos:\n\n${lines}${
-      note ? `\n\nNota: ${note}` : ""
-    }\n\nGracias.`,
+    `Hola WASI Electricidad, quisiera cotizar estos productos:\n\n${lines}${how}${note ? `\n\nNota: ${note}` : ""}\n\nGracias.`,
   );
 }

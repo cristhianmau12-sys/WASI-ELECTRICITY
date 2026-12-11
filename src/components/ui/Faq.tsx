@@ -19,7 +19,7 @@ export function Faq({
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: items.map((i) => ({ "@type": "Question", name: i.q, acceptedAnswer: { "@type": "Answer", text: i.a } })),
+    mainEntity: items.filter((i) => !i.pending).map((i) => ({ "@type": "Question", name: i.q, acceptedAnswer: { "@type": "Answer", text: i.a } })),
   };
   return (
     <section className={cn("py-[clamp(3.5rem,7vw,6rem)]", dark ? "bg-ink text-white" : "bg-paper")}>
@@ -41,7 +41,14 @@ export function Faq({
                 {i.q}
                 <Plus className="size-5 shrink-0 text-wasi transition-transform duration-300 group-open:rotate-45" />
               </summary>
-              <p className={cn("mt-3 leading-relaxed", dark ? "text-white/70" : "text-ink/70")}>{i.a}</p>
+              <p className={cn("mt-3 leading-relaxed", dark ? "text-white/70" : "text-ink/70")}>
+                {i.a}
+                {i.pending && (
+                  <span className={cn("ml-2 inline-block rounded-full px-2 py-0.5 align-middle font-mono text-[0.6rem] uppercase tracking-widest", dark ? "bg-white/10 text-white/55" : "bg-ink/[0.06] text-ink/50")}>
+                    Por confirmar
+                  </span>
+                )}
+              </p>
             </details>
           ))}
         </div>

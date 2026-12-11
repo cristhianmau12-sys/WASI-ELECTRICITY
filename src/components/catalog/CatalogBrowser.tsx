@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { Search, X } from "lucide-react";
+import { Plus, Search, X } from "lucide-react";
+import { useQuote } from "./QuoteProvider";
 import { categories, products } from "@/data/catalog";
 import { ProductCard } from "./ProductCard";
 import { photos, photoSrc } from "@/data/photos";
@@ -18,6 +19,7 @@ const norm = (s: string) =>
 
 export function CatalogBrowser({ initialCategory }: { initialCategory?: string }) {
   const [query, setQuery] = useState("");
+  const { add } = useQuote();
   const [cat, setCat] = useState<string | undefined>(initialCategory);
 
   const results = useMemo(() => {
@@ -117,6 +119,17 @@ export function CatalogBrowser({ initialCategory }: { initialCategory?: string }
                 : "Nuestro catálogo en línea está creciendo. Escríbenos y te confirmamos si lo tenemos en tienda."}
             </p>
           </div>
+          <div className="flex flex-col gap-2">
+          {(query || activeCat) && (
+            <button
+              type="button"
+              onClick={() => add({ slug: "otro-" + (query || activeCat!.slug), name: query || `${activeCat!.name} (indicar detalle)` })}
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-wasi px-6 font-semibold text-white transition hover:bg-wasi-deep"
+            >
+              <Plus className="size-5" />
+              Agregar a mi lista
+            </button>
+          )}
           <a
             href={productInquiry(query || activeCat?.name.toLowerCase() || "un producto")}
             target="_blank"
@@ -126,6 +139,7 @@ export function CatalogBrowser({ initialCategory }: { initialCategory?: string }
             <WhatsAppIcon className="size-5" />
             Consultar por WhatsApp
           </a>
+          </div>
         </div>
       )}
 

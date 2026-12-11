@@ -7,6 +7,7 @@ import { Footer } from "@/components/layout/Footer";
 import { WhatsAppFloat } from "@/components/layout/WhatsAppFloat";
 import { QuoteProvider } from "@/components/catalog/QuoteProvider";
 import { QuoteDrawer } from "@/components/catalog/QuoteDrawer";
+import { QuoteBar } from "@/components/catalog/QuoteBar";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { AutoReveal } from "@/components/motion/AutoReveal";
 
@@ -87,6 +88,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <main id="contenido">{children}</main>
           <Footer />
           <WhatsAppFloat />
+          <QuoteBar />
           <QuoteDrawer />
         </QuoteProvider>
       </body>

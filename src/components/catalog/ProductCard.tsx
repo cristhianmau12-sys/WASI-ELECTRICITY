@@ -12,7 +12,7 @@ import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 import { useQuote } from "./QuoteProvider";
 
 export function ProductCard({ product, priority }: { product: Product; priority?: boolean }) {
-  const { add, setOpen } = useQuote();
+  const { add } = useQuote();
   const [added, setAdded] = useState(false);
   const card = useRef<HTMLElement>(null);
   const cat = getCategory(product.category);
@@ -47,16 +47,16 @@ export function ProductCard({ product, priority }: { product: Product; priority?
       onPointerLeave={onLeave}
       className="group relative flex w-full flex-col overflow-hidden rounded-3xl border border-ink/10 bg-white transition-[transform,box-shadow] duration-300 [transform:perspective(900px)_rotateX(var(--rx,0))_rotateY(var(--ry,0))] hover:shadow-[0_30px_70px_-35px_rgba(10,12,15,0.45)]"
     >
-      <Link href={`/producto/${product.slug}`} className="relative block aspect-[4/3] overflow-hidden bg-sand" aria-label={`Ver ${product.name}`}>
+      <Link href={`/producto/${product.slug}`} className="relative block aspect-[4/3] overflow-hidden bg-ink" aria-label={`Ver ${product.name}`}>
         {product.image ? (
           <Image src={product.image} alt={product.name} fill sizes="(min-width:1024px) 33vw, 100vw" className="object-cover" priority={priority} />
         ) : (
-          <div className="absolute inset-0 grid place-items-center bg-[radial-gradient(circle_at_var(--mx,50%)_var(--my,50%),rgba(242,96,28,0.18),transparent_55%),linear-gradient(160deg,#f6f1ea,#ebe4d9)]">
-            <Illustration name={product.illustration} className="size-[46%] text-ink/80 transition duration-700 group-hover:scale-110 group-hover:text-wasi" strokeWidth={1.6} />
+          <div className="absolute inset-0 grid place-items-center bg-[radial-gradient(circle_at_var(--mx,50%)_var(--my,50%),rgba(242,96,28,0.35),transparent_55%),linear-gradient(160deg,#1a1f27,#0e1116)]">
+            <Illustration name={product.illustration} className="size-[46%] text-white/85 transition duration-700 group-hover:scale-110 group-hover:text-wasi" strokeWidth={1.6} />
           </div>
         )}
         {product.brand && (
-          <span className="absolute left-4 top-4 rounded-full bg-ink px-3 py-1 font-mono text-[0.65rem] uppercase tracking-widest text-white">
+          <span className="absolute left-4 top-4 rounded-full bg-white px-3 py-1 font-mono text-[0.65rem] uppercase tracking-widest text-ink">
             {product.brand}
           </span>
         )}
@@ -78,27 +78,26 @@ export function ProductCard({ product, priority }: { product: Product; priority?
           ))}
         </dl>
         {product.price && <p className="mt-4 font-wide text-2xl font-black">{product.price}</p>}
-        <div className="relative z-10 mt-6 grid grid-cols-[1fr_auto] gap-2">
+        <div className="relative z-10 mt-6 grid grid-cols-2 gap-2">
+          <button
+            onClick={onAdd}
+            className={`flex min-h-12 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold transition ${
+              added ? "bg-whatsapp text-ink" : "bg-wasi text-white hover:bg-wasi-deep"
+            }`}
+            aria-label={`Agregar ${product.name} a mi lista de pedido`}
+          >
+            {added ? <Check className="size-4" /> : <Plus className="size-4" />}
+            {added ? "Agregado" : "A mi lista"}
+          </button>
           <a
             href={productInquiry(product.name)}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-ink px-4 text-sm font-semibold text-white transition hover:bg-wasi"
+            className="flex min-h-12 items-center justify-center gap-2 rounded-full border border-ink/15 px-4 text-sm font-semibold transition hover:border-ink"
           >
             <WhatsAppIcon className="size-4" />
-            Consultar disponibilidad
+            Consultar
           </a>
-          <button
-            onClick={onAdd}
-            onDoubleClick={() => setOpen(true)}
-            className={`grid size-12 place-items-center rounded-full border transition ${
-              added ? "border-whatsapp bg-whatsapp text-ink" : "border-ink/15 hover:border-wasi hover:text-wasi"
-            }`}
-            aria-label={`Agregar ${product.name} a la lista de cotización`}
-            title="Agregar a la lista de cotización"
-          >
-            {added ? <Check className="size-5" /> : <Plus className="size-5" />}
-          </button>
         </div>
         <p className="sr-only" aria-live="polite">
           {added ? `${product.name} agregado a la lista de cotización` : ""}

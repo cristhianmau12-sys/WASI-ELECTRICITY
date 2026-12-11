@@ -1,6 +1,11 @@
 import { business } from "./business";
 
-export type Qa = { q: string; a: string };
+export type Qa = {
+  q: string;
+  a: string;
+  /** Respuesta con datos que el propietario aún debe confirmar: se marca en pantalla y no va a los datos estructurados. */
+  pending?: boolean;
+};
 
 /** Preguntas frecuentes de compra. Solo información confirmada o de proceso; sin precios ni plazos inventados. */
 export const buyingFaq: Qa[] = [
@@ -11,6 +16,29 @@ export const buyingFaq: Qa[] = [
   {
     q: "¿Por qué no hay precios en la página?",
     a: "Los precios cambian según la marca y el stock. Para darte un valor real, te lo confirmamos por WhatsApp al momento de tu consulta.",
+  },
+  {
+    q: "¿Hacen envíos?",
+    a: "Escríbenos con tu comunidad o sector y la lista de lo que necesitas. Te confirmamos por WhatsApp si podemos enviarlo y en qué condiciones.",
+    pending: true,
+  },
+  {
+    q: "¿Puedo retirar mi pedido en el local?",
+    a: `Sí. Envía tu lista por WhatsApp, te confirmamos precio y disponibilidad, y pasas a retirarlo en ${business.address.street}, ${business.address.city}.`,
+  },
+  {
+    q: "¿Cómo pago?",
+    a: "Te indicamos las formas de pago disponibles al confirmar tu cotización por WhatsApp.",
+    pending: true,
+  },
+  {
+    q: "¿Instalan fuera de Shushufindi?",
+    a: "Sí. Instalamos sistemas solares también en comunidades alejadas, incluso donde hay que llegar por río. Cuéntanos dónde estás y lo coordinamos.",
+  },
+  {
+    q: "¿En qué horario responden?",
+    a: "Te respondemos por WhatsApp en horario de atención.",
+    pending: true,
   },
   {
     q: "¿La cotización tiene costo?",

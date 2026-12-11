@@ -2,6 +2,7 @@ import { Hero } from "@/components/home/Hero";
 import { Manifesto } from "@/components/home/Manifesto";
 import { Categories } from "@/components/home/Categories";
 import { Featured } from "@/components/home/Featured";
+import { HowToBuy } from "@/components/home/HowToBuy";
 import { SolarSequence } from "@/components/home/SolarSequence";
 import { LightingSequence } from "@/components/home/LightingSequence";
 import { ServicesStack } from "@/components/home/ServicesStack";
@@ -22,6 +23,7 @@ export default function Home() {
       <Categories />
       <Curtain from="ink">
         <Featured />
+        <HowToBuy />
       </Curtain>
       <Manifesto />
       <Story />
