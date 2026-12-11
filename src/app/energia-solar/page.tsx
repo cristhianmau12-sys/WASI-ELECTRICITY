@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/ui/PageHero";
-import { PhotoBand } from "@/components/home/PhotoBand";
+import { RealWork } from "@/components/solar/RealWork";
 import { SolarSequence } from "@/components/home/SolarSequence";
 import { Button } from "@/components/ui/Button";
 import { quoteRequest } from "@/lib/whatsapp";
@@ -36,11 +36,7 @@ export default function SolarPage() {
           </Button>
         </div>
       </PageHero>
-      <PhotoBand
-        photo="solar-instalacion"
-        eyebrow="Instalación"
-        title={<>Instalado por <span className="text-wasi">personal calificado.</span></>}
-      />
+      <RealWork />
       <SolarSequence />
       <SolarGuide />
       <Faq items={solarFaq} tone="dark" title={<>Dudas sobre <span className="text-wasi">energía solar.</span></>} />

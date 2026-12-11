@@ -22,7 +22,7 @@ export const services: Service[] = [
       "Evaluamos tu consumo, te recomendamos el sistema adecuado y nuestro personal lo instala en tu techo. Tu hogar o negocio tendrá luz incluso en tiempos difíciles.",
     benefits: ["Asesoría según tu consumo", "Instalación por personal calificado", "Cotización sin costo"],
     illustration: "solar",
-    photo: "servicio-solar",
+    photo: "trabajo-techo",
     cta: "Quiero cotizar un sistema solar",
   },
   {

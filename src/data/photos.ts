@@ -17,6 +17,8 @@ export const photos = {
   "hero-1-esquina": { w: 1344, h: 756, alt: "Local esquinero de WASI Electricidad en Shushufindi, de noche, con sus dos letreros encendidos" },
   "hero-2-vereda": { w: 1344, h: 756, alt: "Frente de WASI Electricidad visto desde la vereda, con la entrada abierta y los mostradores" },
   "hero-3-entrada": { w: 1344, h: 756, alt: "Entrada de WASI Electricidad: mostradores de vidrio y estanterías con material eléctrico" },
+  "trabajo-techo": { w: 1167, h: 864, alt: "Instalación de paneles solares de WASI Electricidad sobre un techo de zinc" },
+  "trabajo-campo": { w: 886, h: 1152, alt: "Equipo de WASI Electricidad montando paneles solares sobre postes de madera en el campo" },
 } as const;
 
 export type PhotoId = keyof typeof photos;

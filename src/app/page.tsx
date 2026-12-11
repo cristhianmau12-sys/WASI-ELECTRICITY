@@ -26,7 +26,7 @@ export default function Home() {
       <Story />
       <Curtain from="paper" lift={false}>
         <PhotoBand
-          photo="solar-techo"
+          photo="trabajo-techo"
           eyebrow="Energía solar"
           title={<>Tu techo también <span className="text-wasi">puede dar energía.</span></>}
           link={{ label: "Conocer energía solar", href: "/energia-solar" }}
