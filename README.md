@@ -1,0 +1,55 @@
+# WASI Electricidad: sitio web
+
+Sitio comercial de **WASI Electricidad** (Shushufindi, Sucumbíos, Ecuador): catálogo conectado a WhatsApp, energía solar, servicios, nosotros, marcas y contacto, con secuencias de animación controladas por el scroll.
+
+## Tecnología
+
+- Next.js 16 (App Router, páginas estáticas) + React 19 + TypeScript
+- Tailwind CSS 4
+- GSAP + ScrollTrigger para las secuencias de scroll, Lenis para el desplazamiento suave
+- Sin backend: las consultas y cotizaciones se envían por WhatsApp o correo
+
+## Desarrollo
+
+```bash
+npm install
+npm run dev      # http://localhost:3000
+npm run build    # compilación de producción
+npm start
+node scripts/build-preview.mjs   # vista previa estática en ./preview, servible desde cualquier ruta
+```
+
+## Dónde se editan los contenidos
+
+| Archivo | Contenido |
+|---|---|
+| `src/data/business.ts` | Nombre, dirección, teléfono, WhatsApp, correo, horario, dominio |
+| `src/data/catalog.ts` | Categorías y productos (fotos, especificaciones, precio opcional) |
+| `src/data/services.ts` | Servicios |
+| `src/app/marcas/page.tsx` | Marcas confirmadas |
+
+Para agregar la foto real de un producto, guárdala en `public/productos/` y pon la ruta en el campo `image` del producto. Si no hay foto, se muestra una ilustración.
+
+## Información pendiente del propietario
+
+Nada de esto se inventó. Hasta que se confirme, el sitio usa estas soluciones:
+
+- [ ] **WhatsApp**: se usa el teléfono publicado en Facebook (098 506 9761). Confirmar que atiende WhatsApp.
+- [ ] **Horario**: oculto. Se muestra "Escríbenos antes de tu visita". Completar `hours` en `business.ts`.
+- [ ] **Logotipo vectorial**: el ícono y el rótulo están redibujados a partir de la foto de la fachada.
+- [ ] **Fotos reales** de fachada, interior, productos e instalaciones.
+- [ ] **Categorías marcadas "Por confirmar"** (cables, interruptores, protecciones, herramientas, accesorios).
+- [ ] **Otras marcas** además de Sylvania.
+- [ ] **Servicios adicionales** (instalaciones eléctricas, automatización, etc.) y zona de cobertura.
+- [ ] **Precios**: no se muestran. Se pueden agregar con el campo `price`.
+- [ ] **Dominio**: `siteUrl` en `business.ts` (se usa para SEO y el mapa del sitio).
+
+## Accesibilidad y rendimiento
+
+- Con "reducir movimiento" activado, el sitio muestra todo el contenido sin animaciones ni scroll suave.
+- En celulares, el catálogo de categorías usa deslizamiento nativo en lugar de la secuencia anclada.
+- Todo el texto y los botones están en el HTML, así que funcionan aunque fallen las animaciones.
+
+## Publicación
+
+Se puede publicar en Vercel o Netlify conectando este repositorio, sin configuración adicional.

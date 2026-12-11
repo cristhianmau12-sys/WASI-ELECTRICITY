@@ -1,0 +1,50 @@
+"use client";
+
+import { useRef } from "react";
+import { Eyebrow } from "@/components/ui/Button";
+import { gsap, MQ, useGSAP } from "@/components/motion/gsap";
+
+const text =
+  "Material eléctrico, iluminación LED y energía solar en Shushufindi. Asesoría técnica e instalación por personal calificado.";
+const highlight = new Set(["eléctrico,", "LED", "solar", "calificado."]);
+
+export function Manifesto() {
+  const root = useRef<HTMLElement>(null);
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add(MQ.motion, () => {
+        gsap.fromTo(
+          "[data-w]",
+          { opacity: 0.12 },
+          {
+            opacity: 1,
+            stagger: 0.05,
+            ease: "none",
+            scrollTrigger: { trigger: "[data-text]", start: "top 80%", end: "bottom 45%", scrub: 0.6 },
+          },
+        );
+      });
+    },
+    { scope: root },
+  );
+
+  return (
+    <section ref={root} className="relative bg-paper pt-[clamp(3.5rem,8vw,6.5rem)] pb-[clamp(2.5rem,5vw,4rem)]">
+      <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-12">
+        <div className="lg:col-span-3">
+          <Eyebrow className="text-ink/60">Quiénes somos</Eyebrow>
+        </div>
+        <div className="lg:col-span-9">
+          <p data-text className="font-wide text-[clamp(1.6rem,3.6vw,3.2rem)] font-bold leading-[1.12] tracking-[-0.01em] text-balance">
+            {text.split(" ").map((w, i) => (
+              <span key={i} data-w className={`inline-block pr-[0.25em] ${highlight.has(w) ? "text-wasi" : ""}`}>
+                {w}
+              </span>
+            ))}
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
