@@ -19,7 +19,7 @@ export function FinalCta() {
       const mm = gsap.matchMedia();
       mm.add(MQ.motion, () => {
         const tl = gsap.timeline({
-          scrollTrigger: { trigger: root.current, start: "top 75%", end: "top 15%", scrub: true },
+          scrollTrigger: { trigger: root.current, start: "top 75%", end: "top 15%", scrub: 0.6 },
         });
         tl.fromTo("[data-house] [data-draw]", { strokeDasharray: 140, strokeDashoffset: 140 }, { strokeDashoffset: 0, ease: "none", duration: 1 })
           .fromTo("[data-house] [data-bolt]", { opacity: 0, scale: 0.4, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.4 }, 0.8)
@@ -39,7 +39,7 @@ export function FinalCta() {
       <div className="relative mx-auto max-w-7xl px-5 pt-[clamp(3.5rem,7vw,6rem)] sm:px-8">
         <div className="flex flex-col items-center text-center">
           <div className="relative">
-            <span data-house-halo className="absolute inset-0 -z-0 scale-150 rounded-full bg-wasi/40 blur-3xl" />
+            <span data-house-halo className="absolute inset-0 -z-0 scale-[2.2] rounded-full [background:radial-gradient(circle,rgba(242,96,28,0.45)_0%,rgba(242,96,28,0.15)_40%,transparent_70%)]" />
             <span data-house className="relative block text-wasi">
               <WasiMark className="size-28 sm:size-36" strokeWidth={2.6} />
             </span>

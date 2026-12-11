@@ -36,13 +36,13 @@ export function Curtain({
           {
             clipPath: "inset(0% 0% 0% 0% round 0px 0px 0px 0px)",
             ease: "none",
+            // Terminada la transición (ya suavizada), sin recorte: así no se repinta todo el bloque en cada cuadro.
+            onComplete: () => gsap.set(inner.current, { clipPath: "none" }),
             scrollTrigger: {
               trigger: outer.current,
               start: "top bottom",
               end: "top top",
-              scrub: true,
-              // Terminada la transición, sin recorte: así no se repinta todo el bloque en cada cuadro.
-              onLeave: () => gsap.set(inner.current, { clipPath: "none" }),
+              scrub: 0.6,
             },
           },
         );
@@ -53,7 +53,9 @@ export function Curtain({
           {
             y: 0,
             ease: "none",
-            scrollTrigger: { trigger: outer.current, start: "top bottom", end: "top top", scrub: true },
+            // Terminada la transición (ya suavizada), sin recorte: así no se repinta todo el bloque en cada cuadro.
+            onComplete: () => gsap.set(inner.current, { clipPath: "none" }),
+            scrollTrigger: { trigger: outer.current, start: "top bottom", end: "top top", scrub: 0.6 },
           },
         );
       });

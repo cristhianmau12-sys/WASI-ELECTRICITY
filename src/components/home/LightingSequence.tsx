@@ -49,7 +49,7 @@ export function LightingSequence() {
         if (counter.current) counter.current.textContent = "0";
         const tl = gsap.timeline({
           defaults: { ease: "none" },
-          scrollTrigger: { trigger: root.current, start: "top top", end: "+=150%", scrub: true, pin: true, anticipatePin: 1 },
+          scrollTrigger: { trigger: root.current, start: "top top", end: "+=150%", scrub: 0.8, pin: true, anticipatePin: 1 },
         });
         const led = q("[data-bulb='led']")[0];
         const warm = q("[data-bulb='warm']")[0];
@@ -62,15 +62,15 @@ export function LightingSequence() {
           .to(warm.querySelector("[data-fil]"), { stroke: "#fff3d0", duration: 0.3 }, 1.7)
           .to(warm.querySelector("[data-halo]"), { opacity: 1, scale: 1.2, transformOrigin: "50% 35%", duration: 0.8 }, 1.75)
           .to(q("[data-room-warm]"), { opacity: 1, duration: 0.8 }, 1.75)
-          .from(q("[data-copy-warm]"), { opacity: 0, y: 30, duration: 0.5 }, 1.9)
-          .to({}, { duration: 0.5 });
+          .from(q("[data-copy-warm]"), { opacity: 0, y: 30, duration: 0.5, ease: "power2.out" }, 1.9)
+          .to({}, { duration: 0.8 });
       });
     },
     { scope: root },
   );
 
   return (
-    <section ref={root} className="relative flex min-h-[100svh] flex-col justify-center overflow-hidden bg-ink text-white">
+    <section ref={root} className="relative flex min-h-[100svh] flex-col justify-center overflow-hidden bg-ink text-white lg:justify-start lg:pt-[14svh]">
       <div data-room-led className="pointer-events-none absolute inset-0 opacity-0 [background:radial-gradient(ellipse_45%_60%_at_28%_45%,rgba(200,225,255,0.22),transparent_70%)] motion-reduce:opacity-100" />
       <div data-room-warm className="pointer-events-none absolute inset-0 opacity-0 [background:radial-gradient(ellipse_45%_60%_at_72%_45%,rgba(255,150,60,0.25),transparent_70%)] motion-reduce:opacity-100" />
 

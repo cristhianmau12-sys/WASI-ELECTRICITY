@@ -79,7 +79,7 @@ export function SolarGuide() {
           {
             scaleY: 1,
             ease: "none",
-            scrollTrigger: { trigger: "[data-process]", start: "top 70%", end: "bottom 60%", scrub: true },
+            scrollTrigger: { trigger: "[data-process]", start: "top 70%", end: "bottom 60%", scrub: 0.6 },
           },
         );
         gsap.utils.toArray<HTMLElement>("[data-pstep]").forEach((el) => {

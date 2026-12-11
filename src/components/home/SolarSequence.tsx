@@ -27,8 +27,8 @@ export function SolarSequence() {
         const tl = gsap.timeline({
           defaults: { ease: "none" },
           scrollTrigger: isDesktop
-            ? { trigger: root.current, start: "top top", end: "+=220%", scrub: true, pin: true, anticipatePin: 1 }
-            : { trigger: "[data-scene]", start: "top 80%", end: "bottom 20%", scrub: true },
+            ? { trigger: root.current, start: "top top", end: "+=220%", scrub: 0.8, pin: true, anticipatePin: 1 }
+            : { trigger: "[data-scene]", start: "top 80%", end: "bottom 20%", scrub: 0.8 },
         });
         const stepEls = gsap.utils.toArray<HTMLElement>("[data-step]");
         const setStep = (i: number) => stepEls.forEach((el, j) => el.toggleAttribute("data-active", j === i));
@@ -65,8 +65,8 @@ export function SolarSequence() {
           .fromTo("[data-house-glow]", { opacity: 0 }, { opacity: 1, duration: 0.7 }, 3.4)
           .to("[data-battery-fill]", { scaleY: 0.78, duration: 0.9 }, 3.4)
           .to("[data-battery-pct]", { textContent: 78, snap: { textContent: 1 }, duration: 0.9 }, 3.4)
-          .from("[data-cta]", { y: 30, opacity: 0, duration: 0.5 }, 3.9)
-          .to({}, { duration: 0.4 });
+          .from("[data-cta]", { y: 30, opacity: 0, duration: 0.5, ease: "power2.out" }, 3.9)
+          .to({}, { duration: 0.7 });
 
         tl.eventCallback("onUpdate", () => {
           const t = tl.time();

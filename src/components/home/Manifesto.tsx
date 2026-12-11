@@ -21,7 +21,7 @@ export function Manifesto() {
             opacity: 1,
             stagger: 0.05,
             ease: "none",
-            scrollTrigger: { trigger: "[data-text]", start: "top 80%", end: "bottom 45%", scrub: true },
+            scrollTrigger: { trigger: "[data-text]", start: "top 80%", end: "bottom 45%", scrub: 0.6 },
           },
         );
       });

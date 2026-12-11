@@ -35,7 +35,7 @@ export function Photo({ id, className, parallax = true, reveal = true, priority,
             {
               clipPath: "inset(0% 0% 0% 0%)",
               ease: "none",
-              scrollTrigger: { trigger: el, start: "top bottom", end: "top 45%", scrub: true },
+              scrollTrigger: { trigger: el, start: "top bottom", end: "top 45%", scrub: 0.6 },
             },
           );
         }
@@ -46,7 +46,7 @@ export function Photo({ id, className, parallax = true, reveal = true, priority,
             {
               yPercent: 7,
               ease: "none",
-              scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true },
+              scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: 0.6 },
             },
           );
         }

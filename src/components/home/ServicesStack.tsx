@@ -20,7 +20,7 @@ export function ServicesStack() {
           if (i === cards.length - 1) return;
           const art = card.firstElementChild as HTMLElement;
           const tl = gsap.timeline({
-            scrollTrigger: { trigger: cards[i + 1], start: "top bottom", end: "top 18%", scrub: true },
+            scrollTrigger: { trigger: cards[i + 1], start: "top bottom", end: "top 18%", scrub: 0.6 },
           });
           tl.to(art, { scale: 0.92, ease: "none" }, 0).to(art.querySelector("[data-dim]"), { opacity: 0.65, ease: "none" }, 0);
         });

@@ -35,7 +35,7 @@ export function Hero() {
         gsap
           .timeline({ defaults: { ease: "expo.out" } })
           .fromTo(shots[0], { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 2.2 }, 0)
-          .fromTo(q("[data-shot-img]")[0], { filter: "brightness(0.35)" }, { filter: "brightness(1)", duration: 1.4, ease: "steps(5)" }, 0.3)
+          .fromTo(q("[data-intro-dark]"), { opacity: 0.65 }, { opacity: 0, duration: 1.4, ease: "steps(5)" }, 0.3)
           .from(q("[data-word]"), { yPercent: 110, duration: 1.2, stagger: 0.07 }, 0.1)
           .from(q("[data-fade]"), { y: 24, opacity: 0, duration: 1, stagger: 0.1 }, 0.5)
           .from(q("[data-cue]"), { opacity: 0, y: 10, duration: 0.8 }, 1.4);
@@ -49,9 +49,8 @@ export function Hero() {
           .to(q("[data-top-shade]"), { opacity: 0.25, duration: 0.5 }, 0)
           // La cámara se acerca al letrero: "WASI" y la casita azul llenan la pantalla y se encienden.
           .to(shots[0], { scale: () => (window.matchMedia("(min-width: 768px)").matches ? 2.9 : 1.35), ease: "power2.in", duration: 1.4 }, 0.05)
-          .to(q("[data-shot-img]")[0], { filter: "brightness(1.25) saturate(1.15)", duration: 0.5 }, 0.95)
           // Ya adentro: baja la luz y el catálogo sube por encima.
-          .to(q("[data-shade]"), { opacity: 0.6, duration: 0.35 }, 1.4)
+          .to(q("[data-shade]"), { opacity: 0.7, duration: 0.6, ease: "power1.inOut" }, 1.2)
           .to({}, { duration: 0.15 });
       });
     },
@@ -107,6 +106,7 @@ export function Hero() {
           data-top-shade
           className="pointer-events-none absolute inset-0 max-md:hidden [background:radial-gradient(ellipse_70%_75%_at_0%_100%,rgba(10,12,15,0.96)_0%,rgba(10,12,15,0.85)_40%,rgba(10,12,15,0)_75%)]"
         />
+        <div data-intro-dark className="pointer-events-none absolute inset-0 bg-ink opacity-0" />
         <div data-shade className="pointer-events-none absolute inset-0 bg-ink opacity-0" />
 
         <div data-copy className="relative z-10 mx-auto max-w-7xl px-5 pt-[5.5rem] text-center sm:px-8 md:absolute md:inset-x-0 md:bottom-[clamp(2.5rem,7vh,4.5rem)] md:pt-0 md:text-left">
