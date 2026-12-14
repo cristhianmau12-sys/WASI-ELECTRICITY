@@ -9,13 +9,14 @@ import { Marquee } from "@/components/home/Marquee";
 import { SolarGuide } from "@/components/solar/SolarGuide";
 import { Faq } from "@/components/ui/Faq";
 import { solarFaq } from "@/data/faq";
+import { withSeo } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSeo({
   title: "Paneles solares en Shushufindi: venta e instalación",
   description:
     "Paneles solares para hogar y negocio en Shushufindi, Sucumbíos. Asesoría, instalación por personal calificado y cotización sin costo en WASI Electricidad.",
   alternates: { canonical: "/energia-solar" },
-};
+});
 
 
 export default function SolarPage() {

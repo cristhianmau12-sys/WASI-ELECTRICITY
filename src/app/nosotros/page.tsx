@@ -7,13 +7,14 @@ import { WasiMark } from "@/components/ui/Logo";
 import { Button, Eyebrow } from "@/components/ui/Button";
 import { Reveal } from "@/components/motion/Reveal";
 import { business, mapsLink } from "@/data/business";
+import { withSeo } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSeo({
   title: "Nosotros",
   description:
     "WASI Electricidad: tu destino para soluciones eléctricas confiables en Shushufindi. Atención cordial, asistencia técnica profesional y productos de calidad.",
   alternates: { canonical: "/nosotros" },
-};
+});
 
 const values = [
   { icon: HandHeart, t: "Cordialidad", d: "Atendemos a cada cliente con paciencia y cercanía." },

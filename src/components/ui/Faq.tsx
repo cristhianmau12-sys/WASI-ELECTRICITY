@@ -2,6 +2,7 @@ import { Plus } from "lucide-react";
 import type { Qa } from "@/data/faq";
 import { Eyebrow } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
+import { jsonLdString } from "@/lib/seo";
 
 /** Preguntas frecuentes en acordeón (sin JavaScript) con datos estructurados FAQPage para buscadores. */
 export function Faq({
@@ -53,7 +54,7 @@ export function Faq({
           ))}
         </div>
       </div>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLd) }} />
     </section>
   );
 }
