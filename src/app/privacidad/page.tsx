@@ -1,12 +1,12 @@
-import type { Metadata } from "next";
 import { PageHero } from "@/components/ui/PageHero";
 import { business } from "@/data/business";
+import { withSeo } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = withSeo({
   title: "Aviso de privacidad",
   description: `Cómo ${business.name} usa los datos que dejas al pedir una cotización o hacer una consulta.`,
   alternates: { canonical: "/privacidad" },
-};
+});
 
 /**
  * Aviso de privacidad (Ley Orgánica de Protección de Datos Personales del

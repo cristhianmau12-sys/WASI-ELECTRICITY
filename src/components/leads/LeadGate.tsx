@@ -19,6 +19,7 @@ import {
 import { captureOrigin, getOrigin } from "@/lib/leads/origin";
 import { forgetProfile, loadProfile, saveProfile, type Profile } from "@/lib/leads/profile";
 import { sendLead } from "@/lib/leads/submit";
+import { lockScroll } from "@/lib/scrollLock";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 
 type Request = {
@@ -227,9 +228,15 @@ function LeadDialog({
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
-    d.showModal();
+    // <dialog> nativo: atrapa el foco y cierra con Escape. Falta bloquear el scroll
+    // (también el de Lenis), que es lo que hace lockScroll.
     const restore = document.activeElement as HTMLElement | null;
-    return () => restore?.focus?.();
+    const unlock = lockScroll();
+    d.showModal();
+    return () => {
+      unlock();
+      if (restore?.isConnected && restore !== document.body) restore.focus({ preventScroll: true });
+    };
   }, []);
 
   const preview = request.base.split("\n").filter(Boolean).slice(0, 3).join(" · ");

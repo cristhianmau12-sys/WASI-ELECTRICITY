@@ -12,16 +12,26 @@ const isDev = process.env.NODE_ENV === "development";
  * - 'unsafe-inline' en scripts es necesario sin nonces: las páginas son estáticas (Cache Components)
  *   y Next.js incrusta scripts en línea. Ver node_modules/next/dist/docs/app/guides/content-security-policy.md.
  * - frame-src: el mapa de Google Maps en Contacto e Inicio.
- * - Si se agregan servicios externos (analítica, píxel, formularios a Apps Script), sumar sus
- *   dominios en script-src / connect-src / img-src aquí, o el navegador los bloqueará.
+ * - GA4 y el píxel de Meta suman sus dominios solo si NEXT_PUBLIC_GA_ID / NEXT_PUBLIC_META_PIXEL_ID
+ *   están definidos al compilar. El registro en Google Sheets va por el servidor (/api/leads),
+ *   así que el navegador no necesita permiso para Apps Script.
  */
+/** Dominios de terceros que se suman solo si su ID está configurado (ver docs/sistema-captacion.md). */
+const ga = !!process.env.NEXT_PUBLIC_GA_ID;
+const pixel = !!process.env.NEXT_PUBLIC_META_PIXEL_ID;
+const extra = (list: [boolean, string][]) =>
+  list
+    .filter(([on]) => on)
+    .map(([, d]) => ` ${d}`)
+    .join("");
+
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}${extra([[ga, "https://www.googletagmanager.com"], [pixel, "https://connect.facebook.net"]])}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
+  `img-src 'self' data: blob:${extra([[ga, "https://*.google-analytics.com https://*.googletagmanager.com"], [pixel, "https://www.facebook.com"]])}`,
   "font-src 'self'",
-  `connect-src 'self'${isDev ? " ws:" : ""}`,
+  `connect-src 'self'${isDev ? " ws:" : ""}${extra([[ga, "https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com"], [pixel, "https://www.facebook.com https://connect.facebook.net"]])}`,
   "frame-src https://www.google.com",
   "worker-src 'self'",
   "manifest-src 'self'",
