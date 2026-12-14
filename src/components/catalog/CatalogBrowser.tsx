@@ -89,6 +89,7 @@ export function CatalogBrowser({ initialCategory }: { initialCategory?: string }
         {query ? ` para “${query}”` : ""}
       </p>
 
+      <h2 className="sr-only">Productos</h2>
       {results.length > 0 && (
         <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {results.map((p) => (
@@ -156,7 +157,7 @@ export function CatalogBrowser({ initialCategory }: { initialCategory?: string }
               >
                 {c.photo ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={photoSrc(c.photo, "800")} alt="" loading="lazy" className="size-14 shrink-0 rounded-xl object-cover" />
+                  <img src={photoSrc(c.photo, c.photo.startsWith("cat-") ? "160" : "800")} alt="" width={56} height={56} loading="lazy" decoding="async" className="size-14 shrink-0 rounded-xl object-cover" />
                 ) : (
                   <span className="grid size-14 shrink-0 place-items-center rounded-xl bg-sand text-ink transition group-hover:bg-wasi group-hover:text-white">
                     <Illustration name={c.illustration} className="size-9" strokeWidth={2.6} />

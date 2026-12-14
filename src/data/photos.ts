@@ -3,6 +3,7 @@
  * el resto son fotos de ambiente generadas con IA.
  * Reemplazar por fotos reales del local cuando el propietario las entregue.
  * Cada foto existe en public/img/<id>-800.webp y public/img/<id>-full.webp.
+ * Las de categoría (cat-*) tienen además una miniatura cuadrada <id>-160.webp para los íconos de 56 px.
  */
 export const photos = {
   "story-tablero": { w: 851, h: 1068, alt: "Electricista con guantes ajustando un disyuntor en un tablero eléctrico" },
@@ -39,4 +40,4 @@ export const photos = {
 export type PhotoId = keyof typeof photos;
 
 const base = process.env.NEXT_PUBLIC_REL_ASSETS === "1" ? "" : "/";
-export const photoSrc = (id: PhotoId, size: "800" | "full" = "full") => `${base}img/${id}-${size}.webp`;
+export const photoSrc = (id: PhotoId, size: "160" | "800" | "full" = "full") => `${base}img/${id}-${size}.webp`;
