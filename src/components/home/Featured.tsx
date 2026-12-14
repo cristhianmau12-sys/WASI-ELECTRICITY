@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { ArrowUpRight, Check, Plus } from "lucide-react";
 import { SplitHeading } from "@/components/motion/SplitHeading";
 import { Reveal } from "@/components/motion/Reveal";
@@ -186,6 +186,8 @@ function BulbCard({
   tone: "cool" | "warm";
 }) {
   const glow = tone === "cool" ? "#fff4d6" : "#ff9a3d";
+  // id único: LightingSequence también dibuja un degradado "warm" en la misma página.
+  const gradId = `g-${tone}-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const halo = tone === "cool" ? "rgba(255,236,190,0.55)" : "rgba(255,110,30,0.6)";
   return (
     <article
@@ -228,7 +230,7 @@ function BulbCard({
       </div>
       <svg viewBox="0 0 120 200" className="h-44 w-auto self-center sm:h-52" aria-hidden>
         <defs>
-          <radialGradient id={`g-${tone}`} cx="50%" cy="40%" r="60%">
+          <radialGradient id={gradId} cx="50%" cy="40%" r="60%">
             <stop offset="0" stopColor="#ffffff" />
             <stop offset="0.45" stopColor={glow} />
             <stop offset="1" stopColor={glow} stopOpacity="0.15" />
@@ -236,7 +238,7 @@ function BulbCard({
         </defs>
         <path
           d="M60 8c-28 0-48 21-48 47 0 18 9 30 18 40 6 7 10 14 10 22v8h40v-8c0-8 4-15 10-22 9-10 18-22 18-40 0-26-20-47-48-47Z"
-          fill={`url(#g-${tone})`}
+          fill={`url(#${gradId})`}
           className="transition-[filter] duration-700 group-hover:[filter:drop-shadow(0_0_18px_rgba(255,200,120,0.8))]"
         />
         {tone === "warm" ? (

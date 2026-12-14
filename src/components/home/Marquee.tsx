@@ -32,22 +32,26 @@ export function Marquee({ tone = "orange" }: { tone?: "orange" | "dark" }) {
   );
   const items = [...words, ...words];
   return (
-    <div
-      ref={root}
-      aria-hidden="true"
-      className={`overflow-hidden py-5 ${tone === "orange" ? "bg-wasi text-white" : "bg-ink text-white"} -rotate-1 scale-[1.02]`}
-    >
-      <div data-track className="flex w-max">
-        {[0, 1].map((k) => (
-          <div key={k} className="flex shrink-0 items-center">
-            {items.map((w, i) => (
-              <span key={`${k}-${i}`} className="flex items-center gap-6 px-6 font-wide text-[clamp(1.4rem,3vw,2.4rem)] font-black uppercase">
-                {w}
-                <WasiMark className="size-7 opacity-70" />
-              </span>
-            ))}
-          </div>
-        ))}
+    // La franja va girada y ampliada: sus esquinas sobresalen del ancho de la pantalla y
+    // generaban scroll horizontal. `overflow-x: clip` las recorta sin cortar el giro vertical.
+    <div className="overflow-x-clip">
+      <div
+        ref={root}
+        aria-hidden="true"
+        className={`overflow-hidden py-5 ${tone === "orange" ? "bg-wasi text-white" : "bg-ink text-white"} -rotate-1 scale-[1.02]`}
+      >
+        <div data-track className="flex w-max">
+          {[0, 1].map((k) => (
+            <div key={k} className="flex shrink-0 items-center">
+              {items.map((w, i) => (
+                <span key={`${k}-${i}`} className="flex items-center gap-6 px-6 font-wide text-[clamp(1.4rem,3vw,2.4rem)] font-black uppercase">
+                  {w}
+                  <WasiMark className="size-7 opacity-70" />
+                </span>
+              ))}
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );

@@ -182,17 +182,20 @@ export function SolarGuide() {
             </h2>
             <p className="mt-4 max-w-sm text-ink/65">Seis pasos, del primer mensaje hasta que tu casa o negocio funciona con el sol.</p>
           </div>
-          <ol data-process className="relative space-y-4 pl-10">
-            <span className="absolute left-[0.9rem] top-2 bottom-2 w-px bg-ink/10" />
-            <span data-line className="absolute left-[0.9rem] top-2 bottom-2 w-px origin-top bg-wasi" />
-            {process.map((p, i) => (
-              <li key={p.t} data-pstep className="relative rounded-2xl border border-ink/10 bg-white p-5 sm:p-6">
-                <span className="absolute -left-10 top-5 grid size-7 place-items-center rounded-full bg-wasi font-mono text-xs text-white">{i + 1}</span>
-                <p className="font-wide text-lg font-bold">{p.t}</p>
-                <p className="mt-1 text-ink/65">{p.d}</p>
-              </li>
-            ))}
-          </ol>
+          {/* Las líneas decorativas van fuera del <ol>: una lista solo puede contener <li>. */}
+          <div data-process className="relative pl-10">
+            <span aria-hidden="true" className="absolute left-[0.9rem] top-2 bottom-2 w-px bg-ink/10" />
+            <span aria-hidden="true" data-line className="absolute left-[0.9rem] top-2 bottom-2 w-px origin-top bg-wasi" />
+            <ol className="space-y-4">
+              {process.map((p, i) => (
+                <li key={p.t} data-pstep className="relative rounded-2xl border border-ink/10 bg-white p-5 sm:p-6">
+                  <span className="absolute -left-10 top-5 grid size-7 place-items-center rounded-full bg-wasi font-mono text-xs text-white">{i + 1}</span>
+                  <p className="font-wide text-lg font-bold">{p.t}</p>
+                  <p className="mt-1 text-ink/65">{p.d}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
         </div>
       </section>
 

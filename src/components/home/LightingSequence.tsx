@@ -1,14 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useRef } from "react";
+import { useId, useRef } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { Eyebrow } from "@/components/ui/Button";
 import { gsap, MQ, useGSAP } from "@/components/motion/gsap";
 
 function Bulb({ tone }: { tone: "led" | "warm" }) {
   const c = tone === "led" ? "#eaf4ff" : "#ffb35c";
-  const id = `g-${tone}`;
+  // id único: Featured también dibuja un degradado "warm" en la misma página.
+  const id = `g-${tone}-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   return (
     <svg viewBox="0 0 200 260" className="w-full overflow-visible" aria-hidden="true">
       <defs>
