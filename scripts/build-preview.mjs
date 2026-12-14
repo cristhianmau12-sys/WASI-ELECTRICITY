@@ -5,12 +5,19 @@ import fs from "node:fs";
 import path from "node:path";
 
 const root = process.cwd();
-const aside = ["src/app/robots.ts", "src/app/sitemap.ts", "src/app/manifest.ts"];
-for (const f of aside) fs.renameSync(f, f + ".off");
+// La exportación estática no admite rutas de servidor ni archivos de metadatos
+// dinámicos: se apartan fuera de src/app mientras compila y se devuelven al final.
+const aside = ["src/app/robots.ts", "src/app/sitemap.ts", "src/app/manifest.ts", "src/app/api"];
+const parked = path.join(root, ".preview-aside");
+fs.rmSync(parked, { recursive: true, force: true });
+fs.mkdirSync(parked);
+const park = (f) => path.join(parked, f.replaceAll("/", "__"));
+for (const f of aside) fs.renameSync(f, park(f));
 try {
   execSync("npx next build", { stdio: "inherit", env: { ...process.env, PREVIEW_EXPORT: "1" } });
 } finally {
-  for (const f of aside) fs.renameSync(f + ".off", f);
+  for (const f of aside) fs.renameSync(park(f), f);
+  fs.rmSync(parked, { recursive: true, force: true });
 }
 
 const out = path.join(root, "out");
