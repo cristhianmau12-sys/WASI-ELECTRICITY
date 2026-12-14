@@ -13,7 +13,7 @@ export function Reviews({ tone = "light" }: { tone?: "light" | "dark" }) {
   return (
     <section className={dark ? "bg-ink py-14 text-white" : "bg-paper py-14"}>
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        <div className={`flex flex-col gap-6 rounded-[1.75rem] p-6 sm:p-8 md:flex-row md:items-center md:justify-between ${dark ? "bg-white/[0.05]" : "border border-ink/10 bg-white"}`}>
+        <div className={`flex flex-col gap-6 rounded-[28px] p-6 sm:p-8 md:flex-row md:items-center md:justify-between ${dark ? "bg-white/[0.05]" : "border border-ink/10 bg-white"}`}>
           <div className="flex items-start gap-4">
             <div className="flex shrink-0 gap-0.5 pt-1 text-wasi" aria-hidden>
               {Array.from({ length: 5 }, (_, i) => (

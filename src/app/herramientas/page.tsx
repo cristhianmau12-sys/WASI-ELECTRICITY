@@ -66,7 +66,7 @@ export default function ToolsPage() {
                   <span className="grid size-8 place-items-center rounded-full bg-wasi font-bold tracking-normal text-white">{t.n}</span>
                   Herramienta
                 </p>
-                <h2 className="mt-4 font-wide text-[clamp(2rem,4.4vw,3.4rem)] font-black leading-[0.98]">
+                <h2 className="mt-4 font-wide text-[clamp(2rem,4.4vw,3.4rem)] font-extrabold tracking-[-0.03em] leading-[0.98]">
                   {t.title} <span className="text-wasi">{t.accent}</span>
                 </h2>
               </div>

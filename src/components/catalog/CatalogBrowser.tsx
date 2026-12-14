@@ -99,7 +99,7 @@ export function CatalogBrowser({ initialCategory }: { initialCategory?: string }
       )}
 
       {results.length === 0 && (
-        <div className="relative isolate mt-6 grid gap-8 overflow-hidden rounded-3xl bg-ink p-8 text-white sm:p-12 md:grid-cols-[1fr_auto] md:items-center">
+        <div className="relative isolate mt-6 grid gap-8 overflow-hidden rounded-[28px] bg-ink p-8 text-white sm:p-12 md:grid-cols-[1fr_auto] md:items-center">
           {activeCat?.photo && (
             <>
               {/* eslint-disable-next-line @next/next/no-img-element */}

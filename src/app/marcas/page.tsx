@@ -39,7 +39,7 @@ export default function BrandsPage() {
               key={b.name}
               href={b.href}
               data-reveal
-              className="group flex min-h-72 flex-col justify-between rounded-[2rem] border border-ink/10 bg-white p-10 transition hover:border-wasi"
+              className="group flex min-h-72 flex-col justify-between rounded-[28px] border border-ink/10 bg-white p-10 transition hover:border-wasi"
             >
               <p className="font-mono text-xs uppercase tracking-widest text-wasi">{b.line}</p>
               <p className="font-wide text-[clamp(3rem,7vw,5rem)] font-black leading-none tracking-tight transition group-hover:text-wasi">
@@ -48,7 +48,7 @@ export default function BrandsPage() {
               <p className="max-w-sm text-ink/65">{b.text}</p>
             </Link>
           ))}
-          <div data-reveal className="flex min-h-72 flex-col justify-between rounded-[2rem] bg-ink p-10 text-white">
+          <div data-reveal className="flex min-h-72 flex-col justify-between rounded-[28px] bg-ink p-10 text-white">
             <p className="font-mono text-xs uppercase tracking-widest text-white/50">¿Buscas otra marca?</p>
             <p className="font-wide text-3xl font-black leading-tight">Pregúntanos y te confirmamos si la tenemos.</p>
             <div>

@@ -20,7 +20,7 @@ export function HowToBuy() {
         <div className="grid gap-4 rounded-[28px] bg-ink p-6 text-white shadow-float sm:p-8 lg:grid-cols-12 lg:gap-8 lg:p-10">
           <div className="lg:col-span-5">
             <p className="inline-flex items-center gap-2.5 text-[0.75rem] font-semibold uppercase tracking-[0.16em] text-white/60"><span aria-hidden="true" className="h-[2px] w-5 rounded-full bg-wasi" />Cómo comprar</p>
-            <h2 className="mt-3 font-wide text-[clamp(1.8rem,3.6vw,2.8rem)] font-black leading-[1]">
+            <h2 className="mt-3 font-wide text-[clamp(1.8rem,3.6vw,2.8rem)] font-extrabold tracking-[-0.03em] leading-[1]">
               Pide en <span className="text-wasi">dos toques</span>
             </h2>
             <ol className="mt-6 space-y-3">

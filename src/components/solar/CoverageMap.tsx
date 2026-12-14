@@ -23,7 +23,7 @@ export function CoverageMap() {
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
             <Eyebrow className="text-white/60">Hasta dónde llegamos</Eyebrow>
-            <h2 className="mt-4 max-w-2xl font-wide text-[clamp(2rem,4.4vw,3.4rem)] font-black leading-[0.98]">
+            <h2 className="mt-4 max-w-2xl font-wide text-[clamp(2rem,4.4vw,3.4rem)] font-extrabold tracking-[-0.03em] leading-[0.98]">
               Donde termina la vía, <span className="text-wasi">seguimos por el río.</span>
             </h2>
           </div>

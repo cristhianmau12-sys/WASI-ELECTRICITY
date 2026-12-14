@@ -9,7 +9,7 @@ export function RealWork() {
       <div className="mx-auto grid max-w-7xl gap-6 px-5 sm:px-8 lg:grid-cols-12 lg:gap-8">
         <div className="flex flex-col justify-center lg:col-span-4">
           <p className="font-mono text-xs uppercase tracking-[0.25em] text-ink/55">Trabajos reales</p>
-          <h2 className="mt-4 font-wide text-[clamp(2rem,4.4vw,3.4rem)] font-black leading-[0.95]">
+          <h2 className="mt-4 font-wide text-[clamp(2rem,4.4vw,3.4rem)] font-extrabold tracking-[-0.03em] leading-[0.95]">
             Llevamos la energía solar <span className="text-wasi">hasta donde estés.</span>
           </h2>
           <p className="mt-5 text-ink/70">

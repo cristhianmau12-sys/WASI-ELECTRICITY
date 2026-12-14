@@ -59,7 +59,7 @@ export function Featured() {
             </span>
             <div className="p-6 sm:p-8">
               <p className="font-mono text-[0.7rem] uppercase tracking-widest text-wasi">Energía solar</p>
-              <h3 className="mt-2 font-wide text-[clamp(1.8rem,3.4vw,2.8rem)] font-black leading-[1]">
+              <h3 className="mt-2 font-wide text-[clamp(1.8rem,3.4vw,2.8rem)] font-extrabold leading-[1] tracking-[-0.03em]">
                 <Link href={`/producto/${solar.slug}`} className="hover:text-wasi">
                   {solar.name}
                 </Link>

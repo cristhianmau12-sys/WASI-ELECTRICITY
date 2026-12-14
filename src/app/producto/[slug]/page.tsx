@@ -65,16 +65,16 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
       />
       <div className="mx-auto grid max-w-7xl gap-10 px-5 py-12 sm:px-8 sm:py-16 lg:grid-cols-2 lg:gap-16">
         <Reveal>
-          <div data-reveal className="relative aspect-square overflow-hidden rounded-[2rem] bg-sand lg:sticky lg:top-28">
+          <div data-reveal className="relative aspect-square overflow-hidden rounded-[28px] bg-ink shadow-lift lg:sticky lg:top-28">
             {p.image ? (
               <Image src={p.image} alt={p.name} fill sizes="(min-width:1024px) 50vw, 100vw" className="object-cover" priority />
             ) : (
-              <div className="absolute inset-0 grid place-items-center bg-[radial-gradient(circle_at_50%_40%,rgba(236,102,49,0.2),transparent_60%),linear-gradient(160deg,#f6f1ea,#e9e1d4)]">
-                <Illustration name={p.illustration} className="size-1/2 text-ink/85" strokeWidth={1.4} />
+              <div className="absolute inset-0 grid place-items-center bg-[radial-gradient(circle_at_50%_40%,rgba(236,102,49,0.3),transparent_60%),radial-gradient(ellipse_80%_60%_at_100%_100%,rgba(21,74,154,0.35),transparent_70%),linear-gradient(160deg,#17223a,#0b1220)]">
+                <Illustration name={p.illustration} className="size-1/2 text-white/85" strokeWidth={1.4} />
               </div>
             )}
             {p.brand && (
-              <span className="absolute left-5 top-5 rounded-full bg-ink px-3 py-1.5 font-mono text-xs uppercase tracking-widest text-white">
+              <span className="absolute left-5 top-5 rounded-full bg-white px-3 py-1.5 font-mono text-xs uppercase tracking-widest text-ink">
                 {p.brand}
               </span>
             )}
@@ -93,7 +93,7 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
             <ProductActions slug={p.slug} name={p.name} />
           </div>
           <div data-reveal className="mt-10">
-            <h2 className="font-mono text-xs uppercase tracking-widest text-ink/50">Características</h2>
+            <h2 className="text-[0.75rem] font-semibold uppercase tracking-[0.16em] text-ink/60">Características</h2>
             <dl className="mt-4 divide-y divide-ink/10 border-y border-ink/10">
               {p.specs.map((s) => (
                 <div key={s.label} className="flex justify-between gap-6 py-4">
@@ -104,16 +104,16 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
             </dl>
           </div>
           <div data-reveal className="mt-10">
-            <h2 className="font-mono text-xs uppercase tracking-widest text-ink/50">Ideal para</h2>
+            <h2 className="text-[0.75rem] font-semibold uppercase tracking-[0.16em] text-ink/60">Ideal para</h2>
             <ul className="mt-4 flex flex-wrap gap-2">
               {p.uses.map((u) => (
-                <li key={u} className="rounded-full border border-ink/15 px-4 py-2 text-sm">
+                <li key={u} className="rounded-full border border-line bg-white px-4 py-2 text-sm">
                   {u}
                 </li>
               ))}
             </ul>
           </div>
-          <p data-reveal className="mt-10 rounded-2xl bg-sand p-5 text-sm text-ink/65">
+          <p data-reveal className="mt-10 rounded-2xl border border-casa/15 bg-casa-tint p-5 text-sm text-ink/75">
             La disponibilidad y el precio se confirman por WhatsApp o en tienda. Si necesitas instalación, nuestro
             personal calificado puede ayudarte.
           </p>
@@ -122,7 +122,7 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
       {related.length > 0 && (
         <section className="border-t border-ink/10 bg-paper py-16">
           <div className="mx-auto max-w-7xl px-5 sm:px-8">
-            <h2 className="font-wide text-3xl font-black">También te puede interesar</h2>
+            <h2 className="font-wide text-3xl font-extrabold tracking-[-0.03em]">También te puede interesar</h2>
             <Reveal className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {related.map((r) => (
                 <ProductCard key={r.slug} product={r} />

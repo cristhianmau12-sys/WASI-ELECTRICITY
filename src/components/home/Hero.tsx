@@ -116,7 +116,7 @@ export function Hero() {
               Shushufindi <span className="max-sm:hidden">· Sucumbíos </span>· Ecuador
             </Eyebrow>
           </div>
-          <h1 className="mx-auto mt-3 max-w-3xl font-wide text-[clamp(2.4rem,5.6vw,5rem)] md:mx-0 font-black leading-[0.92] tracking-[-0.02em] [text-shadow:0_2px_4px_rgba(0,0,0,0.6),0_8px_40px_rgba(0,0,0,0.7)]">
+          <h1 className="mx-auto mt-3 max-w-3xl font-wide text-[clamp(2.4rem,5.6vw,5rem)] md:mx-0 font-extrabold leading-[0.94] tracking-[-0.035em] [text-shadow:0_2px_4px_rgba(0,0,0,0.6),0_8px_40px_rgba(0,0,0,0.7)]">
             <span className="block overflow-hidden pb-[0.06em]">
               {words1.map((w) => (
                 <span key={w} data-word className="mr-[0.22em] inline-block">
