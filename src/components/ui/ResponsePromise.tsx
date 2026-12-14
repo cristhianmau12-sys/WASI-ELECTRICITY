@@ -17,7 +17,7 @@ export function ResponsePromise({ tone = "light", className }: { tone?: "light" 
         {hours ? (
           <span>{hours.map((h) => `${h.days} ${h.time}`).join(" · ")}</span>
         ) : (
-          <span className={cn("rounded-full px-2 py-0.5 font-mono text-[0.65rem] uppercase tracking-widest", dark ? "bg-white/10 text-white/60" : "bg-ink/[0.06] text-ink/55")}>
+          <span className={cn("rounded-full px-2 py-0.5 font-mono text-[0.65rem] uppercase tracking-widest", dark ? "bg-white/10 text-white/60" : "bg-ink/[0.06] text-ink/65")}>
             Horario por confirmar
           </span>
         )}

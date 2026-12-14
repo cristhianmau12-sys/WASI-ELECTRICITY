@@ -104,7 +104,7 @@ export function Story() {
                   flip ? "md:order-2" : "md:order-1",
                 )}
               >
-                <Eyebrow className="text-ink/55">{b.eyebrow}</Eyebrow>
+                <Eyebrow className="text-ink/65">{b.eyebrow}</Eyebrow>
                 <h3 className="mt-4 font-wide text-[clamp(1.9rem,3.6vw,3.2rem)] font-black leading-[1] text-balance">
                   {b.title}
                 </h3>

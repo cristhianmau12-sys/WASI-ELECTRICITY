@@ -41,7 +41,7 @@ export function CatalogBrowser({ initialCategory }: { initialCategory?: string }
           Buscar productos
         </label>
         <div className="relative">
-          <Search className="pointer-events-none absolute left-5 top-1/2 size-5 -translate-y-1/2 text-ink/40" />
+          <Search className="pointer-events-none absolute left-5 top-1/2 size-5 -translate-y-1/2 text-ink/65" />
           <input
             id="buscar"
             type="search"
@@ -83,7 +83,8 @@ export function CatalogBrowser({ initialCategory }: { initialCategory?: string }
         </div>
       </div>
 
-      <p className="mt-6 text-sm text-ink/55" aria-live="polite">
+      <h2 className="sr-only">Productos</h2>
+      <p className="mt-6 text-sm text-ink/65" aria-live="polite">
         {results.length} {results.length === 1 ? "producto" : "productos"}
         {activeCat ? ` en ${activeCat.name}` : ""}
         {query ? ` para “${query}”` : ""}
@@ -159,13 +160,13 @@ export function CatalogBrowser({ initialCategory }: { initialCategory?: string }
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={photoSrc(c.photo, c.photo.startsWith("cat-") ? "160" : "800")} alt="" width={56} height={56} loading="lazy" decoding="async" className="size-14 shrink-0 rounded-xl object-cover" />
                 ) : (
-                  <span className="grid size-14 shrink-0 place-items-center rounded-xl bg-sand text-ink transition group-hover:bg-wasi group-hover:text-white">
+                  <span className="grid size-14 shrink-0 place-items-center rounded-xl bg-sand text-ink transition group-hover:bg-wasi-deep group-hover:text-white">
                     <Illustration name={c.illustration} className="size-9" strokeWidth={2.6} />
                   </span>
                 )}
                 <span>
                   <span className="block font-semibold leading-tight">{c.name}</span>
-                  <span className="text-sm text-ink/55">{c.verified ? c.short : "Por confirmar"}</span>
+                  <span className="text-sm text-ink/65">{c.verified ? c.short : "Por confirmar"}</span>
                 </span>
               </Link>
             </li>

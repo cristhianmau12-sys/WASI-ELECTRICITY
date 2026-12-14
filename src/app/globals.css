@@ -2,7 +2,7 @@
 
 @theme {
   /* Marca (muestreados del logo real: casa azul #154A9A, rayo y letras #EC6631) */
-  --color-wasi: #ec6631; /* naranja de marca: rayo, títulos grandes, iconos, brillo */
+  --color-wasi: #e85f2c; /* naranja de marca (logo #EC6631, ajustado para 3:1 en títulos sobre claro): rayo, títulos grandes, iconos */
   --color-wasi-deep: #c8410b; /* naranja de acción: fondo de botones con texto blanco (4,98:1) y texto pequeño sobre claro */
   --color-wasi-deeper: #a93608; /* hover/pressed del naranja de acción */
   --color-wasi-glow: #ff8a4c; /* luz cálida: solo efectos de brillo */

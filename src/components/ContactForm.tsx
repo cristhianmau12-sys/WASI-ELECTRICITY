@@ -95,7 +95,7 @@ export function ContactForm() {
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
           <label htmlFor="phone" className="font-medium">
-            Teléfono <span className="font-normal text-ink/50">(opcional)</span>
+            Teléfono <span className="font-normal text-ink/65">(opcional)</span>
           </label>
           <input
             id="phone"

@@ -329,7 +329,7 @@ function LeadDialog({
           </div>
           <div>
             <label htmlFor={`${id}-phone`} className="font-medium">
-              Otro teléfono <span className="font-normal text-ink/50">(opcional)</span>
+              Otro teléfono <span className="font-normal text-ink/65">(opcional)</span>
             </label>
             <input
               id={`${id}-phone`}
@@ -344,7 +344,7 @@ function LeadDialog({
               aria-describedby={`${id}-phone-hint${errors.phone ? ` ${id}-phone-err` : ""}`}
               className={field}
             />
-            <p id={`${id}-phone-hint`} className="mt-1 text-xs text-ink/50">
+            <p id={`${id}-phone-hint`} className="mt-1 text-xs text-ink/65">
               Solo si quieres que te contactemos a un número distinto al de tu WhatsApp.
             </p>
             {err("phone")}
@@ -394,7 +394,7 @@ function LeadDialog({
           <WhatsAppIcon className="size-5" />
           Continuar a WhatsApp
         </button>
-        <p className="mt-2 text-center text-xs text-ink/50">Se abre WhatsApp con tu mensaje listo. Solo presiona enviar.</p>
+        <p className="mt-2 text-center text-xs text-ink/65">Se abre WhatsApp con tu mensaje listo. Solo presiona enviar.</p>
         <button
           type="button"
           onClick={onSkip}

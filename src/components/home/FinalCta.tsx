@@ -93,7 +93,7 @@ export function FinalCta() {
                 ))}
               </ul>
             ) : (
-              <p className="border-t border-white/10 pt-6 text-sm text-white/55">
+              <p className="border-t border-white/10 pt-6 text-sm text-white/65">
                 Escríbenos antes de tu visita y te confirmamos la atención.
               </p>
             )}

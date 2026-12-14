@@ -77,12 +77,12 @@ export function LedSwap() {
                 </svg>
               </div>
               <p className="mt-2 font-wide text-lg font-bold text-white">{b.label}</p>
-              <p className="font-mono text-xs text-white/50">≈ {fmt(o.lm)} lúmenes</p>
+              <p className="font-mono text-xs text-white/60">≈ {fmt(o.lm)} lúmenes</p>
             </div>
           ))}
         </div>
         <div className="mt-6 rounded-2xl bg-white/[0.06] p-4 text-center">
-          <p className="font-mono text-[0.65rem] uppercase tracking-widest text-white/50">Misma luz, menos consumo</p>
+          <p className="font-mono text-[0.65rem] uppercase tracking-widest text-white/60">Misma luz, menos consumo</p>
           <p key={r.pct} className="mt-1 animate-[fadeUp_0.4s_ease-out_both] font-wide text-5xl font-black text-[#ffd28a]">−{r.pct}%</p>
         </div>
       </div>
@@ -93,12 +93,12 @@ export function LedSwap() {
           <p className="text-sm font-semibold text-white/70">¿Qué foco tienes hoy?</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {olds.map((x, i) => (
-              <button key={x.w} type="button" onClick={() => { setSel(i); setAdded(false); }} className={cn("rounded-full border px-4 py-2 text-sm font-semibold transition", sel === i ? "border-wasi bg-wasi text-white" : "border-white/15 text-white/80 hover:border-white/40")}>
+              <button key={x.w} type="button" onClick={() => { setSel(i); setAdded(false); }} className={cn("rounded-full border px-4 py-2 text-sm font-semibold transition", sel === i ? "border-wasi bg-wasi-deep text-white" : "border-white/15 text-white/80 hover:border-white/40")}>
                 {x.w} W
               </button>
             ))}
           </div>
-          {"note" in o && <p className="mt-2 text-xs text-white/50">{o.note}</p>}
+          {"note" in o && <p className="mt-2 text-xs text-white/60">{o.note}</p>}
         </div>
         <div className="grid gap-5 sm:grid-cols-2">
           <label className="block text-sm font-semibold text-white/70">
@@ -116,14 +116,14 @@ export function LedSwap() {
             { k: "Con LED", v: `${fmt(r.newKwh, 1)} kWh` },
             { k: "Ahorras al mes", v: `${fmt(r.saved, 1)} kWh`, hi: true },
           ].map((s) => (
-            <div key={s.k} className={cn("rounded-2xl p-4", s.hi ? "bg-wasi text-white" : "bg-white/[0.06]")}>
-              <p className="font-mono text-[0.6rem] uppercase tracking-widest opacity-70">{s.k}</p>
+            <div key={s.k} className={cn("rounded-2xl p-4", s.hi ? "bg-wasi-deep text-white" : "bg-white/[0.06]")}>
+              <p className="font-mono text-[0.6rem] uppercase tracking-widest opacity-95">{s.k}</p>
               <p className="mt-1 font-wide text-xl font-black tabular-nums sm:text-2xl">{s.v}</p>
             </div>
           ))}
         </div>
         <label className="block text-sm font-semibold text-white/70">
-          ¿Cuánto pagas por kWh? <span className="font-normal text-white/45">(opcional, está en tu planilla)</span>
+          ¿Cuánto pagas por kWh? <span className="font-normal text-white/60">(opcional, está en tu planilla)</span>
           <div className="mt-2 flex items-center gap-3">
             <span className="text-white/60">$</span>
             <input inputMode="decimal" value={rate} onChange={(e) => setRate(e.target.value.replace(/[^\d.,]/g, ""))} placeholder="0,10" className="w-28 rounded-xl border border-white/15 bg-transparent px-3 py-2 text-white outline-none focus:border-wasi" />
@@ -141,12 +141,12 @@ export function LedSwap() {
             add({ slug: `focos-led-sylvania-${o.led}w`, name: `Foco LED Sylvania ${o.led} W (reemplazo de ${o.w} W)` });
             setAdded(true);
           }}
-          className={cn("mt-auto flex min-h-12 items-center justify-center gap-2 rounded-full font-semibold transition", added ? "bg-whatsapp text-ink" : "bg-white text-ink hover:bg-wasi hover:text-white")}
+          className={cn("mt-auto flex min-h-12 items-center justify-center gap-2 rounded-full font-semibold transition", added ? "bg-whatsapp text-ink" : "bg-white text-ink hover:bg-wasi-deep hover:text-white")}
         >
           {added ? <Check className="size-5" /> : <Plus className="size-5" />}
           {added ? "Agregado · ver mi lista" : `Agregar LED ${o.led} W a mi lista`}
         </button>
-        <p className="text-xs text-white/40">Cálculo orientativo con equivalencias típicas de luz. Para criaderos de aves, el foco incandescente sí se usa por el calor que da.</p>
+        <p className="text-xs text-white/60">Cálculo orientativo con equivalencias típicas de luz. Para criaderos de aves, el foco incandescente sí se usa por el calor que da.</p>
       </div>
     </div>
   );

@@ -62,6 +62,7 @@ export function Logo({ className, tone = "dark" }: { className?: string; tone?: 
       <WasiHouse tone={light ? "light" : "color"} className="h-8 w-auto shrink-0" />
       <span className="flex flex-col leading-none">
         <span className="font-wide text-[1.5rem] font-semibold tracking-[0.02em] text-wasi">WASI</span>
+        <span className="sr-only"> </span>
         <span
           className={cn(
             "mt-0.5 text-[0.58rem] font-semibold uppercase tracking-[0.34em]",

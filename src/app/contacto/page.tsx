@@ -41,17 +41,17 @@ export default function ContactPage() {
                 {...(ext ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                 className="group flex items-center gap-5 rounded-2xl bg-white p-5 transition hover:-translate-y-0.5 hover:shadow-[0_20px_40px_-25px_rgba(11,18,32,0.5)]"
               >
-                <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-ink text-white transition group-hover:bg-wasi">
+                <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-ink text-white transition group-hover:bg-wasi-deep">
                   <Icon className="size-5" />
                 </span>
                 <span className="min-w-0">
-                  <span className="block font-mono text-xs uppercase tracking-widest text-ink/50">{label}</span>
+                  <span className="block font-mono text-xs uppercase tracking-widest text-ink/65">{label}</span>
                   <span className="block break-words font-semibold">{value}</span>
                 </span>
               </a>
             ))}
             <div className="rounded-2xl bg-white p-5">
-              <p className="font-mono text-xs uppercase tracking-widest text-ink/50">Horario</p>
+              <p className="font-mono text-xs uppercase tracking-widest text-ink/65">Horario</p>
               {business.hours ? (
                 <ul className="mt-2 space-y-1">
                   {business.hours.map((h) => (

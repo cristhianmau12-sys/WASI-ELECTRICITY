@@ -98,7 +98,7 @@ export function SolarReminder() {
             <p className="text-sm font-semibold text-white/70">Repetir cada</p>
             <div className="mt-2 grid grid-cols-2 gap-2">
               {[6, 12].map((n) => (
-                <button key={n} type="button" onClick={() => setEvery(n)} className={cn("rounded-xl border py-3 font-semibold transition", every === n ? "border-wasi bg-wasi text-white" : "border-white/15 text-white/80")}>
+                <button key={n} type="button" onClick={() => setEvery(n)} className={cn("rounded-xl border py-3 font-semibold transition", every === n ? "border-wasi bg-wasi-deep text-white" : "border-white/15 text-white/80")}>
                   {n} meses
                 </button>
               ))}
@@ -115,7 +115,7 @@ export function SolarReminder() {
             </span>
             <div>
               <p className="font-wide text-lg font-bold">Tus próximos mantenimientos</p>
-              <p className="text-sm text-white/55">Te avisa un día antes.</p>
+              <p className="text-sm text-white/65">Te avisa un día antes.</p>
             </div>
           </div>
           <div className="relative mt-6 pl-6">
@@ -130,7 +130,7 @@ export function SolarReminder() {
             </ol>
           </div>
           <div className="mt-6 grid gap-2 sm:grid-cols-2">
-            <a href={r?.google} aria-disabled={!r} target="_blank" rel="noopener noreferrer" className="flex min-h-12 aria-disabled:pointer-events-none aria-disabled:opacity-40 items-center justify-center gap-2 rounded-full bg-white font-semibold text-ink transition hover:bg-wasi hover:text-white">
+            <a href={r?.google} aria-disabled={!r} target="_blank" rel="noopener noreferrer" className="flex min-h-12 aria-disabled:pointer-events-none aria-disabled:opacity-40 items-center justify-center gap-2 rounded-full bg-white font-semibold text-ink transition hover:bg-wasi-deep hover:text-white">
               <CalendarPlus className="size-5" />
               Google Calendar
             </a>

@@ -42,7 +42,7 @@ export function ReferNeighbor({ compact = false }: { compact?: boolean }) {
               <span className="size-9 rounded-full bg-white/15" />
               <div>
                 <p className="text-sm font-semibold text-white">Tu vecino</p>
-                <p className="text-[0.65rem] text-white/45">en línea</p>
+                <p className="text-[0.65rem] text-white/60">en línea</p>
               </div>
             </div>
             <div className="ml-auto mt-4 max-w-[85%] animate-[fadeUp_0.6s_ease-out_both] rounded-2xl rounded-tr-sm bg-[#005c4b] p-3 text-sm text-white">
@@ -54,7 +54,7 @@ export function ReferNeighbor({ compact = false }: { compact?: boolean }) {
                   <span className="text-[0.7rem] text-white/70">Material eléctrico y paneles solares en Shushufindi</span>
                 </span>
               </span>
-              <span className="mt-1 block text-right text-[0.6rem] text-white/50">✓✓</span>
+              <span className="mt-1 block text-right text-[0.6rem] text-white/60">✓✓</span>
             </div>
           </div>
         </div>

@@ -62,8 +62,8 @@ export default function ToolsPage() {
           <div className="mx-auto max-w-7xl px-5 sm:px-8">
             <div className="mb-10 grid gap-4 lg:grid-cols-12 lg:items-end">
               <div className="lg:col-span-7">
-                <p className="flex items-center gap-3 font-mono text-xs uppercase tracking-[0.25em] text-white/50">
-                  <span className="grid size-8 place-items-center rounded-full bg-wasi font-bold tracking-normal text-white">{t.n}</span>
+                <p className="flex items-center gap-3 font-mono text-xs uppercase tracking-[0.25em] text-white/60">
+                  <span className="grid size-8 place-items-center rounded-full bg-wasi-deep font-bold tracking-normal text-white">{t.n}</span>
                   Herramienta
                 </p>
                 <h2 className="mt-4 font-wide text-[clamp(2rem,4.4vw,3.4rem)] font-extrabold tracking-[-0.03em] leading-[0.98]">

@@ -38,7 +38,7 @@ export function Marquee({ tone = "orange" }: { tone?: "orange" | "dark" }) {
       <div
         ref={root}
         aria-hidden="true"
-        className={`overflow-hidden py-5 ${tone === "orange" ? "bg-wasi text-white" : "bg-ink text-white"} -rotate-1 scale-[1.02]`}
+        className={`overflow-hidden py-5 ${tone === "orange" ? "bg-wasi-deep text-white" : "bg-ink text-white"} -rotate-1 scale-[1.02]`}
       >
         <div data-track className="flex w-max">
           {[0, 1].map((k) => (

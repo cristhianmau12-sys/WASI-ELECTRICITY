@@ -80,7 +80,7 @@ export function InstallApp() {
           type="button"
           onClick={install}
           disabled={installed}
-          className="mt-6 inline-flex min-h-14 items-center gap-3 rounded-full bg-wasi px-8 text-lg font-semibold text-white shadow-[0_18px_40px_-12px_rgba(236,102,49,0.9)] transition hover:bg-wasi-glow disabled:bg-whatsapp disabled:text-ink"
+          className="mt-6 inline-flex min-h-14 items-center gap-3 rounded-full bg-wasi-deep px-8 text-lg font-semibold text-white shadow-[0_18px_40px_-12px_rgba(236,102,49,0.9)] transition hover:bg-wasi-glow disabled:bg-whatsapp disabled:text-ink"
         >
           {installed ? <Check className="size-5" /> : <Download className="size-5" />}
           {installed ? "Ya la tienes instalada" : "Instalar WASI en mi teléfono"}

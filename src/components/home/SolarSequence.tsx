@@ -84,7 +84,7 @@ export function SolarSequence() {
     <section ref={root} className="relative overflow-hidden bg-ink text-white lg:h-screen">
       <div className="mx-auto grid h-full max-w-7xl items-center gap-8 px-5 py-16 sm:px-8 lg:grid-cols-12 lg:py-0">
         <div className="lg:col-span-5">
-          <Eyebrow className="text-white/60">Energía solar</Eyebrow>
+          <Eyebrow className="text-white/60">Cómo funciona</Eyebrow>
           <h2 className="mt-4 font-wide text-[clamp(2rem,4.4vw,3.6rem)] font-extrabold leading-[0.98]">
             Tu propia energía, <span className="text-wasi">directo del sol.</span>
           </h2>
@@ -93,7 +93,7 @@ export function SolarSequence() {
               <li
                 key={s.k}
                 data-step
-                className="grid grid-cols-[3rem_1fr] gap-x-2 rounded-2xl p-3 opacity-35 transition-all duration-500 data-[active]:bg-white/[0.06] data-[active]:opacity-100"
+                className="grid grid-cols-[3rem_1fr] gap-x-2 rounded-2xl p-3 transition-all duration-500 motion-safe:opacity-50 data-[active]:bg-white/[0.06] data-[active]:opacity-100"
               >
                 <span className="font-mono text-sm text-wasi">{s.k}</span>
                 <div>
@@ -120,7 +120,7 @@ export function SolarSequence() {
           {/* En celular, los pasos van debajo de la escena, siempre visibles */}
           <ol className="mt-6 grid gap-2 sm:grid-cols-2 lg:hidden">
             {steps.map((s) => (
-              <li key={s.k} data-step className="flex gap-3 rounded-xl bg-white/[0.04] p-3 opacity-40 transition-opacity duration-500 data-[active]:opacity-100">
+              <li key={s.k} data-step className="flex gap-3 rounded-xl bg-white/[0.04] p-3 transition-opacity motion-safe:opacity-40 duration-500 data-[active]:opacity-100">
                 <span className="font-mono text-xs text-wasi">{s.k}</span>
                 <div>
                   <p className="font-wide font-bold">{s.t}</p>

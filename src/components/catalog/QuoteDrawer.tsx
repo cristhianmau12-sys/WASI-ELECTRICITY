@@ -69,7 +69,7 @@ export function QuoteDrawer() {
             placeholder="¿Algo más? Ej.: 20 m de cable 12, breaker 20 A"
             className="min-w-0 flex-1 rounded-full border border-ink/15 bg-white px-4 py-2.5 text-base outline-none focus:border-wasi"
           />
-          <button type="submit" disabled={!extra.trim()} className="grid size-11 shrink-0 place-items-center rounded-full bg-ink text-white transition hover:bg-wasi disabled:opacity-30" aria-label="Agregar a la lista">
+          <button type="submit" disabled={!extra.trim()} className="grid size-11 shrink-0 place-items-center rounded-full bg-ink text-white transition hover:bg-wasi-deep disabled:opacity-30" aria-label="Agregar a la lista">
             <Plus className="size-5" />
           </button>
         </form>
@@ -83,7 +83,7 @@ export function QuoteDrawer() {
             <Link
               href="/catalogo"
               onClick={() => setOpen(false)}
-              className="rounded-full bg-ink px-6 py-3 font-semibold text-white hover:bg-wasi"
+              className="rounded-full bg-ink px-6 py-3 font-semibold text-white hover:bg-wasi-deep"
             >
               Ver catálogo
             </Link>
@@ -115,7 +115,7 @@ export function QuoteDrawer() {
                   </div>
                   <button
                     onClick={() => remove(i.slug)}
-                    className="grid size-10 place-items-center rounded-full text-ink/50 hover:bg-ink/5 hover:text-wasi-deep"
+                    className="grid size-10 place-items-center rounded-full text-ink/65 hover:bg-ink/5 hover:text-wasi-deep"
                     aria-label={`Eliminar ${i.name}`}
                   >
                     <Trash2 className="size-4" />
@@ -151,7 +151,7 @@ export function QuoteDrawer() {
                     className="mt-2 w-full rounded-xl border border-ink/15 bg-white px-4 py-2.5 text-base outline-none focus:border-wasi"
                   />
                 )}
-                <p className="mt-1.5 text-xs text-ink/50">
+                <p className="mt-1.5 text-xs text-ink/65">
                   {delivery.mode === "retiro"
                     ? "Te confirmamos por WhatsApp cuándo puedes pasar a retirarlo."
                     : "Te confirmamos por WhatsApp si llegamos a tu sector y en qué condiciones."}

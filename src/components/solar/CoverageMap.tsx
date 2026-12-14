@@ -86,7 +86,7 @@ export function CoverageMap() {
                 <span
                   className={cn(
                     "relative grid size-9 place-items-center rounded-full border-2 font-mono text-xs font-bold transition",
-                    sel === i ? "border-white bg-wasi text-white" : "border-wasi bg-ink text-white hover:bg-wasi",
+                    sel === i ? "border-white bg-wasi-deep text-white" : "border-wasi bg-ink text-white hover:bg-wasi-deep",
                   )}
                 >
                   {i + 1}
@@ -129,7 +129,7 @@ export function CoverageMap() {
                 })}
               </ol>
               <p className="mt-5 font-wide text-4xl font-black">
-                {fmt(totalHours(it))} <span className="text-base font-semibold text-white/55">de viaje</span>
+                {fmt(totalHours(it))} <span className="text-base font-semibold text-white/65">de viaje</span>
               </p>
               <div className="mt-auto pt-6">
                 <Button href={quoteRequest("una instalación solar en mi comunidad")} external variant="whatsapp">
@@ -140,7 +140,7 @@ export function CoverageMap() {
           </div>
         </div>
         {anyExample && (
-          <p className="mt-4 text-xs text-white/40">
+          <p className="mt-4 text-xs text-white/60">
             Vista de ejemplo: las comunidades, tiempos y fotos se completarán con los trabajos reales de WASI.
           </p>
         )}

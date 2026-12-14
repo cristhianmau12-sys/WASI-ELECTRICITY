@@ -54,7 +54,7 @@ export function HowToBuy() {
             <div className="rounded-2xl bg-white/[0.06] p-5">
               <div className="flex items-start justify-between gap-2">
                 <Truck className="size-7 text-wasi" />
-                <span className="rounded-full bg-white/10 px-2 py-0.5 font-mono text-[0.6rem] uppercase tracking-widest text-white/55">
+                <span className="rounded-full bg-white/10 px-2 py-0.5 font-mono text-[0.6rem] uppercase tracking-widest text-white/65">
                   Condiciones por confirmar
                 </span>
               </div>

@@ -108,8 +108,9 @@ export function Header() {
           )}
         >
           <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
-            <Link href="/" aria-label="WASI Electricidad, inicio" className="shrink-0 rounded-md">
+            <Link href="/" className="shrink-0 rounded-md">
               <Logo tone="light" />
+              <span className="sr-only">, ir al inicio</span>
             </Link>
 
             <nav aria-label="Principal" className="hidden lg:block">

@@ -17,9 +17,9 @@ const facts = [
 export function SolarIntro() {
   return (
     <section aria-labelledby="solar-intro" className="relative bg-ink text-white">
-      <Photo id="trabajo-techo" reveal={false} className="h-[88svh] min-h-[34rem] w-full" sizes="100vw">
-        <div className="absolute inset-0 [background:linear-gradient(180deg,rgba(11,18,32,0.55)_0%,rgba(11,18,32,0.25)_22%,rgba(11,18,32,0.6)_48%,rgba(11,18,32,0.97)_100%)]" />
-        <div className="absolute inset-x-0 bottom-0 mx-auto max-w-7xl px-5 pb-[clamp(2rem,6vw,4.5rem)] sm:px-8">
+      <Photo id="trabajo-techo" reveal={false} className="w-full" sizes="100vw">
+        <div aria-hidden="true" className="absolute inset-0 [background:linear-gradient(180deg,rgba(11,18,32,0.55)_0%,rgba(11,18,32,0.25)_22%,rgba(11,18,32,0.6)_48%,rgba(11,18,32,0.97)_100%)]" />
+        <div className="relative mx-auto flex min-h-[88svh] max-w-7xl flex-col justify-end px-5 pb-[clamp(2rem,6vw,4.5rem)] pt-32 sm:px-8">
           <Eyebrow className="text-white/90">Energía solar</Eyebrow>
           <h2 id="solar-intro" className="mt-4 max-w-3xl font-wide text-[clamp(2.3rem,6vw,5rem)] font-extrabold leading-[0.98] tracking-[-0.03em] text-balance [text-shadow:0_2px_24px_rgba(0,0,0,0.45)]">
             Energía solar donde no llega la red.
@@ -30,9 +30,12 @@ export function SolarIntro() {
 
           <ul className="mt-8 grid overflow-hidden rounded-[20px] border border-white/12 bg-ink/55 backdrop-blur-md sm:grid-cols-3">
             {facts.map((f, i) => (
-              <li key={f.big} className={`p-5 sm:p-6 ${i > 0 ? "border-white/10 max-sm:border-t sm:border-l" : ""}`}>
-                <p className="font-wide text-2xl font-extrabold text-sun sm:text-3xl">{f.big}</p>
-                <p className="mt-1 text-sm text-white/75">{f.d}</p>
+              <li
+                key={f.big}
+                className={`grid grid-cols-[5.5rem_1fr] items-baseline gap-3 px-4 py-3.5 sm:block sm:p-6 ${i > 0 ? "border-white/10 max-sm:border-t sm:border-l" : ""}`}
+              >
+                <p className="font-wide text-lg font-extrabold text-sun sm:text-3xl">{f.big}</p>
+                <p className="text-[0.82rem] leading-snug text-white/75 sm:mt-1 sm:text-sm">{f.d}</p>
               </li>
             ))}
           </ul>

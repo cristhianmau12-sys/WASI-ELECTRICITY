@@ -25,7 +25,7 @@ export function ProductActions({ slug, name }: { slug: string; name: string }) {
           href={quoteRequest(name)}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex min-h-14 items-center justify-center gap-2 rounded-full bg-ink px-6 font-semibold text-white transition hover:bg-wasi"
+          className="flex min-h-14 items-center justify-center gap-2 rounded-full bg-ink px-6 font-semibold text-white transition hover:bg-wasi-deep"
         >
           <FileText className="size-5" />
           Solicitar cotización

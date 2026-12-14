@@ -83,7 +83,7 @@ export function SolarCalculator() {
             <li key={d.id} className={cn("flex items-center justify-between gap-2 rounded-2xl border px-3 py-2.5 transition", qty[d.id] ? "border-wasi/50 bg-wasi/[0.05]" : "border-ink/10")}>
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold">{d.name}</p>
-                <p className="font-mono text-[0.68rem] text-ink/50">~{d.w} W · {d.h} h/día</p>
+                <p className="font-mono text-[0.68rem] text-ink/65">~{d.w} W · {d.h} h/día</p>
               </div>
               <div className="flex items-center gap-1">
                 <button type="button" onClick={() => set(d.id, -1)} aria-label={`Quitar ${d.name}`} className="grid size-8 place-items-center rounded-full border border-ink/15 hover:border-ink/40 disabled:opacity-30" disabled={!qty[d.id]}>
@@ -131,7 +131,7 @@ export function SolarCalculator() {
           </div>
         </div>
         <label className="mt-5 block text-sm font-semibold">
-          Lugar de la instalación <span className="font-normal text-ink/50">(comunidad, sector o cantón)</span>
+          Lugar de la instalación <span className="font-normal text-ink/65">(comunidad, sector o cantón)</span>
           <input value={town} onChange={(e) => setTown(e.target.value)} placeholder="Ej.: Shushufindi" className="mt-1.5 w-full rounded-xl border border-ink/15 bg-white px-4 py-3 outline-none transition focus:border-wasi" />
         </label>
       </div>
@@ -144,7 +144,7 @@ export function SolarCalculator() {
             { k: `Paneles de ${PANEL_W} W`, v: r.panels ? `~${r.panels}` : "—" },
           ].map((s) => (
             <div key={s.k}>
-              <p className="font-mono text-[0.65rem] uppercase tracking-widest text-white/50">{s.k}</p>
+              <p className="font-mono text-[0.65rem] uppercase tracking-widest text-white/60">{s.k}</p>
               <p className="mt-1 font-wide text-2xl font-black sm:text-3xl">{s.v}</p>
             </div>
           ))}
@@ -152,7 +152,7 @@ export function SolarCalculator() {
         {backup && r.wh > 0 && (
           <p className="mt-3 text-sm text-white/65">Batería de referencia: unos {r.batt.toLocaleString("es-EC")} Wh utilizables para la noche.</p>
         )}
-        <p className="mt-3 text-xs text-white/45">
+        <p className="mt-3 text-xs text-white/60">
           Estimación orientativa con valores típicos de consumo y {String(SUN_HOURS).replace(".", ",")} horas de sol pico. El técnico confirma el sistema en la visita.
         </p>
         <a

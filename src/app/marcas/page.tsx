@@ -41,7 +41,7 @@ export default function BrandsPage() {
               data-reveal
               className="group flex min-h-72 flex-col justify-between rounded-[28px] border border-ink/10 bg-white p-10 transition hover:border-wasi"
             >
-              <p className="font-mono text-xs uppercase tracking-widest text-wasi">{b.line}</p>
+              <p className="font-mono text-xs uppercase tracking-widest text-wasi-deep">{b.line}</p>
               <p className="font-wide text-[clamp(3rem,7vw,5rem)] font-black leading-none tracking-tight transition group-hover:text-wasi">
                 {b.name}
               </p>
@@ -49,7 +49,7 @@ export default function BrandsPage() {
             </Link>
           ))}
           <div data-reveal className="flex min-h-72 flex-col justify-between rounded-[28px] bg-ink p-10 text-white">
-            <p className="font-mono text-xs uppercase tracking-widest text-white/50">¿Buscas otra marca?</p>
+            <p className="font-mono text-xs uppercase tracking-widest text-white/60">¿Buscas otra marca?</p>
             <p className="font-wide text-3xl font-black leading-tight">Pregúntanos y te confirmamos si la tenemos.</p>
             <div>
               <Button href={waLink("Hola WASI Electricidad, ¿trabajan con la marca…?")} external variant="whatsapp">

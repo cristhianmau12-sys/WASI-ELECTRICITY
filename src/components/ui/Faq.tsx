@@ -45,7 +45,7 @@ export function Faq({
               <p className={cn("mt-3 leading-relaxed", dark ? "text-white/70" : "text-ink/70")}>
                 {i.a}
                 {i.pending && (
-                  <span className={cn("ml-2 inline-block rounded-full px-2 py-0.5 align-middle font-mono text-[0.6rem] uppercase tracking-widest", dark ? "bg-white/10 text-white/55" : "bg-ink/[0.06] text-ink/50")}>
+                  <span className={cn("ml-2 inline-block rounded-full px-2 py-0.5 align-middle font-mono text-[0.6rem] uppercase tracking-widest", dark ? "bg-white/10 text-white/65" : "bg-ink/[0.06] text-ink/65")}>
                     Por confirmar
                   </span>
                 )}

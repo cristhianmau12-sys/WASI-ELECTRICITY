@@ -7,7 +7,7 @@ import { categories } from "@/data/catalog";
 import { waLink } from "@/lib/whatsapp";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 
-const heading = "text-[0.75rem] font-semibold uppercase tracking-[0.16em] text-white/45";
+const heading = "text-[0.75rem] font-semibold uppercase tracking-[0.16em] text-white/60";
 const link = "text-white/70 transition-colors hover:text-white";
 
 export function Footer() {
@@ -125,7 +125,7 @@ export function Footer() {
       </div>
 
       <div className="border-t border-white/10">
-        <div className="mx-auto flex max-w-7xl flex-col gap-2 px-5 py-6 pb-24 text-xs text-white/50 sm:flex-row sm:justify-between sm:px-8 sm:pb-6">
+        <div className="mx-auto flex max-w-7xl flex-col gap-2 px-5 py-6 pb-24 text-xs text-white/60 sm:flex-row sm:justify-between sm:px-8 sm:pb-6">
           <p>
             © {business.name}. {business.address.city}, {business.address.country}.
           </p>

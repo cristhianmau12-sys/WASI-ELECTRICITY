@@ -94,7 +94,7 @@ export function Categories() {
             <span className="font-wide text-lg font-bold leading-tight sm:text-xl">Ver todo el catálogo</span>
           </Link>
         </div>
-        <p className="mt-5 flex items-start gap-2 text-sm text-white/55">
+        <p className="mt-5 flex items-start gap-2 text-sm text-white/65">
           <Info className="mt-0.5 size-4 shrink-0 text-casa-soft" />
           Catálogo en ampliación: algunas categorías y fotos son de referencia. Consulta disponibilidad antes de tu visita.
         </p>

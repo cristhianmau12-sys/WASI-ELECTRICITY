@@ -87,14 +87,14 @@ export function RoomPlanner() {
                     n ? "opacity-100" : "opacity-0",
                   )}
                 />
-                <Icon className={cn("relative size-7 transition-colors duration-500", n ? "text-[#ffd28a]" : "text-white/40")} />
+                <Icon className={cn("relative size-7 transition-colors duration-500", n ? "text-[#ffd28a]" : "text-white/60")} />
                 <p className="relative mt-3 font-semibold leading-tight">{r.name}</p>
                 <div className="relative mt-3 flex items-center justify-between">
                   <button type="button" onClick={() => set(r.id, -1)} disabled={!n} aria-label={`Quitar ${r.name}`} className="grid size-9 place-items-center rounded-full border border-white/15 transition hover:border-white/40 disabled:opacity-25">
                     <Minus className="size-4" />
                   </button>
                   <span className="font-wide text-2xl font-black tabular-nums" aria-live="polite">{n}</span>
-                  <button type="button" onClick={() => set(r.id, 1)} aria-label={`Agregar ${r.name}`} className="grid size-9 place-items-center rounded-full bg-white text-ink transition hover:bg-wasi hover:text-white">
+                  <button type="button" onClick={() => set(r.id, 1)} aria-label={`Agregar ${r.name}`} className="grid size-9 place-items-center rounded-full bg-white text-ink transition hover:bg-wasi-deep hover:text-white">
                     <Plus className="size-4" />
                   </button>
                 </div>
@@ -110,13 +110,13 @@ export function RoomPlanner() {
         <div className="mt-3 overflow-hidden rounded-2xl bg-white text-ink shadow-[0_40px_80px_-30px_rgba(0,0,0,0.7)]">
           <div className="flex items-center justify-between border-b border-dashed border-ink/20 px-5 py-4">
             <div>
-              <p className="font-mono text-[0.65rem] uppercase tracking-widest text-ink/50">Lista sugerida · WASI</p>
+              <p className="font-mono text-[0.65rem] uppercase tracking-widest text-ink/65">Lista sugerida · WASI</p>
               <p className="font-wide text-lg font-extrabold">{roomsCount} {roomsCount === 1 ? "ambiente" : "ambientes"}</p>
             </div>
             <ClipboardList className="size-7 text-wasi" />
           </div>
           <ul className="divide-y divide-ink/[0.07] px-5">
-            {totals.length === 0 && <li className="py-6 text-center text-sm text-ink/50">Agrega al menos un ambiente.</li>}
+            {totals.length === 0 && <li className="py-6 text-center text-sm text-ink/65">Agrega al menos un ambiente.</li>}
             {totals.map(({ k, n }) => (
               <li key={k} className="flex items-center justify-between gap-3 py-2.5 text-sm">
                 <span>{mats[k].name}</span>
@@ -139,13 +139,13 @@ export function RoomPlanner() {
               disabled={!totals.length}
               className={cn(
                 "flex min-h-12 w-full items-center justify-center gap-2 rounded-full font-semibold transition disabled:opacity-40",
-                done ? "bg-whatsapp text-ink" : "bg-wasi text-white hover:bg-wasi-deep",
+                done ? "bg-whatsapp text-ink" : "bg-wasi-deep text-white hover:bg-wasi-deep",
               )}
             >
               {done ? <Check className="size-5" /> : <Plus className="size-5" />}
               {done ? "Agregado · ver mi lista" : "Agregar todo a mi lista"}
             </button>
-            <p className="text-center text-xs text-ink/50">
+            <p className="text-center text-xs text-ink/65">
               Cantidades orientativas para una instalación sencilla. El técnico confirma calibres, protecciones y metros.
             </p>
           </div>

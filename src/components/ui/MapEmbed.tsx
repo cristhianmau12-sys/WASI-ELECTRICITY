@@ -68,7 +68,7 @@ export function MapEmbed({ dark = false, className }: { dark?: boolean; classNam
         </div>
       </div>
 
-      <span className="absolute bottom-4 right-4 inline-flex items-center gap-1 rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white shadow-lg transition group-hover:bg-wasi">
+      <span className="absolute bottom-4 right-4 inline-flex items-center gap-1 rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white shadow-lg transition group-hover:bg-wasi-deep">
         Abrir en Google Maps <ArrowUpRight className="size-4" />
       </span>
       <span className="sr-only">{business.address.street}</span>
