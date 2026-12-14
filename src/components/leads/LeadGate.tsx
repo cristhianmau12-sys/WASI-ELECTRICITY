@@ -38,10 +38,20 @@ export function useLeadGate() {
   return c;
 }
 
-/** Abre WhatsApp en una pestaña nueva o, si el navegador lo bloquea, en la misma. */
-function openWhatsApp(url: string) {
-  const w = window.open(url, "_blank", "noopener");
-  if (!w) location.href = url;
+/**
+ * Abre WhatsApp en una pestaña nueva. Sin "noopener" en las opciones, porque
+ * con él window.open devuelve siempre null y no se sabría si se bloqueó; se
+ * corta `opener` a mano. Si se bloquea, el aviso muestra un enlace directo.
+ */
+function openWhatsApp(url: string): boolean {
+  try {
+    const w = window.open(url, "_blank");
+    if (w) {
+      w.opener = null;
+      return true;
+    }
+  } catch {}
+  return false;
 }
 
 /**
@@ -59,7 +69,7 @@ function openWhatsApp(url: string) {
  */
 export function LeadGate({ children }: { children: React.ReactNode }) {
   const [request, setRequest] = useState<Request | null>(null);
-  const [done, setDone] = useState<{ code: string; name: string } | null>(null);
+  const [done, setDone] = useState<{ code: string | null; name: string; url: string; opened: boolean } | null>(null);
 
   const dispatch = useCallback((req: Request, contact: Omit<Profile, "consentAt">) => {
     const code = generateCode();
@@ -75,8 +85,8 @@ export function LeadGate({ children }: { children: React.ReactNode }) {
     });
     track("generate_lead", { lead_kind: req.kind, lead_code: code });
     track("open_whatsapp", { lead_kind: req.kind });
-    openWhatsApp(waLink(message));
-    setDone({ code, name: contact.name });
+    const url = waLink(message);
+    setDone({ code, name: contact.name, url, opened: openWhatsApp(url) });
     req.onSent?.();
   }, []);
 
@@ -110,7 +120,7 @@ export function LeadGate({ children }: { children: React.ReactNode }) {
   }, [openLead]);
 
   useEffect(() => {
-    if (!done) return;
+    if (!done?.opened) return; // si WhatsApp no se abrió, el aviso con el enlace se queda
     const t = setTimeout(() => setDone(null), 12000);
     return () => clearTimeout(t);
   }, [done]);
@@ -130,7 +140,8 @@ export function LeadGate({ children }: { children: React.ReactNode }) {
           onSkip={() => {
             setRequest(null);
             track("open_whatsapp", { lead_kind: request.kind, registered: "no" });
-            openWhatsApp(waLink(request.base));
+            const url = waLink(request.base);
+            setDone({ code: null, name: "", url, opened: openWhatsApp(url) });
             request.onSent?.();
           }}
         />
@@ -143,18 +154,38 @@ export function LeadGate({ children }: { children: React.ReactNode }) {
           <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-whatsapp" aria-hidden />
           <div className="flex-1 text-sm">
             <p className="font-semibold">
-              Solicitud <span className="font-mono">{done.code}</span> lista en WhatsApp
+              {done.code ? (
+                <>
+                  Solicitud <span className="font-mono">{done.code}</span> lista en WhatsApp
+                </>
+              ) : (
+                "Tu mensaje está listo en WhatsApp"
+              )}
             </p>
-            <p className="mt-0.5 text-white/70">Solo presiona enviar. Con ese código te damos seguimiento.</p>
-            <button
-              onClick={() => {
-                forgetProfile();
-                setDone(null);
-              }}
-              className="mt-2 text-xs font-semibold text-wasi-glow underline underline-offset-4"
+            <p className="mt-0.5 text-white/70">
+              Solo presiona enviar.{done.code ? " Con ese código te damos seguimiento." : ""}
+            </p>
+            <a
+              href={done.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-lead="off"
+              className={`mt-3 inline-flex min-h-10 items-center gap-2 rounded-full bg-whatsapp px-4 font-semibold text-ink ${done.opened ? "text-xs" : "text-sm"}`}
             >
-              ¿No eres {done.name}? Cambiar mis datos
-            </button>
+              <WhatsAppIcon className="size-4" />
+              {done.opened ? "¿No se abrió? Abrir WhatsApp" : "Abrir WhatsApp"}
+            </a>
+            {done.name && (
+              <button
+                onClick={() => {
+                  forgetProfile();
+                  setDone(null);
+                }}
+                className="mt-2 block text-xs font-semibold text-wasi-glow underline underline-offset-4"
+              >
+                ¿No eres {done.name}? Cambiar mis datos
+              </button>
+            )}
           </div>
           <button onClick={() => setDone(null)} aria-label="Cerrar aviso" className="grid size-8 place-items-center rounded-full hover:bg-white/10">
             <X className="size-4" />
