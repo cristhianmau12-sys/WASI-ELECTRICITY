@@ -63,7 +63,12 @@ export function Categories() {
                 <>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={photoSrc(c.photo, "800")}
+                    src={photoSrc(c.photo, "400")}
+                    srcSet={`${photoSrc(c.photo, "400")} 400w, ${photoSrc(c.photo, "800")} 800w`}
+                    sizes="(min-width: 1024px) 290px, 50vw"
+                    width={400}
+                    height={300}
+                    decoding="async"
                     alt=""
                     loading="lazy"
                     className="absolute inset-0 h-full w-full object-cover opacity-75 transition duration-700 ease-[var(--ease-out-expo)] group-hover:scale-[1.04] group-hover:opacity-95"

@@ -129,7 +129,12 @@ export function Footer() {
           <p>
             © {business.name}. {business.address.city}, {business.address.country}.
           </p>
-          <p>Por tu seguridad, las instalaciones eléctricas deben realizarlas personas calificadas.</p>
+          <p className="flex flex-wrap gap-x-4 gap-y-1">
+            <Link href="/privacidad" className="underline-offset-4 hover:text-white hover:underline">
+              Aviso de privacidad
+            </Link>
+            <span>Por tu seguridad, las instalaciones eléctricas deben realizarlas personas calificadas.</span>
+          </p>
         </div>
       </div>
     </footer>
