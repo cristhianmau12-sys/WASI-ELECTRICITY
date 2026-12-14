@@ -200,7 +200,7 @@ export function SolarGuide() {
       </section>
 
       {/* 4. Recomendaciones + cotización */}
-      <section className="bg-sand py-[clamp(3.5rem,7vw,6rem)]">
+      <section id="calculadora" className="scroll-mt-20 bg-sand py-[clamp(3.5rem,7vw,6rem)]">
         <div className="mx-auto grid max-w-7xl gap-8 px-5 sm:px-8 lg:grid-cols-2">
           <div>
             <Eyebrow className="text-ink/60">Recomendaciones</Eyebrow>

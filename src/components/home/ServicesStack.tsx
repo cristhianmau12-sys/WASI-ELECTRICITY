@@ -34,10 +34,10 @@ export function ServicesStack() {
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <div className="max-w-2xl">
           <Eyebrow className="text-ink/60">Servicios</Eyebrow>
-          <SplitHeading className="mt-4 font-wide text-[clamp(2rem,5vw,4rem)] font-black leading-[0.95]">
-            Más que una tienda: <span className="text-wasi">te acompañamos.</span>
+          <SplitHeading className="mt-4 font-wide text-[clamp(2rem,4.6vw,3.6rem)] font-extrabold leading-[1] tracking-[-0.03em]">
+            Más que una tienda: <span className="text-wasi">te acompañamos</span>
           </SplitHeading>
-          <p className="mt-4 text-ink/65">
+          <p className="mt-4 text-ink/70">
             Todos nuestros trabajos los realiza personal calificado. Por tu seguridad, las instalaciones eléctricas no
             deben hacerse sin la preparación adecuada.
           </p>
@@ -46,12 +46,12 @@ export function ServicesStack() {
         <div className="mt-14 space-y-6">
           {services.map((s, i) => (
             <div key={s.slug} data-svc className="sticky" style={{ top: `calc(6rem + ${i * 1.25}rem)` }}>
-              <article className="relative grid origin-top overflow-hidden rounded-[2rem] bg-ink text-white shadow-[0_40px_80px_-40px_rgba(11,18,32,0.6)] md:grid-cols-2">
+              <article className="relative grid origin-top overflow-hidden rounded-[28px] bg-ink text-white shadow-float md:grid-cols-2">
                 <div className="flex flex-col justify-between gap-8 p-8 sm:p-12">
                   <div>
-                    <span className="font-mono text-sm text-wasi">0{i + 1}</span>
-                    <h3 className="mt-3 font-wide text-[clamp(1.7rem,3.2vw,2.6rem)] font-black leading-tight">{s.name}</h3>
-                    <p className="mt-4 max-w-md text-white/70">{s.description}</p>
+                    <span className="font-mono text-sm text-casa-soft">0{i + 1}</span>
+                    <h3 className="mt-3 font-wide text-[clamp(1.7rem,3.2vw,2.6rem)] font-extrabold leading-tight tracking-[-0.02em]">{s.name}</h3>
+                    <p className="mt-4 max-w-md text-white/75">{s.description}</p>
                   </div>
                   <ul className="space-y-2">
                     {s.benefits.map((b) => (

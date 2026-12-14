@@ -17,11 +17,11 @@ export function HowToBuy() {
   return (
     <section className="bg-paper pb-[clamp(3.5rem,7vw,6rem)]">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        <div className="grid gap-4 rounded-[1.75rem] bg-ink p-6 text-white sm:p-8 lg:grid-cols-12 lg:gap-8 lg:p-10">
+        <div className="grid gap-4 rounded-[28px] bg-ink p-6 text-white shadow-float sm:p-8 lg:grid-cols-12 lg:gap-8 lg:p-10">
           <div className="lg:col-span-5">
-            <p className="font-mono text-[0.7rem] uppercase tracking-widest text-wasi">Cómo comprar</p>
+            <p className="inline-flex items-center gap-2.5 text-[0.75rem] font-semibold uppercase tracking-[0.16em] text-white/60"><span aria-hidden="true" className="h-[2px] w-5 rounded-full bg-wasi" />Cómo comprar</p>
             <h2 className="mt-3 font-wide text-[clamp(1.8rem,3.6vw,2.8rem)] font-black leading-[1]">
-              Pide en <span className="text-wasi">dos toques.</span>
+              Pide en <span className="text-wasi">dos toques</span>
             </h2>
             <ol className="mt-6 space-y-3">
               {steps.map((s, i) => (

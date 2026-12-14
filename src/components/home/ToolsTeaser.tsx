@@ -14,10 +14,10 @@ export function ToolsTeaser() {
     <section className="bg-paper pb-[clamp(3.5rem,7vw,6rem)]">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 className="font-wide text-[clamp(1.7rem,3.4vw,2.6rem)] font-black leading-[1]">
-            Herramientas <span className="text-wasi">gratis.</span>
+          <h2 className="font-wide text-[clamp(1.7rem,3.4vw,2.6rem)] font-extrabold leading-[1] tracking-[-0.03em]">
+            Herramientas <span className="text-wasi">gratis</span>
           </h2>
-          <Link href="/herramientas" className="inline-flex items-center gap-1.5 font-semibold text-ink/70 hover:text-wasi">
+          <Link href="/herramientas" className="inline-flex items-center gap-1.5 font-semibold text-casa hover:underline">
             Ver las 7 herramientas <ArrowUpRight className="size-4" />
           </Link>
         </div>
@@ -26,7 +26,7 @@ export function ToolsTeaser() {
             <li key={id}>
               <Link
                 href={`/herramientas#${id}`}
-                className="group relative flex h-full flex-col overflow-hidden rounded-2xl bg-ink p-5 text-white transition duration-300 hover:-translate-y-1"
+                className="group relative flex h-full flex-col overflow-hidden rounded-[20px] bg-ink p-5 text-white shadow-lift transition-transform duration-200 hover:-translate-y-0.5"
               >
                 <span aria-hidden className="absolute -right-10 -top-10 size-32 rounded-full bg-[radial-gradient(circle,rgba(236,102,49,0.45),transparent_65%)] opacity-60 transition-opacity duration-500 group-hover:opacity-100" />
                 <Icon className="relative size-8 text-wasi" />
