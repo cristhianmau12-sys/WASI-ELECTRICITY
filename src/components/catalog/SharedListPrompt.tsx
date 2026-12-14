@@ -37,7 +37,7 @@ export function SharedListPrompt() {
           <button type="button" onClick={dismissShared} className="min-h-12 rounded-full border border-ink/15 font-semibold">
             Ahora no
           </button>
-          <button type="button" ref={acceptRef} onClick={acceptShared} className="min-h-12 rounded-full bg-wasi font-semibold text-white hover:bg-wasi-deep">
+          <button type="button" ref={acceptRef} onClick={acceptShared} className="min-h-12 rounded-full bg-wasi-deep font-semibold text-white hover:bg-wasi-deeper">
             Agregar a mi lista
           </button>
         </div>

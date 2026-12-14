@@ -27,7 +27,7 @@ export function Facade() {
           {/* Rótulo */}
           <div
             data-fascia
-            className="relative flex h-[10.5cqw] items-center overflow-hidden bg-[linear-gradient(180deg,#ff7a36_0%,#ef5a1c_40%,#d9481a_100%)] pl-[3.5%] pr-[2.5%] shadow-[0_0_120px_12px_rgba(242,96,28,0.45),inset_0_-0.5cqw_0_rgba(0,0,0,0.2),inset_0_0.25cqw_0_rgba(255,255,255,0.3)]"
+            className="relative flex h-[10.5cqw] items-center overflow-hidden bg-[linear-gradient(180deg,#ff7a36_0%,#ef5a1c_40%,#d9481a_100%)] pl-[3.5%] pr-[2.5%] shadow-[0_0_120px_12px_rgba(236,102,49,0.45),inset_0_-0.5cqw_0_rgba(0,0,0,0.2),inset_0_0.25cqw_0_rgba(255,255,255,0.3)]"
           >
             <span className="font-sign whitespace-nowrap text-[6.8cqw] font-black leading-none tracking-[0.06em]">
               {wasi.map((l, i) => (
@@ -57,7 +57,7 @@ export function Facade() {
             {/* Pared blanca con afiches */}
             <span data-interior className="relative overflow-hidden bg-[linear-gradient(180deg,#f4f1ea,#e2ddd2)]">
               <span className="absolute left-[14%] top-[16%] h-[46%] w-[30%] bg-[linear-gradient(180deg,#2f8cff,#1c4fa8)] opacity-80" />
-              <span className="absolute left-[52%] top-[22%] h-[38%] w-[30%] bg-[linear-gradient(180deg,#f2601c,#b8420f)] opacity-75" />
+              <span className="absolute left-[52%] top-[22%] h-[38%] w-[30%] bg-[linear-gradient(180deg,#ec6631,#b8420f)] opacity-75" />
               <span className="absolute inset-x-0 bottom-0 h-[10%] bg-[#cfc8ba]" />
             </span>
             <span className={pillar} />
@@ -93,7 +93,7 @@ export function Facade() {
       <div className="h-[1.6cqw] bg-[linear-gradient(180deg,#9a9da3,#6c7077)]" />
       <div className="h-[0.7cqw] bg-[#e4c341]/70" />
       {/* Luz que cae sobre la calle */}
-      <div className="pointer-events-none absolute -bottom-24 left-1/2 h-40 w-[120%] -translate-x-1/2 bg-[radial-gradient(ellipse_at_top,rgba(255,240,220,0.28),rgba(242,96,28,0.18)_35%,transparent_65%)] blur-2xl" />
+      <div className="pointer-events-none absolute -bottom-24 left-1/2 h-40 w-[120%] -translate-x-1/2 bg-[radial-gradient(ellipse_at_top,rgba(255,240,220,0.28),rgba(236,102,49,0.18)_35%,transparent_65%)] blur-2xl" />
     </div>
   );
 }

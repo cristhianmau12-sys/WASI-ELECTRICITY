@@ -41,14 +41,14 @@ export function CatalogBrowser({ initialCategory }: { initialCategory?: string }
           Buscar productos
         </label>
         <div className="relative">
-          <Search className="pointer-events-none absolute left-5 top-1/2 size-5 -translate-y-1/2 text-ink/40" />
+          <Search className="pointer-events-none absolute left-5 top-1/2 size-5 -translate-y-1/2 text-ink/65" />
           <input
             id="buscar"
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Busca un producto: foco LED, panel solar, 100 W…"
-            className="h-14 w-full rounded-full border border-ink/10 bg-white pl-14 pr-12 text-base shadow-[0_10px_30px_-20px_rgba(10,12,15,0.4)] outline-none transition focus:border-wasi"
+            className="h-14 w-full rounded-full border border-ink/10 bg-white pl-14 pr-12 text-base shadow-[0_10px_30px_-20px_rgba(11,18,32,0.4)] outline-none transition focus:border-wasi"
           />
           {query && (
             <button
@@ -83,7 +83,8 @@ export function CatalogBrowser({ initialCategory }: { initialCategory?: string }
         </div>
       </div>
 
-      <p className="mt-6 text-sm text-ink/55" aria-live="polite">
+      <h2 className="sr-only">Productos</h2>
+      <p className="mt-6 text-sm text-ink/65" aria-live="polite">
         {results.length} {results.length === 1 ? "producto" : "productos"}
         {activeCat ? ` en ${activeCat.name}` : ""}
         {query ? ` para “${query}”` : ""}
@@ -99,12 +100,12 @@ export function CatalogBrowser({ initialCategory }: { initialCategory?: string }
       )}
 
       {results.length === 0 && (
-        <div className="relative isolate mt-6 grid gap-8 overflow-hidden rounded-3xl bg-ink p-8 text-white sm:p-12 md:grid-cols-[1fr_auto] md:items-center">
+        <div className="relative isolate mt-6 grid gap-8 overflow-hidden rounded-[28px] bg-ink p-8 text-white sm:p-12 md:grid-cols-[1fr_auto] md:items-center">
           {activeCat?.photo && (
             <>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={photoSrc(activeCat.photo)} alt={photos[activeCat.photo].alt} className="absolute inset-0 -z-10 h-full w-full object-cover opacity-55" />
-              <span className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(10,12,15,0.95)_25%,rgba(10,12,15,0.4))]" />
+              <span className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(11,18,32,0.95)_25%,rgba(11,18,32,0.4))]" />
             </>
           )}
           <div>
@@ -125,7 +126,7 @@ export function CatalogBrowser({ initialCategory }: { initialCategory?: string }
             <button
               type="button"
               onClick={() => add({ slug: "otro-" + (query || activeCat!.slug), name: query || `${activeCat!.name} (indicar detalle)` })}
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-wasi px-6 font-semibold text-white transition hover:bg-wasi-deep"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-wasi-deep px-6 font-semibold text-white transition hover:bg-wasi-deeper"
             >
               <Plus className="size-5" />
               Agregar a mi lista
@@ -159,13 +160,13 @@ export function CatalogBrowser({ initialCategory }: { initialCategory?: string }
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={photoSrc(c.photo, c.photo.startsWith("cat-") ? "160" : "800")} alt="" width={56} height={56} loading="lazy" decoding="async" className="size-14 shrink-0 rounded-xl object-cover" />
                 ) : (
-                  <span className="grid size-14 shrink-0 place-items-center rounded-xl bg-sand text-ink transition group-hover:bg-wasi group-hover:text-white">
+                  <span className="grid size-14 shrink-0 place-items-center rounded-xl bg-sand text-ink transition group-hover:bg-wasi-deep group-hover:text-white">
                     <Illustration name={c.illustration} className="size-9" strokeWidth={2.6} />
                   </span>
                 )}
                 <span>
                   <span className="block font-semibold leading-tight">{c.name}</span>
-                  <span className="text-sm text-ink/55">{c.verified ? c.short : "Por confirmar"}</span>
+                  <span className="text-sm text-ink/65">{c.verified ? c.short : "Por confirmar"}</span>
                 </span>
               </Link>
             </li>

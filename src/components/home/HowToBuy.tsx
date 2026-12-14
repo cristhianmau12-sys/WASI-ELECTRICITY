@@ -17,16 +17,16 @@ export function HowToBuy() {
   return (
     <section className="bg-paper pb-[clamp(3.5rem,7vw,6rem)]">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        <div className="grid gap-4 rounded-[1.75rem] bg-ink p-6 text-white sm:p-8 lg:grid-cols-12 lg:gap-8 lg:p-10">
+        <div className="grid gap-4 rounded-[28px] bg-ink p-6 text-white shadow-float sm:p-8 lg:grid-cols-12 lg:gap-8 lg:p-10">
           <div className="lg:col-span-5">
-            <p className="font-mono text-[0.7rem] uppercase tracking-widest text-wasi">Cómo comprar</p>
-            <h2 className="mt-3 font-wide text-[clamp(1.8rem,3.6vw,2.8rem)] font-black leading-[1]">
-              Pide en <span className="text-wasi">dos toques.</span>
+            <p className="inline-flex items-center gap-2.5 text-[0.75rem] font-semibold uppercase tracking-[0.16em] text-white/60"><span aria-hidden="true" className="h-[2px] w-5 rounded-full bg-wasi" />Cómo comprar</p>
+            <h2 className="mt-3 font-wide text-[clamp(1.8rem,3.6vw,2.8rem)] font-extrabold tracking-[-0.03em] leading-[1]">
+              Pide en <span className="text-wasi">dos toques</span>
             </h2>
             <ol className="mt-6 space-y-3">
               {steps.map((s, i) => (
                 <li key={s.t} className="flex gap-3">
-                  <span className="grid size-7 shrink-0 place-items-center rounded-full bg-wasi font-mono text-xs font-bold">{i + 1}</span>
+                  <span className="grid size-7 shrink-0 place-items-center rounded-full bg-wasi-deep font-mono text-xs font-bold">{i + 1}</span>
                   <div>
                     <p className="font-semibold">{s.t}</p>
                     <p className="text-sm text-white/60">{s.d}</p>
@@ -54,7 +54,7 @@ export function HowToBuy() {
             <div className="rounded-2xl bg-white/[0.06] p-5">
               <div className="flex items-start justify-between gap-2">
                 <Truck className="size-7 text-wasi" />
-                <span className="rounded-full bg-white/10 px-2 py-0.5 font-mono text-[0.6rem] uppercase tracking-widest text-white/55">
+                <span className="rounded-full bg-white/10 px-2 py-0.5 font-mono text-[0.6rem] uppercase tracking-widest text-white/65">
                   Condiciones por confirmar
                 </span>
               </div>

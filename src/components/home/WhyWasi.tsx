@@ -17,18 +17,18 @@ export function WhyWasi() {
         <Reveal className="grid gap-12 lg:grid-cols-12">
           <div data-reveal className="lg:col-span-4">
             <Eyebrow className="text-ink/60">Por qué WASI</Eyebrow>
-            <SplitHeading className="mt-4 font-wide text-[clamp(2rem,4.4vw,3.4rem)] font-black leading-[0.95]">
-              Comprar con confianza, <span className="text-wasi">cerca de casa.</span>
+            <SplitHeading className="mt-4 font-wide text-[clamp(2rem,4.2vw,3.2rem)] font-extrabold leading-[1.02] tracking-[-0.03em]">
+              Comprar con confianza, <span className="text-wasi">cerca de casa</span>
             </SplitHeading>
           </div>
-          <ul className="grid gap-px overflow-hidden rounded-3xl border border-ink/10 bg-ink/10 sm:grid-cols-2 lg:col-span-8">
+          <ul className="grid gap-3 sm:grid-cols-2 lg:col-span-8">
             {items.map(({ icon: Icon, t, d }) => (
-              <li key={t} data-reveal className="group bg-paper p-8 transition-colors duration-500 hover:bg-white">
-                <span className="grid size-12 place-items-center rounded-xl bg-ink text-white transition-colors duration-500 group-hover:bg-wasi">
-                  <Icon className="size-6" />
+              <li key={t} data-reveal className="group rounded-[20px] border border-line bg-white p-7 shadow-rest transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-lift">
+                <span className="grid size-12 place-items-center rounded-xl bg-casa-tint text-casa transition-colors duration-300 group-hover:bg-casa group-hover:text-white">
+                  <Icon className="size-6" strokeWidth={1.75} />
                 </span>
-                <h3 className="mt-6 font-wide text-xl font-extrabold">{t}</h3>
-                <p className="mt-2 text-ink/65">{d}</p>
+                <h3 className="mt-5 font-wide text-lg font-bold">{t}</h3>
+                <p className="mt-1.5 text-ink/70">{d}</p>
               </li>
             ))}
           </ul>

@@ -45,7 +45,7 @@ export function VisitScheduler() {
     [job, d, slot, acc, place, name],
   );
 
-  const chip = (on: boolean) => cn("rounded-full border px-4 py-2 text-sm font-semibold transition", on ? "border-wasi bg-wasi text-white" : "border-white/15 text-white/80 hover:border-white/40");
+  const chip = (on: boolean) => cn("rounded-full border px-4 py-2 text-sm font-semibold transition", on ? "border-wasi bg-wasi-deep text-white" : "border-white/15 text-white/80 hover:border-white/40");
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
@@ -68,12 +68,12 @@ export function VisitScheduler() {
                 onClick={() => setDay(i)}
                 className={cn(
                   "flex w-16 shrink-0 snap-start flex-col items-center rounded-2xl border py-3 transition-all duration-300",
-                  day === i ? "-translate-y-1 border-wasi bg-wasi text-white shadow-[0_14px_30px_-10px_rgba(242,96,28,0.8)]" : "border-white/10 bg-white/[0.04] text-white/80 hover:border-white/30",
+                  day === i ? "-translate-y-1 border-wasi bg-wasi-deep text-white shadow-[0_14px_30px_-10px_rgba(236,102,49,0.8)]" : "border-white/10 bg-white/[0.04] text-white/80 hover:border-white/30",
                 )}
               >
                 <span className="font-mono text-[0.65rem] uppercase">{fmt(x, { weekday: "short" }).replace(".", "")}</span>
                 <span className="font-wide text-2xl font-black">{x.getDate()}</span>
-                <span className="font-mono text-[0.6rem] uppercase opacity-70">{fmt(x, { month: "short" }).replace(".", "")}</span>
+                <span className="font-mono text-[0.6rem] uppercase opacity-95">{fmt(x, { month: "short" }).replace(".", "")}</span>
               </button>
             ))}
           </div>
@@ -83,7 +83,7 @@ export function VisitScheduler() {
             <p className="text-sm font-semibold text-white/70">Franja</p>
             <div className="mt-2 grid grid-cols-2 gap-2">
               {(["Mañana", "Tarde"] as const).map((s) => (
-                <button key={s} type="button" onClick={() => setSlot(s)} className={cn("flex items-center justify-center gap-2 rounded-2xl border py-3 font-semibold transition", slot === s ? "border-wasi bg-wasi text-white" : "border-white/15 text-white/80")}>
+                <button key={s} type="button" onClick={() => setSlot(s)} className={cn("flex items-center justify-center gap-2 rounded-2xl border py-3 font-semibold transition", slot === s ? "border-wasi bg-wasi-deep text-white" : "border-white/15 text-white/80")}>
                   {s === "Mañana" ? <Sun className="size-4" /> : <Moon className="size-4" />}
                   {s}
                 </button>
@@ -108,9 +108,9 @@ export function VisitScheduler() {
       {/* Ticket */}
       <div className="min-w-0 lg:col-span-5">
         <div className="relative overflow-hidden rounded-3xl bg-white text-ink shadow-[0_40px_80px_-30px_rgba(0,0,0,0.7)]">
-          <div className="bg-wasi p-6 text-white">
+          <div className="bg-wasi-deep p-6 text-white">
             <CalendarCheck className="size-8" />
-            <p className="mt-3 font-mono text-[0.65rem] uppercase tracking-widest text-white/80">Solicitud de visita</p>
+            <p className="mt-3 font-mono text-[0.65rem] uppercase tracking-widest text-white">Solicitud de visita</p>
             <p className="font-wide text-2xl font-black leading-tight">{job}</p>
           </div>
           <div className="relative">
@@ -119,19 +119,19 @@ export function VisitScheduler() {
           </div>
           <dl className="grid grid-cols-2 gap-4 border-t-2 border-dashed border-ink/15 p-6 text-sm">
             <div>
-              <dt className="font-mono text-[0.6rem] uppercase tracking-widest text-ink/50">Día</dt>
+              <dt className="font-mono text-[0.6rem] uppercase tracking-widest text-ink/65">Día</dt>
               <dd className="font-semibold capitalize">{d ? fmt(d, { weekday: "long", day: "numeric", month: "short" }) : "—"}</dd>
             </div>
             <div>
-              <dt className="font-mono text-[0.6rem] uppercase tracking-widest text-ink/50">Franja</dt>
+              <dt className="font-mono text-[0.6rem] uppercase tracking-widest text-ink/65">Franja</dt>
               <dd className="font-semibold">{slot}</dd>
             </div>
             <div>
-              <dt className="font-mono text-[0.6rem] uppercase tracking-widest text-ink/50">Acceso</dt>
+              <dt className="font-mono text-[0.6rem] uppercase tracking-widest text-ink/65">Acceso</dt>
               <dd className="font-semibold">{acc}</dd>
             </div>
             <div>
-              <dt className="font-mono text-[0.6rem] uppercase tracking-widest text-ink/50">Lugar</dt>
+              <dt className="font-mono text-[0.6rem] uppercase tracking-widest text-ink/65">Lugar</dt>
               <dd className="truncate font-semibold">{place || "—"}</dd>
             </div>
           </dl>
@@ -140,7 +140,7 @@ export function VisitScheduler() {
               <WhatsAppIcon className="size-5" />
               Pedir esta visita
             </a>
-            <p className="text-center text-xs text-ink/50">Es una solicitud: WASI te confirma el día por WhatsApp.</p>
+            <p className="text-center text-xs text-ink/65">Es una solicitud: WASI te confirma el día por WhatsApp.</p>
           </div>
         </div>
       </div>

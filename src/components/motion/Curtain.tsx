@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import { gsap, MQ, useGSAP } from "./gsap";
 
-const colors = { ink: "#0a0c0f", paper: "#faf7f2" };
+const colors = { ink: "#0b1220", paper: "#f4f6f9" };
 
 /**
  * Transición entre secciones: la sección nueva entra como una tarjeta

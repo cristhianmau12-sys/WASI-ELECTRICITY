@@ -40,4 +40,5 @@ export const photos = {
 export type PhotoId = keyof typeof photos;
 
 const base = process.env.NEXT_PUBLIC_REL_ASSETS === "1" ? "" : "/";
-export const photoSrc = (id: PhotoId, size: "160" | "800" | "full" = "full") => `${base}img/${id}-${size}.webp`;
+/** Tamaños: 160 (miniaturas), 400 (solo fotos cat-*), 800 y full. */
+export const photoSrc = (id: PhotoId, size: "160" | "400" | "800" | "full" = "full") => `${base}img/${id}-${size}.webp`;

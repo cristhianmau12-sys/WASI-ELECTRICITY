@@ -1,23 +1,36 @@
 @import "tailwindcss";
 
 @theme {
-  --color-wasi: #f2601c;
-  --color-wasi-deep: #c8410b;
-  --color-wasi-glow: #ff8a3d;
-  --color-volt: #2f8cff;
-  --color-volt-soft: #8cc2ff;
-  --color-ink: #0a0c0f;
-  --color-ink-2: #12151a;
-  --color-ink-3: #1c2027;
-  --color-paper: #faf7f2;
-  --color-sand: #f1ece4;
-  --color-mist: #8a919c;
+  /* Marca (muestreados del logo real: casa azul #154A9A, rayo y letras #EC6631) */
+  --color-wasi: #e85f2c; /* naranja de marca (logo #EC6631, ajustado para 3:1 en títulos sobre claro): rayo, títulos grandes, iconos */
+  --color-wasi-deep: #c8410b; /* naranja de acción: fondo de botones con texto blanco (4,98:1) y texto pequeño sobre claro */
+  --color-wasi-deeper: #a93608; /* hover/pressed del naranja de acción */
+  --color-wasi-glow: #ff8a4c; /* luz cálida: solo efectos de brillo */
+  --color-casa: #154a9a; /* azul de marca: confianza, lo técnico, enlaces y datos */
+  --color-casa-soft: #6f9be8; /* azul sobre fondos oscuros (6,7:1 sobre ink) */
+  --color-casa-tint: #e8eefa; /* placas de iconos sobre claro */
+  --color-sun: #f6b73c; /* ámbar solar: solo energía solar (sol, kWh) */
+
+  /* Neutros: tinta azul noche (combina con la foto nocturna) y gris frío */
+  --color-ink: #0b1220;
+  --color-ink-2: #111a2b;
+  --color-ink-3: #1a2438;
+  --color-paper: #f4f6f9;
+  --color-sand: #e9edf3;
+  --color-line: #dde3ec;
+  --color-mist: #8a94a6;
   --color-whatsapp: #25d366;
 
   --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  /* Profundidad: 3 niveles para toda la web */
+  --shadow-rest: 0 1px 2px rgba(11, 18, 32, 0.06), 0 1px 1px rgba(11, 18, 32, 0.04);
+  --shadow-lift: 0 2px 4px rgba(11, 18, 32, 0.05), 0 18px 40px -18px rgba(11, 18, 32, 0.28);
+  --shadow-float: 0 4px 10px rgba(11, 18, 32, 0.08), 0 32px 70px -28px rgba(11, 18, 32, 0.45);
+  --shadow-cta: 0 10px 30px -12px rgba(200, 65, 11, 0.75);
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -41,7 +54,7 @@
     color: white;
   }
   :focus-visible {
-    outline: 2px solid var(--color-volt);
+    outline: 2px solid var(--color-casa-soft);
     outline-offset: 3px;
     border-radius: 6px;
   }
@@ -69,14 +82,14 @@
   text-shadow:
     0 0 6px rgba(255, 255, 255, 0.9),
     0 0 18px rgba(255, 170, 110, 0.85),
-    0 0 42px rgba(242, 96, 28, 0.8),
-    0 0 90px rgba(242, 96, 28, 0.55);
+    0 0 42px rgba(236, 102, 49, 0.8),
+    0 0 90px rgba(236, 102, 49, 0.55);
 }
 
 @utility glow-wasi {
   box-shadow:
-    0 0 0 1px rgba(242, 96, 28, 0.6),
-    0 10px 40px -10px rgba(242, 96, 28, 0.7);
+    0 0 0 1px rgba(236, 102, 49, 0.6),
+    0 10px 40px -10px rgba(236, 102, 49, 0.7);
 }
 
 @utility grain {

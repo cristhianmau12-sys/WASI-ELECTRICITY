@@ -29,8 +29,8 @@ export function Featured() {
         <Reveal className="flex flex-wrap items-end justify-between gap-6">
           <div data-reveal>
             <Eyebrow className="text-ink/60">Vitrina WASI</Eyebrow>
-            <SplitHeading className="mt-4 max-w-xl font-wide text-[clamp(2rem,5vw,4rem)] font-black leading-[0.95]">
-              Productos <span className="text-wasi">destacados.</span>
+            <SplitHeading className="mt-4 max-w-xl font-wide text-[clamp(2rem,4.6vw,3.6rem)] font-extrabold leading-[1] tracking-[-0.03em]">
+              Productos destacados
             </SplitHeading>
           </div>
           <p data-reveal className="max-w-sm text-ink/65">
@@ -42,7 +42,7 @@ export function Featured() {
           {/* Paneles solares: foto real frente al local */}
           <article
             data-reveal
-            className="group relative isolate flex flex-col justify-end overflow-hidden rounded-[1.75rem] bg-ink text-white lg:col-span-7 lg:row-span-2 lg:min-h-[40rem]"
+            className="group relative isolate flex flex-col justify-end overflow-hidden rounded-[28px] bg-ink text-white shadow-float lg:col-span-7 lg:row-span-2 lg:min-h-[40rem]"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -53,13 +53,13 @@ export function Featured() {
               loading="lazy"
               className="h-64 w-full object-cover object-[60%_40%] transition duration-[1.2s] ease-out group-hover:scale-[1.04] sm:h-80 lg:absolute lg:inset-0 lg:-z-10 lg:h-full"
             />
-            <div className="absolute inset-0 -z-10 hidden lg:block bg-[linear-gradient(180deg,rgba(10,12,15,0.05)_20%,rgba(10,12,15,0.55)_55%,rgba(10,12,15,0.92)_100%)]" />
+            <div className="absolute inset-0 -z-10 hidden lg:block bg-[linear-gradient(180deg,rgba(11,18,32,0.05)_20%,rgba(11,18,32,0.55)_55%,rgba(11,18,32,0.92)_100%)]" />
             <span className="absolute left-5 top-5 rounded-full bg-white/90 px-3 py-1 font-mono text-[0.65rem] uppercase tracking-widest text-ink">
               Foto real · nuestro local
             </span>
             <div className="p-6 sm:p-8">
               <p className="font-mono text-[0.7rem] uppercase tracking-widest text-wasi">Energía solar</p>
-              <h3 className="mt-2 font-wide text-[clamp(1.8rem,3.4vw,2.8rem)] font-black leading-[1]">
+              <h3 className="mt-2 font-wide text-[clamp(1.8rem,3.4vw,2.8rem)] font-extrabold leading-[1] tracking-[-0.03em]">
                 <Link href={`/producto/${solar.slug}`} className="hover:text-wasi">
                   {solar.name}
                 </Link>
@@ -71,7 +71,7 @@ export function Featured() {
                   href={quoteRequest("un sistema de paneles solares con instalación")}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex min-h-12 items-center gap-2 rounded-full bg-wasi px-5 text-sm font-semibold text-white transition hover:bg-white hover:text-ink"
+                  className="flex min-h-12 items-center gap-2 rounded-full bg-wasi-deep px-5 text-sm font-semibold text-white transition hover:bg-white hover:text-ink"
                 >
                   <WhatsAppIcon className="size-4" />
                   Cotizar con instalación
@@ -101,7 +101,7 @@ export function Featured() {
         </Reveal>
 
         {/* Más del local */}
-        <div className="mt-4 flex flex-col gap-4 rounded-[1.75rem] border border-ink/10 bg-white p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
+        <div className="mt-4 flex flex-col gap-4 rounded-[28px] border border-line bg-white p-5 shadow-rest sm:p-6 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <p className="font-wide text-lg font-extrabold">¿Buscas otro material?</p>
             <p className="text-sm text-ink/60">Escríbenos con tu lista y te confirmamos qué tenemos en el local.</p>
@@ -111,7 +111,7 @@ export function Featured() {
               <Link
                 key={c.slug}
                 href={`/catalogo/${c.slug}`}
-                className="rounded-full border border-ink/12 px-3.5 py-2 text-sm text-ink/75 transition hover:border-wasi hover:text-wasi"
+                className="inline-flex min-h-10 items-center rounded-full border border-line bg-paper px-3.5 text-sm text-ink/80 transition-colors hover:border-casa/40 hover:text-casa"
               >
                 {c.name}
               </Link>
@@ -161,7 +161,7 @@ function AddButton({ product, dark }: { product: Product; dark?: boolean }) {
           ? "border-whatsapp bg-whatsapp text-ink"
           : dark
             ? "border-white/25 text-white hover:border-white"
-            : "border-ink/15 hover:border-wasi hover:text-wasi",
+            : "border-ink/15 hover:border-wasi-deep hover:text-wasi-deep",
       )}
       aria-label={`Agregar ${product.name} a la lista de cotización`}
     >
@@ -193,7 +193,7 @@ function BulbCard({
     <article
       data-reveal
       className={cn(
-        "group relative isolate grid min-h-[19rem] grid-cols-[1fr_auto] overflow-hidden rounded-[1.75rem] bg-[#12161c] p-6 text-white sm:p-7",
+        "group relative isolate grid min-h-[19rem] grid-cols-[1fr_auto] overflow-hidden rounded-[28px] border border-white/[0.06] bg-ink-2 p-6 text-white shadow-lift sm:p-7",
         className,
       )}
     >
@@ -220,7 +220,7 @@ function BulbCard({
             href={productInquiry(product.name)}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex min-h-11 items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-ink transition hover:bg-wasi hover:text-white"
+            className="flex min-h-11 items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-ink transition-colors hover:bg-wasi-deep hover:text-white"
           >
             <WhatsAppIcon className="size-4" />
             Consultar

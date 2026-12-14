@@ -51,7 +51,7 @@ export function SolarSequence() {
           // Energía hacia el inversor y la batería
           .fromTo("[data-wire]", { opacity: 0.12 }, { opacity: 1, duration: 0.3 }, 1.4)
           .fromTo("[data-particles-in]", { opacity: 0 }, { opacity: 1, duration: 0.2 }, 1.4)
-          .to("[data-inverter]", { fill: "#f2601c", duration: 0.3 }, 1.6)
+          .to("[data-inverter]", { fill: "#ec6631", duration: 0.3 }, 1.6)
           .fromTo("[data-battery-fill]", { scaleY: 0.05 }, { scaleY: 1, duration: 1.2 }, 1.6)
           .fromTo("[data-battery-pct]", { textContent: 5 }, { textContent: 100, snap: { textContent: 1 }, duration: 1.2 }, 1.6)
           // Atardece y anochece: la casa se enciende con la batería
@@ -84,7 +84,7 @@ export function SolarSequence() {
     <section ref={root} className="relative overflow-hidden bg-ink text-white lg:h-screen">
       <div className="mx-auto grid h-full max-w-7xl items-center gap-8 px-5 py-16 sm:px-8 lg:grid-cols-12 lg:py-0">
         <div className="lg:col-span-5">
-          <Eyebrow className="text-white/60">Energía solar</Eyebrow>
+          <Eyebrow className="text-white/60">Cómo funciona</Eyebrow>
           <h2 className="mt-4 font-wide text-[clamp(2rem,4.4vw,3.6rem)] font-extrabold leading-[0.98]">
             Tu propia energía, <span className="text-wasi">directo del sol.</span>
           </h2>
@@ -93,7 +93,7 @@ export function SolarSequence() {
               <li
                 key={s.k}
                 data-step
-                className="grid grid-cols-[3rem_1fr] gap-x-2 rounded-2xl p-3 opacity-35 transition-all duration-500 data-[active]:bg-white/[0.06] data-[active]:opacity-100"
+                className="grid grid-cols-[3rem_1fr] gap-x-2 rounded-2xl p-3 transition-all duration-500 motion-safe:opacity-50 data-[active]:bg-white/[0.06] data-[active]:opacity-100"
               >
                 <span className="font-mono text-sm text-wasi">{s.k}</span>
                 <div>
@@ -120,7 +120,7 @@ export function SolarSequence() {
           {/* En celular, los pasos van debajo de la escena, siempre visibles */}
           <ol className="mt-6 grid gap-2 sm:grid-cols-2 lg:hidden">
             {steps.map((s) => (
-              <li key={s.k} data-step className="flex gap-3 rounded-xl bg-white/[0.04] p-3 opacity-40 transition-opacity duration-500 data-[active]:opacity-100">
+              <li key={s.k} data-step className="flex gap-3 rounded-xl bg-white/[0.04] p-3 transition-opacity motion-safe:opacity-40 duration-500 data-[active]:opacity-100">
                 <span className="font-mono text-xs text-wasi">{s.k}</span>
                 <div>
                   <p className="font-wide font-bold">{s.t}</p>
@@ -313,8 +313,8 @@ export function SolarScene() {
         <path d="M414 292v13" stroke="#1a1a1a" strokeWidth="2" />
 
         {/* Cableado, inversor y batería */}
-        <path data-wire d={wireIn} stroke="#f2601c" strokeWidth="4" fill="none" opacity="0.12" />
-        <path data-wire d={wireOut} stroke="#f2601c" strokeWidth="4" fill="none" opacity="0.12" />
+        <path data-wire d={wireIn} stroke="#ec6631" strokeWidth="4" fill="none" opacity="0.12" />
+        <path data-wire d={wireOut} stroke="#ec6631" strokeWidth="4" fill="none" opacity="0.12" />
         <g data-particles-in opacity="0">
           {[0, 0.4, 0.8, 1.2].map((b) => (
             <circle key={b} r="4.5" fill="#ffe2a8">
@@ -332,7 +332,7 @@ export function SolarScene() {
         <rect data-inverter x="684" y="396" width="34" height="40" rx="6" fill="#2a303a" stroke="#3a414c" strokeWidth="2" />
         <path d="M697 406l-5 9h6l-4 9 9-12h-6l4-6Z" fill="#fff" />
         {/* Batería */}
-        <rect x="676" y="444" width="50" height="30" rx="5" fill="#1c2027" stroke="#3a414c" strokeWidth="2" />
+        <rect x="676" y="444" width="50" height="30" rx="5" fill="#1a2438" stroke="#3a414c" strokeWidth="2" />
         <rect x="726" y="453" width="5" height="12" rx="1.5" fill="#3a414c" />
         <rect data-battery-fill x="680" y="448" width="42" height="22" rx="3" fill="#3ccf7a" style={{ transformOrigin: "680px 470px", transform: "scaleY(0.05)" }} />
         <text x="701" y="502" textAnchor="middle" fill="#fff" fontSize="14" fontFamily="var(--font-jetbrains), monospace">
@@ -351,10 +351,10 @@ export function SolarScene() {
               <path d="M48 -4h66l-8 14h-66Z" fill="#245fb0" stroke="#a9d1ff" strokeWidth="1.2" />
               {/* Persona con remo */}
               <circle cx="22" cy="-6" r="6" fill="#c98a5e" />
-              <path d="M14 22 v-18 q8 -6 16 0 v18Z" fill="#f2601c" />
+              <path d="M14 22 v-18 q8 -6 16 0 v18Z" fill="#ec6631" />
               <path d="M6 -14 L36 40" stroke="#c9a27a" strokeWidth="3" strokeLinecap="round" />
               {/* Motor peque-peque */}
-              <path d="M-4 18 h10 v10 h-10Z M-2 28 l-10 12" stroke="#1c2027" strokeWidth="3" fill="#2a303a" />
+              <path d="M-4 18 h10 v10 h-10Z M-2 28 l-10 12" stroke="#1a2438" strokeWidth="3" fill="#2a303a" />
               {/* Casco */}
               <path d="M0 22 H150 Q144 38 120 40 H24 Q6 38 0 22Z" fill="#5a3f2a" stroke="#2b1f15" strokeWidth="2" />
               <path d="M8 27 H142" stroke="#7a573a" strokeWidth="2" />
@@ -364,7 +364,7 @@ export function SolarScene() {
 
         {/* Ruta: carro, río, comunidad */}
         <g transform="translate(22 22)">
-          <rect width="236" height="62" rx="16" fill="#0a0c0f" fillOpacity="0.62" stroke="#fff" strokeOpacity="0.14" />
+          <rect width="236" height="62" rx="16" fill="#0b1220" fillOpacity="0.62" stroke="#fff" strokeOpacity="0.14" />
           <g fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             {/* carro */}
             <path d="M18 24h22l-3-7h-16Z M16 24h26v6h-26Z" />
@@ -375,7 +375,7 @@ export function SolarScene() {
             {/* casa */}
             <path d="M190 30v-9l9-7 9 7v9Z" />
           </g>
-          <path d="M48 24 H92 M138 24 H182" stroke="#f2601c" strokeWidth="2.5" strokeDasharray="4 6" strokeLinecap="round" fill="none" className="animate-[dash_1.2s_linear_infinite]" />
+          <path d="M48 24 H92 M138 24 H182" stroke="#ec6631" strokeWidth="2.5" strokeDasharray="4 6" strokeLinecap="round" fill="none" className="animate-[dash_1.2s_linear_infinite]" />
           <text x="118" y="52" textAnchor="middle" fill="#fff" fontSize="12.5" fontFamily="var(--font-jetbrains), monospace">4–5 h desde la última vía</text>
         </g>
       </g>

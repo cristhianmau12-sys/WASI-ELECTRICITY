@@ -27,7 +27,7 @@ export default function ServicesPage() {
       />
       <div className="mx-auto max-w-7xl space-y-6 px-5 py-16 sm:px-8 sm:py-24">
         {services.map((s, i) => (
-          <Reveal key={s.slug} as="section" className="grid overflow-hidden rounded-[2rem] border border-ink/10 bg-white md:grid-cols-5">
+          <Reveal key={s.slug} as="section" className="grid overflow-hidden rounded-[28px] border border-line bg-white shadow-rest md:grid-cols-5">
             <Photo
               id={s.photo}
                   position={s.photoPosition}
@@ -38,7 +38,7 @@ export default function ServicesPage() {
               <span className="absolute left-6 top-5 rounded-full bg-ink/70 px-3 py-1 font-mono text-sm text-wasi">0{i + 1}</span>
             </Photo>
             <div data-reveal className="flex flex-col justify-center gap-6 p-8 sm:p-12 md:col-span-3">
-              <h2 id={s.slug} className="font-wide text-[clamp(1.7rem,3.4vw,2.6rem)] font-black leading-tight">
+              <h2 id={s.slug} className="font-wide text-[clamp(1.7rem,3.4vw,2.6rem)] font-extrabold tracking-[-0.03em] leading-tight">
                 {s.name}
               </h2>
               <p className="text-lg text-ink/70">{s.description}</p>

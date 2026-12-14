@@ -57,16 +57,16 @@ export default function ToolsPage() {
         <section
           key={t.id}
           id={t.id}
-          className={cn("scroll-mt-20 border-t border-white/[0.06] py-[clamp(3.5rem,7vw,6rem)] text-white", i % 2 ? "bg-[#0e1116]" : "bg-ink")}
+          className={cn("scroll-mt-20 border-t border-white/[0.06] py-[clamp(3.5rem,7vw,6rem)] text-white", i % 2 ? "bg-[#0b1220]" : "bg-ink")}
         >
           <div className="mx-auto max-w-7xl px-5 sm:px-8">
             <div className="mb-10 grid gap-4 lg:grid-cols-12 lg:items-end">
               <div className="lg:col-span-7">
-                <p className="flex items-center gap-3 font-mono text-xs uppercase tracking-[0.25em] text-white/50">
-                  <span className="grid size-8 place-items-center rounded-full bg-wasi font-bold tracking-normal text-white">{t.n}</span>
+                <p className="flex items-center gap-3 font-mono text-xs uppercase tracking-[0.25em] text-white/60">
+                  <span className="grid size-8 place-items-center rounded-full bg-wasi-deep font-bold tracking-normal text-white">{t.n}</span>
                   Herramienta
                 </p>
-                <h2 className="mt-4 font-wide text-[clamp(2rem,4.4vw,3.4rem)] font-black leading-[0.98]">
+                <h2 className="mt-4 font-wide text-[clamp(2rem,4.4vw,3.4rem)] font-extrabold tracking-[-0.03em] leading-[0.98]">
                   {t.title} <span className="text-wasi">{t.accent}</span>
                 </h2>
               </div>

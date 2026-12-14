@@ -46,7 +46,7 @@ export default function SolarPage() {
       <Marquee tone="dark" />
       <section className="bg-paper py-20">
         <div className="mx-auto flex max-w-4xl flex-col items-center px-5 text-center sm:px-8">
-          <h2 className="font-wide text-[clamp(1.8rem,4vw,3rem)] font-black leading-tight">
+          <h2 className="font-wide text-[clamp(1.8rem,4vw,3rem)] font-extrabold tracking-[-0.03em] leading-tight">
             Pregúntanos sin compromiso. <span className="text-wasi">La cotización no tiene costo.</span>
           </h2>
           <div className="mt-8">

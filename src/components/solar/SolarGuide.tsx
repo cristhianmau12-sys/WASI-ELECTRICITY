@@ -123,7 +123,7 @@ export function SolarGuide() {
           </div>
           <div key={active.id} role="tabpanel" className="mt-6 grid animate-[fadeUp_.5s_ease] gap-5 rounded-3xl border border-ink/10 bg-white p-6 sm:p-10 md:grid-cols-3">
             <div>
-              <span className="rounded-full bg-wasi/10 px-3 py-1 font-mono text-xs uppercase tracking-widest text-wasi">{active.tag}</span>
+              <span className="rounded-full bg-wasi/[0.07] px-3 py-1 font-mono text-xs uppercase tracking-widest text-wasi-deeper">{active.tag}</span>
               <p className="mt-4 font-wide text-2xl font-bold">{active.name}</p>
             </div>
             <div className="space-y-4 text-ink/70">
@@ -163,7 +163,7 @@ export function SolarGuide() {
                 </button>
               ))}
             </div>
-            <div key={part} className="flex animate-[fadeUp_.45s_ease] flex-col justify-center rounded-3xl bg-[radial-gradient(circle_at_80%_20%,rgba(242,96,28,0.25),transparent_60%),#12151a] p-8 sm:p-10">
+            <div key={part} className="flex animate-[fadeUp_.45s_ease] flex-col justify-center rounded-3xl bg-[radial-gradient(circle_at_80%_20%,rgba(236,102,49,0.25),transparent_60%),#111a2b] p-8 sm:p-10">
               <Part.icon className="size-14 text-wasi" strokeWidth={1.5} />
               <p className="mt-6 font-wide text-3xl font-bold">{Part.name}</p>
               <p className="mt-3 max-w-md text-lg text-white/70">{Part.d}</p>
@@ -189,7 +189,7 @@ export function SolarGuide() {
             <ol className="space-y-4">
               {process.map((p, i) => (
                 <li key={p.t} data-pstep className="relative rounded-2xl border border-ink/10 bg-white p-5 sm:p-6">
-                  <span className="absolute -left-10 top-5 grid size-7 place-items-center rounded-full bg-wasi font-mono text-xs text-white">{i + 1}</span>
+                  <span className="absolute -left-10 top-5 grid size-7 place-items-center rounded-full bg-wasi-deep font-mono text-xs text-white">{i + 1}</span>
                   <p className="font-wide text-lg font-bold">{p.t}</p>
                   <p className="mt-1 text-ink/65">{p.d}</p>
                 </li>
@@ -200,7 +200,7 @@ export function SolarGuide() {
       </section>
 
       {/* 4. Recomendaciones + cotización */}
-      <section className="bg-sand py-[clamp(3.5rem,7vw,6rem)]">
+      <section id="calculadora" className="scroll-mt-20 bg-white py-[clamp(3.5rem,7vw,6rem)]">
         <div className="mx-auto grid max-w-7xl gap-8 px-5 sm:px-8 lg:grid-cols-2">
           <div>
             <Eyebrow className="text-ink/60">Recomendaciones</Eyebrow>

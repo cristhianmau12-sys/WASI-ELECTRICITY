@@ -78,7 +78,7 @@ export function LightingSequence() {
       <div className="relative mx-auto w-full max-w-7xl px-5 py-14 sm:px-8">
         <div data-head className="max-w-2xl">
           <Eyebrow className="text-white/60">Iluminación</Eyebrow>
-          <h2 className="mt-4 font-wide text-[clamp(2rem,4.6vw,3.8rem)] font-black leading-[0.95]">
+          <h2 className="mt-4 font-wide text-[clamp(2rem,4.6vw,3.8rem)] font-extrabold tracking-[-0.03em] leading-[0.95]">
             La luz correcta <span className="text-wasi">para cada espacio.</span>
           </h2>
         </div>
@@ -89,7 +89,7 @@ export function LightingSequence() {
               <Bulb tone="led" />
             </div>
             <div data-copy-led>
-              <p className="font-mono text-xs uppercase tracking-widest text-volt-soft">LED · Sylvania</p>
+              <p className="font-mono text-xs uppercase tracking-widest text-casa-soft">LED · Sylvania</p>
               <p className="mt-2 font-wide text-[clamp(2.6rem,6vw,4.6rem)] font-black leading-none">
                 ≈<span ref={counter}>96</span>
                 <span className="ml-1 text-[0.4em] font-bold text-white/60">lm/W</span>

@@ -29,16 +29,16 @@ export function ShareDemo() {
             if (i === 0)
               acc.push(
                 <div key="link" className="relative flex flex-col items-center">
-                  <span className="relative grid size-14 place-items-center rounded-full bg-wasi text-white shadow-[0_0_40px_rgba(242,96,28,0.7)]">
+                  <span className="relative grid size-14 place-items-center rounded-full bg-wasi-deep text-white shadow-[0_0_40px_rgba(236,102,49,0.7)]">
                     <Link2 className="size-6" />
                   </span>
-                  <span className="absolute top-1/2 -z-10 h-0.5 w-[220%] -translate-y-1/2 bg-[repeating-linear-gradient(90deg,#f2601c_0_8px,transparent_8px_14px)] bg-[length:28px_2px] animate-[slide_1s_linear_infinite]" />
+                  <span className="absolute top-1/2 -z-10 h-0.5 w-[220%] -translate-y-1/2 bg-[repeating-linear-gradient(90deg,#ec6631_0_8px,transparent_8px_14px)] bg-[length:28px_2px] animate-[slide_1s_linear_infinite]" />
                 </div>,
               );
             return acc;
           }, [])}
         </div>
-        <p className="mt-6 flex items-center gap-2 text-sm text-white/55">
+        <p className="mt-6 flex items-center gap-2 text-sm text-white/65">
           <ArrowRight className="size-4 text-wasi" /> Funciona también al revés: el cliente arma la lista y se la pasa al electricista para que la revise.
         </p>
       </div>
@@ -48,7 +48,7 @@ export function ShareDemo() {
             <ClipboardList className="size-7 text-wasi" />
             <div>
               <p className="font-wide text-lg font-extrabold">Tu lista de pedido</p>
-              <p className="text-sm text-ink/55">{count ? `${items.length} productos · ${count} unidades` : "Todavía está vacía"}</p>
+              <p className="text-sm text-ink/65">{count ? `${items.length} productos · ${count} unidades` : "Todavía está vacía"}</p>
             </div>
           </div>
           <div className="mt-5 space-y-2">

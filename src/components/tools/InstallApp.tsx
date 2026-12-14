@@ -49,7 +49,7 @@ export function InstallApp() {
               <span key={i} className="aspect-square rounded-xl bg-white/[0.07]" />
             ))}
             <span className="relative flex flex-col items-center">
-              <span className="grid aspect-square w-full animate-[pop_2.8s_ease-in-out_infinite] place-items-center rounded-xl bg-wasi shadow-[0_0_24px_rgba(242,96,28,0.7)]">
+              <span className="grid aspect-square w-full animate-[pop_2.8s_ease-in-out_infinite] place-items-center rounded-xl bg-wasi shadow-[0_0_24px_rgba(236,102,49,0.7)]">
                 <Zap className="size-5 text-white" />
               </span>
               <span className="mt-1 text-[0.5rem] text-white/80">WASI</span>
@@ -80,7 +80,7 @@ export function InstallApp() {
           type="button"
           onClick={install}
           disabled={installed}
-          className="mt-6 inline-flex min-h-14 items-center gap-3 rounded-full bg-wasi px-8 text-lg font-semibold text-white shadow-[0_18px_40px_-12px_rgba(242,96,28,0.9)] transition hover:bg-wasi-glow disabled:bg-whatsapp disabled:text-ink"
+          className="mt-6 inline-flex min-h-14 items-center gap-3 rounded-full bg-wasi-deep px-8 text-lg font-semibold text-white shadow-[0_18px_40px_-12px_rgba(236,102,49,0.9)] transition hover:bg-wasi-glow disabled:bg-whatsapp disabled:text-ink"
         >
           {installed ? <Check className="size-5" /> : <Download className="size-5" />}
           {installed ? "Ya la tienes instalada" : "Instalar WASI en mi teléfono"}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import { BadgeCheck, Lightbulb, SunMedium } from "lucide-react";
 import { Button, Eyebrow } from "@/components/ui/Button";
 import { Magnetic } from "@/components/motion/Magnetic";
 import { gsap, MQ, useGSAP } from "@/components/motion/gsap";
@@ -62,13 +63,13 @@ export function Hero() {
 
   return (
     // El contenedor alto da el recorrido de scroll; la sección queda fija (sticky) mientras la cámara entra.
-    <div ref={wrap} className="relative bg-ink motion-safe:h-[300svh]">
+    <div ref={wrap} className="relative bg-ink motion-safe:h-[220svh]">
       <section ref={root} className="sticky top-0 h-[100svh] min-h-[600px] overflow-hidden bg-ink text-white">
         {SHOTS.map((s, i) => (
           <div
             key={s.id}
             data-shot
-            className={`absolute inset-x-0 bottom-0 will-change-transform md:top-0 ${i === 0 ? "top-[34%]" : "top-0"}`}
+            className={`absolute inset-x-0 bottom-0 will-change-transform md:top-0 ${i === 0 ? "top-[44%]" : "top-0"}`}
             style={
               {
                 opacity: i === 0 ? 1 : 0,
@@ -99,12 +100,12 @@ export function Hero() {
         {/* Sombras: en celular funde la foto con el titular de arriba; en escritorio oscurece la calle para el texto */}
         <div
           data-top-shade
-          className="pointer-events-none absolute inset-0 [background:linear-gradient(180deg,#0a0c0f_0%,#0a0c0f_33%,rgba(10,12,15,0)_48%,rgba(10,12,15,0)_80%,rgba(10,12,15,0.6)_100%)] md:[background:linear-gradient(180deg,rgba(10,12,15,0.55)_0%,rgba(10,12,15,0)_22%,rgba(10,12,15,0)_55%,rgba(10,12,15,0.75)_78%,rgba(10,12,15,0.95)_100%)]"
+          className="pointer-events-none absolute inset-0 [background:linear-gradient(180deg,#0b1220_0%,#0b1220_43%,rgba(11,18,32,0)_56%,rgba(11,18,32,0)_80%,rgba(11,18,32,0.6)_100%)] md:[background:linear-gradient(180deg,rgba(11,18,32,0.55)_0%,rgba(11,18,32,0)_22%,rgba(11,18,32,0)_55%,rgba(11,18,32,0.75)_78%,rgba(11,18,32,0.95)_100%)]"
         />
         {/* Escritorio: oscurece la esquina inferior izquierda para que el titular se lea sobre la foto */}
         <div
           data-top-shade
-          className="pointer-events-none absolute inset-0 max-md:hidden [background:radial-gradient(ellipse_70%_75%_at_0%_100%,rgba(10,12,15,0.96)_0%,rgba(10,12,15,0.85)_40%,rgba(10,12,15,0)_75%)]"
+          className="pointer-events-none absolute inset-0 max-md:hidden [background:radial-gradient(ellipse_70%_75%_at_0%_100%,rgba(11,18,32,0.96)_0%,rgba(11,18,32,0.85)_40%,rgba(11,18,32,0)_75%)]"
         />
         <div data-intro-dark className="pointer-events-none absolute inset-0 bg-ink opacity-0" />
         <div data-shade className="pointer-events-none absolute inset-0 bg-ink opacity-0" />
@@ -115,7 +116,7 @@ export function Hero() {
               Shushufindi <span className="max-sm:hidden">· Sucumbíos </span>· Ecuador
             </Eyebrow>
           </div>
-          <h1 className="mx-auto mt-3 max-w-3xl font-wide text-[clamp(2.4rem,5.6vw,5rem)] md:mx-0 font-black leading-[0.92] tracking-[-0.02em] [text-shadow:0_2px_4px_rgba(0,0,0,0.6),0_8px_40px_rgba(0,0,0,0.7)]">
+          <h1 className="mx-auto mt-3 max-w-3xl font-wide text-[clamp(2.4rem,5.6vw,5rem)] md:mx-0 font-extrabold leading-[0.94] tracking-[-0.035em] [text-shadow:0_2px_4px_rgba(0,0,0,0.6),0_8px_40px_rgba(0,0,0,0.7)]">
             <span className="block overflow-hidden pb-[0.06em]">
               {words1.map((w) => (
                 <span key={w} data-word className="mr-[0.22em] inline-block">
@@ -131,9 +132,9 @@ export function Hero() {
               ))}
             </span>
           </h1>
-          <p data-fade className="mx-auto mt-3 max-w-xl text-[clamp(0.95rem,1.4vw,1.1rem)] text-white/90 max-md:hidden md:mx-0 [text-shadow:0_1px_3px_rgba(0,0,0,0.8)]">
-            Material eléctrico, iluminación, paneles solares y asistencia técnica profesional, con la atención cordial de
-            siempre.
+          <p data-fade className="mx-auto mt-3 max-w-xl text-[clamp(0.95rem,1.4vw,1.15rem)] leading-relaxed text-white/85 md:mx-0 [text-shadow:0_1px_3px_rgba(0,0,0,0.8)]">
+            Material eléctrico, iluminación LED y paneles solares en Shushufindi
+            <span className="max-sm:hidden">, con asesoría e instalación por personal calificado</span>.
           </p>
           <div data-fade className="mt-5 flex flex-wrap items-center justify-center gap-3 md:justify-start">
             <Magnetic>
@@ -151,6 +152,18 @@ export function Hero() {
               </Button>
             </Magnetic>
           </div>
+          {/* Datos verificados: servicio, alcance solar y marca confirmada */}
+          <ul data-fade className="mt-7 hidden max-w-3xl flex-wrap gap-x-6 gap-y-2 border-t border-white/15 pt-5 text-sm text-white/80 md:flex">
+            <li className="inline-flex items-center gap-2">
+              <BadgeCheck className="size-4 text-casa-soft" /> Asesoría y cotización sin costo
+            </li>
+            <li className="inline-flex items-center gap-2">
+              <SunMedium className="size-4 text-sun" /> Instalación solar en comunidades lejanas
+            </li>
+            <li className="inline-flex items-center gap-2">
+              <Lightbulb className="size-4 text-wasi" /> Iluminación LED Sylvania
+            </li>
+          </ul>
         </div>
 
         <div data-cue className="absolute bottom-4 left-1/2 z-10 md:left-auto md:right-8 md:translate-x-0 flex -translate-x-1/2 flex-col items-center gap-2 text-white/70">

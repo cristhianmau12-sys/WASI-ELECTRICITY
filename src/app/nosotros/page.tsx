@@ -43,7 +43,7 @@ export default function AboutPage() {
             <div data-reveal>
               <Eyebrow className="text-ink/60">Nuestro nombre</Eyebrow>
             </div>
-            <h2 data-reveal className="mt-4 font-wide text-[clamp(2rem,5vw,4rem)] font-black leading-[0.95]">
+            <h2 data-reveal className="mt-4 font-wide text-[clamp(2rem,5vw,4rem)] font-extrabold tracking-[-0.03em] leading-[0.95]">
               Wasi significa <span className="text-wasi">casa.</span>
             </h2>
             <p data-reveal className="mt-6 text-lg text-ink/70">
@@ -64,8 +64,8 @@ export default function AboutPage() {
             </div>
           </Reveal>
           <Reveal>
-            <div data-reveal className="relative overflow-hidden rounded-[2rem] bg-ink px-4 pb-10 pt-16">
-              <div className="pointer-events-none absolute inset-0 [background:radial-gradient(ellipse_at_50%_100%,rgba(242,96,28,0.4),transparent_65%)]" />
+            <div data-reveal className="relative overflow-hidden rounded-[28px] bg-ink px-4 pb-10 pt-16">
+              <div className="pointer-events-none absolute inset-0 [background:radial-gradient(ellipse_at_50%_100%,rgba(236,102,49,0.4),transparent_65%)]" />
               <div className="relative [&>div]:!w-full [&>div]:!min-w-0">
                 <Facade />
               </div>
@@ -77,11 +77,11 @@ export default function AboutPage() {
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="flex items-center gap-4">
             <WasiMark className="size-10 text-wasi" />
-            <h2 className="font-wide text-[clamp(2rem,4.4vw,3.4rem)] font-black">Lo que nos define</h2>
+            <h2 className="font-wide text-[clamp(2rem,4.4vw,3.4rem)] font-extrabold tracking-[-0.03em]">Lo que nos define</h2>
           </div>
           <Reveal as="ul" className="mt-12 grid gap-5 md:grid-cols-3" stagger={0.12}>
             {values.map(({ icon: Icon, t, d }) => (
-              <li key={t} data-reveal className="rounded-3xl border border-white/10 bg-ink-2 p-8">
+              <li key={t} data-reveal className="rounded-[20px] border border-white/10 bg-ink-2 p-8">
                 <Icon className="size-8 text-wasi" />
                 <h3 className="mt-6 font-wide text-2xl font-extrabold">{t}</h3>
                 <p className="mt-2 text-white/65">{d}</p>
