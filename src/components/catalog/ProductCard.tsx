@@ -23,14 +23,8 @@ export function ProductCard({ product, priority }: { product: Product; priority?
     const r = el.getBoundingClientRect();
     const x = (e.clientX - r.left) / r.width - 0.5;
     const y = (e.clientY - r.top) / r.height - 0.5;
-    el.style.setProperty("--rx", `${-y * 6}deg`);
-    el.style.setProperty("--ry", `${x * 8}deg`);
     el.style.setProperty("--mx", `${(x + 0.5) * 100}%`);
     el.style.setProperty("--my", `${(y + 0.5) * 100}%`);
-  };
-  const onLeave = () => {
-    card.current!.style.setProperty("--rx", "0deg");
-    card.current!.style.setProperty("--ry", "0deg");
   };
 
   const onAdd = () => {
@@ -44,8 +38,7 @@ export function ProductCard({ product, priority }: { product: Product; priority?
     <article
       ref={card}
       onPointerMove={onMove}
-      onPointerLeave={onLeave}
-      className="group relative flex w-full flex-col overflow-hidden rounded-3xl border border-ink/10 bg-white transition-[transform,box-shadow] duration-300 [transform:perspective(900px)_rotateX(var(--rx,0))_rotateY(var(--ry,0))] hover:shadow-[0_30px_70px_-35px_rgba(11,18,32,0.45)]"
+      className="group relative flex w-full flex-col overflow-hidden rounded-[20px] border border-line bg-white shadow-rest transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-lift"
     >
       <Link href={`/producto/${product.slug}`} className="relative block aspect-[4/3] overflow-hidden bg-ink" aria-label={`Ver ${product.name}`}>
         {product.image ? (
@@ -62,7 +55,7 @@ export function ProductCard({ product, priority }: { product: Product; priority?
         )}
       </Link>
       <div className="flex flex-1 flex-col p-6">
-        <p className="font-mono text-[0.7rem] uppercase tracking-widest text-wasi">{cat?.name}</p>
+        <p className="text-[0.72rem] font-semibold uppercase tracking-[0.14em] text-wasi-deep">{cat?.name}</p>
         <h3 className="mt-2 font-wide text-xl font-extrabold leading-tight">
           <Link href={`/producto/${product.slug}`} className="after:absolute after:inset-0 after:content-['']">
             {product.name}
@@ -93,7 +86,7 @@ export function ProductCard({ product, priority }: { product: Product; priority?
             href={productInquiry(product.name)}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex min-h-12 items-center justify-center gap-2 rounded-full border border-ink/15 px-4 text-sm font-semibold transition hover:border-ink"
+            className="flex min-h-12 items-center justify-center gap-2 rounded-full border border-ink/15 px-4 text-sm font-semibold transition-colors hover:border-ink hover:bg-ink hover:text-white active:scale-[0.98]"
           >
             <WhatsAppIcon className="size-4" />
             Consultar

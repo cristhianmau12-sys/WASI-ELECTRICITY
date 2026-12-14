@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import { BadgeCheck, Lightbulb, SunMedium } from "lucide-react";
 import { Button, Eyebrow } from "@/components/ui/Button";
 import { Magnetic } from "@/components/motion/Magnetic";
 import { gsap, MQ, useGSAP } from "@/components/motion/gsap";
@@ -62,13 +63,13 @@ export function Hero() {
 
   return (
     // El contenedor alto da el recorrido de scroll; la sección queda fija (sticky) mientras la cámara entra.
-    <div ref={wrap} className="relative bg-ink motion-safe:h-[300svh]">
+    <div ref={wrap} className="relative bg-ink motion-safe:h-[220svh]">
       <section ref={root} className="sticky top-0 h-[100svh] min-h-[600px] overflow-hidden bg-ink text-white">
         {SHOTS.map((s, i) => (
           <div
             key={s.id}
             data-shot
-            className={`absolute inset-x-0 bottom-0 will-change-transform md:top-0 ${i === 0 ? "top-[34%]" : "top-0"}`}
+            className={`absolute inset-x-0 bottom-0 will-change-transform md:top-0 ${i === 0 ? "top-[44%]" : "top-0"}`}
             style={
               {
                 opacity: i === 0 ? 1 : 0,
@@ -99,7 +100,7 @@ export function Hero() {
         {/* Sombras: en celular funde la foto con el titular de arriba; en escritorio oscurece la calle para el texto */}
         <div
           data-top-shade
-          className="pointer-events-none absolute inset-0 [background:linear-gradient(180deg,#0b1220_0%,#0b1220_33%,rgba(11,18,32,0)_48%,rgba(11,18,32,0)_80%,rgba(11,18,32,0.6)_100%)] md:[background:linear-gradient(180deg,rgba(11,18,32,0.55)_0%,rgba(11,18,32,0)_22%,rgba(11,18,32,0)_55%,rgba(11,18,32,0.75)_78%,rgba(11,18,32,0.95)_100%)]"
+          className="pointer-events-none absolute inset-0 [background:linear-gradient(180deg,#0b1220_0%,#0b1220_43%,rgba(11,18,32,0)_56%,rgba(11,18,32,0)_80%,rgba(11,18,32,0.6)_100%)] md:[background:linear-gradient(180deg,rgba(11,18,32,0.55)_0%,rgba(11,18,32,0)_22%,rgba(11,18,32,0)_55%,rgba(11,18,32,0.75)_78%,rgba(11,18,32,0.95)_100%)]"
         />
         {/* Escritorio: oscurece la esquina inferior izquierda para que el titular se lea sobre la foto */}
         <div
@@ -131,9 +132,9 @@ export function Hero() {
               ))}
             </span>
           </h1>
-          <p data-fade className="mx-auto mt-3 max-w-xl text-[clamp(0.95rem,1.4vw,1.1rem)] text-white/90 max-md:hidden md:mx-0 [text-shadow:0_1px_3px_rgba(0,0,0,0.8)]">
-            Material eléctrico, iluminación, paneles solares y asistencia técnica profesional, con la atención cordial de
-            siempre.
+          <p data-fade className="mx-auto mt-3 max-w-xl text-[clamp(0.95rem,1.4vw,1.15rem)] leading-relaxed text-white/85 md:mx-0 [text-shadow:0_1px_3px_rgba(0,0,0,0.8)]">
+            Material eléctrico, iluminación LED y paneles solares en Shushufindi
+            <span className="max-sm:hidden">, con asesoría e instalación por personal calificado</span>.
           </p>
           <div data-fade className="mt-5 flex flex-wrap items-center justify-center gap-3 md:justify-start">
             <Magnetic>
@@ -151,6 +152,18 @@ export function Hero() {
               </Button>
             </Magnetic>
           </div>
+          {/* Datos verificados: servicio, alcance solar y marca confirmada */}
+          <ul data-fade className="mt-7 hidden max-w-3xl flex-wrap gap-x-6 gap-y-2 border-t border-white/15 pt-5 text-sm text-white/80 md:flex">
+            <li className="inline-flex items-center gap-2">
+              <BadgeCheck className="size-4 text-casa-soft" /> Asesoría y cotización sin costo
+            </li>
+            <li className="inline-flex items-center gap-2">
+              <SunMedium className="size-4 text-sun" /> Instalación solar en comunidades lejanas
+            </li>
+            <li className="inline-flex items-center gap-2">
+              <Lightbulb className="size-4 text-wasi" /> Iluminación LED Sylvania
+            </li>
+          </ul>
         </div>
 
         <div data-cue className="absolute bottom-4 left-1/2 z-10 md:left-auto md:right-8 md:translate-x-0 flex -translate-x-1/2 flex-col items-center gap-2 text-white/70">

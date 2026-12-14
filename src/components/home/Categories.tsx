@@ -3,7 +3,7 @@
 import { SplitHeading } from "@/components/motion/SplitHeading";
 import Link from "next/link";
 import { useRef } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Info } from "lucide-react";
 import { categories } from "@/data/catalog";
 import { Illustration } from "@/components/ui/Illustration";
 import { photoSrc } from "@/data/photos";
@@ -41,8 +41,9 @@ export function Categories() {
           <div>
             <Eyebrow className="text-white/60">Catálogo</Eyebrow>
             <SplitHeading className="mt-4 max-w-2xl font-wide text-[clamp(2rem,4.6vw,3.6rem)] font-extrabold leading-[0.98]">
-              ¿Qué necesitas? <span className="text-wasi">Elige una categoría.</span>
+              ¿Qué necesitas hoy?
             </SplitHeading>
+            <p className="mt-3 max-w-lg text-white/65">Elige una categoría y arma tu lista. Te confirmamos disponibilidad por WhatsApp.</p>
           </div>
           <Link href="/catalogo" className="group inline-flex items-center gap-2 font-semibold text-white/80 hover:text-white">
             Ver catálogo completo
@@ -56,7 +57,7 @@ export function Categories() {
               key={c.slug}
               href={`/catalogo/${c.slug}`}
               data-cat
-              className="group relative flex min-h-[11rem] flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-ink-2 p-5 transition-colors duration-300 hover:border-wasi/60 hover:bg-ink-3 sm:min-h-[13rem] sm:p-6"
+              className="group relative flex min-h-[11rem] flex-col justify-between overflow-hidden rounded-[20px] border border-white/10 bg-ink-2 p-5 shadow-lift transition-[transform,border-color,background-color] duration-300 hover:-translate-y-0.5 hover:border-white/25 hover:bg-ink-3 sm:min-h-[13rem] sm:p-6"
             >
               {c.photo && (
                 <>
@@ -65,7 +66,7 @@ export function Categories() {
                     src={photoSrc(c.photo, "800")}
                     alt=""
                     loading="lazy"
-                    className="absolute inset-0 h-full w-full object-cover opacity-70 transition duration-700 group-hover:scale-105 group-hover:opacity-90"
+                    className="absolute inset-0 h-full w-full object-cover opacity-75 transition duration-700 ease-[var(--ease-out-expo)] group-hover:scale-[1.04] group-hover:opacity-95"
                   />
                   <span className="absolute inset-0 bg-[linear-gradient(180deg,rgba(11,18,32,0.15)_0%,rgba(11,18,32,0.85)_75%)]" />
                 </>
@@ -74,28 +75,29 @@ export function Categories() {
                 {!c.photo && (
                   <Illustration name={c.illustration} className="size-12 text-wasi sm:size-14" strokeWidth={1.8} />
                 )}
-                {!c.verified && (
-                  <span className="ml-auto rounded-full bg-black/50 px-2 py-0.5 font-mono text-[0.55rem] uppercase tracking-widest text-white/70 backdrop-blur-sm">
-                    Por confirmar
-                  </span>
-                )}
               </div>
-              <div className="relative">
-                <h3 className="font-wide text-lg font-bold leading-tight sm:text-xl">{c.name}</h3>
-                <p className="mt-1 line-clamp-2 text-xs text-white/55 sm:text-sm">{c.short}</p>
+              <div className="relative pr-9">
+                <h3 className="font-wide text-base font-bold leading-tight sm:text-xl">{c.name}</h3>
+                <p className="mt-1 line-clamp-2 text-xs text-white/65 sm:text-sm">{c.short}</p>
               </div>
-              <ArrowUpRight className="absolute right-4 bottom-4 size-4 text-white/30 transition group-hover:text-wasi" />
+              <span className="absolute bottom-4 right-4 grid size-8 place-items-center rounded-full border border-white/20 bg-ink/40 text-white/80 backdrop-blur-sm transition-colors duration-300 group-hover:border-wasi-deep group-hover:bg-wasi-deep group-hover:text-white">
+                <ArrowUpRight className="size-4" />
+              </span>
             </Link>
           ))}
           <Link
             href="/catalogo"
             data-cat
-            className="group flex min-h-[11rem] flex-col justify-between rounded-2xl bg-wasi-deep p-5 text-white transition hover:bg-wasi-deeper sm:min-h-[13rem] sm:p-6"
+            className="group flex min-h-[11rem] flex-col justify-between rounded-[20px] bg-wasi-deep p-5 shadow-cta text-white transition hover:bg-wasi-deeper sm:min-h-[13rem] sm:p-6"
           >
             <ArrowUpRight className="size-8 transition group-hover:-translate-y-1 group-hover:translate-x-1" />
             <span className="font-wide text-lg font-bold leading-tight sm:text-xl">Ver todo el catálogo</span>
           </Link>
         </div>
+        <p className="mt-5 flex items-start gap-2 text-sm text-white/55">
+          <Info className="mt-0.5 size-4 shrink-0 text-casa-soft" />
+          Catálogo en ampliación: algunas categorías y fotos son de referencia. Consulta disponibilidad antes de tu visita.
+        </p>
       </div>
     </section>
   );
