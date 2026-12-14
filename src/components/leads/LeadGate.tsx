@@ -1,0 +1,370 @@
+"use client";
+
+import Link from "next/link";
+import { createContext, useCallback, useContext, useEffect, useId, useRef, useState } from "react";
+import { CheckCircle2, X } from "lucide-react";
+import { business } from "@/data/business";
+import { waLink } from "@/lib/whatsapp";
+import { track } from "@/lib/analytics";
+import {
+  KIND_LABEL,
+  composeMessage,
+  generateCode,
+  inferKind,
+  parseBusinessWaHref,
+  validateContact,
+  type FieldErrors,
+  type LeadKind,
+} from "@/lib/leads/core";
+import { captureOrigin, getOrigin } from "@/lib/leads/origin";
+import { forgetProfile, loadProfile, saveProfile, type Profile } from "@/lib/leads/profile";
+import { sendLead } from "@/lib/leads/submit";
+import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
+
+type Request = {
+  base: string;
+  kind: LeadKind;
+  prefill?: Partial<Pick<Profile, "name" | "phone">>;
+  /** Se llama cuando WhatsApp se abrió (no si el cliente cerró el formulario). */
+  onSent?: () => void;
+};
+type Ctx = { openLead: (base: string, opts?: Partial<Omit<Request, "base">>) => void };
+
+const LeadCtx = createContext<Ctx | null>(null);
+
+export function useLeadGate() {
+  const c = useContext(LeadCtx);
+  if (!c) throw new Error("useLeadGate debe usarse dentro de <LeadGate>");
+  return c;
+}
+
+/** Abre WhatsApp en una pestaña nueva o, si el navegador lo bloquea, en la misma. */
+function openWhatsApp(url: string) {
+  const w = window.open(url, "_blank", "noopener");
+  if (!w) location.href = url;
+}
+
+/**
+ * Puerta de captación. Todo enlace al WhatsApp del negocio pasa por aquí:
+ *
+ * 1. Intercepta el clic (delegado en el documento, así cubre cualquier botón
+ *    que use `waLink`, `productInquiry`, `quoteRequest` o `quoteListMessage`).
+ * 2. Pide nombre, comunidad y permiso la primera vez; después recuerda los
+ *    datos si el cliente lo aceptó.
+ * 3. Genera el código WASI-XXXXX, registra la solicitud y abre WhatsApp con el
+ *    código al inicio del mensaje.
+ *
+ * Para que un enlace al negocio NO pase por aquí: `data-lead="off"`.
+ * Para fijar el tipo de solicitud: `data-lead-kind="solar"`.
+ */
+export function LeadGate({ children }: { children: React.ReactNode }) {
+  const [request, setRequest] = useState<Request | null>(null);
+  const [done, setDone] = useState<{ code: string; name: string } | null>(null);
+
+  const dispatch = useCallback((req: Request, contact: Omit<Profile, "consentAt">) => {
+    const code = generateCode();
+    const message = composeMessage({ code, base: req.base, ...contact });
+    sendLead({
+      code,
+      kind: req.kind,
+      ...contact,
+      message: req.base,
+      page: location.pathname,
+      origin: getOrigin(),
+      createdAt: new Date().toISOString(),
+    });
+    track("generate_lead", { lead_kind: req.kind, lead_code: code });
+    track("open_whatsapp", { lead_kind: req.kind });
+    openWhatsApp(waLink(message));
+    setDone({ code, name: contact.name });
+    req.onSent?.();
+  }, []);
+
+  const openLead = useCallback<Ctx["openLead"]>(
+    (base, opts) => {
+      const req: Request = { ...opts, base, kind: opts?.kind ?? inferKind(base) };
+      const saved = loadProfile();
+      if (saved) {
+        dispatch(req, { name: saved.name, community: saved.community, phone: opts?.prefill?.phone || saved.phone });
+        return;
+      }
+      track("open_lead_form", { lead_kind: req.kind });
+      setRequest(req);
+    },
+    [dispatch],
+  );
+
+  useEffect(() => {
+    captureOrigin();
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!a || a.dataset.lead === "off") return;
+      const text = parseBusinessWaHref(a.href, business.whatsapp);
+      if (text === null) return;
+      e.preventDefault();
+      openLead(text, { kind: (a.dataset.leadKind as LeadKind) || undefined });
+    };
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, [openLead]);
+
+  useEffect(() => {
+    if (!done) return;
+    const t = setTimeout(() => setDone(null), 12000);
+    return () => clearTimeout(t);
+  }, [done]);
+
+  return (
+    <LeadCtx.Provider value={{ openLead }}>
+      {children}
+      {request && (
+        <LeadDialog
+          request={request}
+          onClose={() => setRequest(null)}
+          onSubmit={(contact, remember) => {
+            if (remember) saveProfile({ ...contact, consentAt: new Date().toISOString() });
+            setRequest(null);
+            dispatch(request, contact);
+          }}
+          onSkip={() => {
+            setRequest(null);
+            track("open_whatsapp", { lead_kind: request.kind, registered: "no" });
+            openWhatsApp(waLink(request.base));
+            request.onSent?.();
+          }}
+        />
+      )}
+      {done && (
+        <div
+          role="status"
+          className="fixed inset-x-4 bottom-24 z-[70] mx-auto flex max-w-md items-start gap-3 rounded-2xl bg-ink p-4 text-white shadow-2xl sm:bottom-8"
+        >
+          <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-whatsapp" aria-hidden />
+          <div className="flex-1 text-sm">
+            <p className="font-semibold">
+              Solicitud <span className="font-mono">{done.code}</span> lista en WhatsApp
+            </p>
+            <p className="mt-0.5 text-white/70">Solo presiona enviar. Con ese código te damos seguimiento.</p>
+            <button
+              onClick={() => {
+                forgetProfile();
+                setDone(null);
+              }}
+              className="mt-2 text-xs font-semibold text-wasi-glow underline underline-offset-4"
+            >
+              ¿No eres {done.name}? Cambiar mis datos
+            </button>
+          </div>
+          <button onClick={() => setDone(null)} aria-label="Cerrar aviso" className="grid size-8 place-items-center rounded-full hover:bg-white/10">
+            <X className="size-4" />
+          </button>
+        </div>
+      )}
+    </LeadCtx.Provider>
+  );
+}
+
+function LeadDialog({
+  request,
+  onClose,
+  onSubmit,
+  onSkip,
+}: {
+  request: Request;
+  onClose: () => void;
+  onSubmit: (contact: Omit<Profile, "consentAt">, remember: boolean) => void;
+  onSkip: () => void;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const id = useId();
+  const [data, setData] = useState({
+    name: request.prefill?.name ?? "",
+    community: "",
+    phone: request.prefill?.phone ?? "",
+    consent: false,
+    remember: true,
+    website: "", // trampa para bots: un humano nunca la ve
+  });
+  const [errors, setErrors] = useState<FieldErrors>({});
+  /** Actualiza un campo y borra su error en cuanto el cliente lo corrige. */
+  const set = <K extends keyof typeof data>(k: K, v: (typeof data)[K]) => {
+    setData((d) => ({ ...d, [k]: v }));
+    if (k in errors) setErrors((e) => ({ ...e, [k]: undefined }));
+  };
+
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    d.showModal();
+    const restore = document.activeElement as HTMLElement | null;
+    return () => restore?.focus?.();
+  }, []);
+
+  const preview = request.base.split("\n").filter(Boolean).slice(0, 3).join(" · ");
+  const field = "mt-1.5 w-full rounded-xl border border-ink/15 bg-white px-4 py-3 text-base outline-none transition focus:border-wasi aria-[invalid=true]:border-wasi-deep";
+  const err = (k: keyof FieldErrors) =>
+    errors[k] ? (
+      <p id={`${id}-${k}-err`} className="mt-1 text-sm text-wasi-deep">
+        {errors[k]}
+      </p>
+    ) : null;
+
+  return (
+    <dialog
+      ref={ref}
+      onClose={onClose}
+      onClick={(e) => e.target === ref.current && ref.current?.close()}
+      aria-labelledby={`${id}-title`}
+      data-lenis-prevent
+      className="m-auto w-[min(100%-1.5rem,30rem)] max-h-[calc(100dvh-1.5rem)] overflow-y-auto rounded-[1.75rem] bg-paper p-0 text-ink shadow-2xl backdrop:bg-ink/70 backdrop:backdrop-blur-sm"
+    >
+      <form
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (data.website) return onClose(); // bot
+          const v = validateContact(data);
+          setErrors(v);
+          if (Object.keys(v).length) {
+            const first = Object.keys(v)[0];
+            (e.currentTarget.elements.namedItem(first) as HTMLElement | null)?.focus();
+            return;
+          }
+          onSubmit({ name: data.name.trim(), community: data.community.trim(), phone: data.phone.trim() }, data.remember);
+        }}
+        className="p-6 sm:p-8"
+      >
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <p className="font-mono text-xs uppercase tracking-[0.2em] text-wasi-deep">{KIND_LABEL[request.kind]}</p>
+            <h2 id={`${id}-title`} className="mt-2 font-heading text-2xl font-bold leading-tight">
+              Antes de abrir WhatsApp
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={() => ref.current?.close()}
+            aria-label="Cerrar"
+            className="grid size-10 shrink-0 place-items-center rounded-full hover:bg-ink/5"
+          >
+            <X className="size-5" />
+          </button>
+        </div>
+        <p className="mt-2 text-ink/70">Con estos datos te ubicamos rápido y le damos seguimiento a tu pedido.</p>
+        {preview && (
+          <p className="mt-4 line-clamp-2 rounded-xl bg-sand px-4 py-3 text-sm text-ink/70">{preview}</p>
+        )}
+
+        <div className="mt-5 space-y-4">
+          <div>
+            <label htmlFor={`${id}-name`} className="font-medium">Nombre</label>
+            <input
+              id={`${id}-name`}
+              name="name"
+              autoComplete="name"
+              autoFocus
+              maxLength={80}
+              value={data.name}
+              onChange={(e) => set("name", e.target.value)}
+              aria-invalid={!!errors.name}
+              aria-describedby={errors.name ? `${id}-name-err` : undefined}
+              className={field}
+            />
+            {err("name")}
+          </div>
+          <div>
+            <label htmlFor={`${id}-community`} className="font-medium">Comunidad o sector</label>
+            <input
+              id={`${id}-community`}
+              name="community"
+              autoComplete="address-level3"
+              maxLength={80}
+              placeholder="Ej.: Shushufindi centro, Limoncocha"
+              value={data.community}
+              onChange={(e) => set("community", e.target.value)}
+              aria-invalid={!!errors.community}
+              aria-describedby={errors.community ? `${id}-community-err` : undefined}
+              className={field}
+            />
+            {err("community")}
+          </div>
+          <div>
+            <label htmlFor={`${id}-phone`} className="font-medium">
+              Otro teléfono <span className="font-normal text-ink/50">(opcional)</span>
+            </label>
+            <input
+              id={`${id}-phone`}
+              name="phone"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              maxLength={20}
+              value={data.phone}
+              onChange={(e) => set("phone", e.target.value)}
+              aria-invalid={!!errors.phone}
+              aria-describedby={`${id}-phone-hint${errors.phone ? ` ${id}-phone-err` : ""}`}
+              className={field}
+            />
+            <p id={`${id}-phone-hint`} className="mt-1 text-xs text-ink/50">
+              Solo si quieres que te contactemos a un número distinto al de tu WhatsApp.
+            </p>
+            {err("phone")}
+          </div>
+          <input
+            name="website"
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden
+            value={data.website}
+            onChange={(e) => set("website", e.target.value)}
+            className="absolute -left-[9999px] size-px opacity-0"
+          />
+          <label className="flex items-start gap-3 text-sm">
+            <input
+              type="checkbox"
+              name="consent"
+              checked={data.consent}
+              onChange={(e) => set("consent", e.target.checked)}
+              aria-invalid={!!errors.consent}
+              aria-describedby={errors.consent ? `${id}-consent-err` : undefined}
+              className="mt-0.5 size-5 shrink-0 accent-wasi"
+            />
+            <span>
+              Acepto que {business.name} registre esta solicitud para responderme y darle seguimiento.{" "}
+              <Link href="/privacidad" target="_blank" className="font-semibold underline underline-offset-4">
+                Aviso de privacidad
+              </Link>
+            </span>
+          </label>
+          {err("consent")}
+          <label className="flex items-center gap-3 text-sm text-ink/70">
+            <input
+              type="checkbox"
+              checked={data.remember}
+              onChange={(e) => set("remember", e.target.checked)}
+              className="size-5 shrink-0 accent-wasi"
+            />
+            Recordar mis datos en este teléfono
+          </label>
+        </div>
+
+        <button
+          type="submit"
+          className="mt-6 flex min-h-13 w-full items-center justify-center gap-2 rounded-full bg-whatsapp px-6 py-4 font-semibold text-ink transition hover:brightness-105"
+        >
+          <WhatsAppIcon className="size-5" />
+          Continuar a WhatsApp
+        </button>
+        <p className="mt-2 text-center text-xs text-ink/50">Se abre WhatsApp con tu mensaje listo. Solo presiona enviar.</p>
+        <button
+          type="button"
+          onClick={onSkip}
+          className="mt-3 w-full py-2 text-center text-sm text-ink/60 underline-offset-4 hover:text-ink hover:underline"
+        >
+          Prefiero escribir sin dejar mis datos
+        </button>
+      </form>
+    </dialog>
+  );
+}

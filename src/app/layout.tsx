@@ -13,6 +13,8 @@ import { SharedListPrompt } from "@/components/catalog/SharedListPrompt";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { AutoReveal } from "@/components/motion/AutoReveal";
 import { jsonLdString, ogImage } from "@/lib/seo";
+import { LeadGate } from "@/components/leads/LeadGate";
+import { Analytics } from "@/components/leads/Analytics";
 
 const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"], axes: ["wdth"], display: "swap" });
 const jakarta = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin"], display: "swap" });
@@ -93,6 +95,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="es-EC" className={`${archivo.variable} ${jakarta.variable} ${inter.variable} ${mono.variable}`}>
       <body>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLd) }} />
+        <LeadGate>
         <QuoteProvider>
           <SmoothScroll />
           <AutoReveal />
@@ -105,6 +108,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <RegisterSW />
           <QuoteDrawer />
         </QuoteProvider>
+        </LeadGate>
+        <Analytics />
       </body>
     </html>
   );

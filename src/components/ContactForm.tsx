@@ -3,19 +3,20 @@
 import { useState } from "react";
 import { CheckCircle2, Mail } from "lucide-react";
 import { business } from "@/data/business";
-import { waLink } from "@/lib/whatsapp";
+import { useLeadGate } from "@/components/leads/LeadGate";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 
 const topics = ["Consulta de producto", "Solicitud de cotización", "Energía solar", "Asistencia técnica", "Otro"];
 
 /**
- * Formulario de consultas. No hay servidor todavía: el mensaje se arma y se
- * abre en WhatsApp o en el correo del visitante para que lo envíe.
+ * Formulario de consultas. Por WhatsApp pasa por LeadGate (código WASI y
+ * registro de la solicitud); por correo abre la aplicación del visitante.
  */
 export function ContactForm() {
   const [data, setData] = useState({ name: "", phone: "", topic: topics[0], message: "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [sent, setSent] = useState<null | "whatsapp" | "email">(null);
+  const { openLead } = useLeadGate();
 
   const compose = () =>
     `Hola WASI Electricidad, soy ${data.name.trim()}.\n\nMotivo: ${data.topic}\n${data.message.trim()}${
@@ -32,11 +33,16 @@ export function ContactForm() {
 
   const send = (via: "whatsapp" | "email") => {
     if (!validate()) return;
-    const url =
-      via === "whatsapp"
-        ? waLink(compose())
-        : `mailto:${business.email}?subject=${encodeURIComponent(`${data.topic} - ${data.name.trim()}`)}&body=${encodeURIComponent(compose())}`;
-    window.open(url, via === "whatsapp" ? "_blank" : "_self", "noopener");
+    if (via === "whatsapp") {
+      openLead(compose(), {
+        kind: "contacto",
+        prefill: { name: data.name.trim(), phone: data.phone.trim() },
+        onSent: () => setSent("whatsapp"),
+      });
+      return;
+    }
+    const url = `mailto:${business.email}?subject=${encodeURIComponent(`${data.topic} - ${data.name.trim()}`)}&body=${encodeURIComponent(compose())}`;
+    window.open(url, "_self", "noopener");
     setSent(via);
   };
 
