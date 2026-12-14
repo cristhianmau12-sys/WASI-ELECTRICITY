@@ -26,7 +26,7 @@ export function HowToBuy() {
             <ol className="mt-6 space-y-3">
               {steps.map((s, i) => (
                 <li key={s.t} className="flex gap-3">
-                  <span className="grid size-7 shrink-0 place-items-center rounded-full bg-wasi font-mono text-xs font-bold">{i + 1}</span>
+                  <span className="grid size-7 shrink-0 place-items-center rounded-full bg-wasi-deep font-mono text-xs font-bold">{i + 1}</span>
                   <div>
                     <p className="font-semibold">{s.t}</p>
                     <p className="text-sm text-white/60">{s.d}</p>

@@ -68,7 +68,7 @@ export function VisitScheduler() {
                 onClick={() => setDay(i)}
                 className={cn(
                   "flex w-16 shrink-0 snap-start flex-col items-center rounded-2xl border py-3 transition-all duration-300",
-                  day === i ? "-translate-y-1 border-wasi bg-wasi text-white shadow-[0_14px_30px_-10px_rgba(242,96,28,0.8)]" : "border-white/10 bg-white/[0.04] text-white/80 hover:border-white/30",
+                  day === i ? "-translate-y-1 border-wasi bg-wasi text-white shadow-[0_14px_30px_-10px_rgba(236,102,49,0.8)]" : "border-white/10 bg-white/[0.04] text-white/80 hover:border-white/30",
                 )}
               >
                 <span className="font-mono text-[0.65rem] uppercase">{fmt(x, { weekday: "short" }).replace(".", "")}</span>

@@ -57,7 +57,7 @@ export default function ToolsPage() {
         <section
           key={t.id}
           id={t.id}
-          className={cn("scroll-mt-20 border-t border-white/[0.06] py-[clamp(3.5rem,7vw,6rem)] text-white", i % 2 ? "bg-[#0e1116]" : "bg-ink")}
+          className={cn("scroll-mt-20 border-t border-white/[0.06] py-[clamp(3.5rem,7vw,6rem)] text-white", i % 2 ? "bg-[#0b1220]" : "bg-ink")}
         >
           <div className="mx-auto max-w-7xl px-5 sm:px-8">
             <div className="mb-10 grid gap-4 lg:grid-cols-12 lg:items-end">

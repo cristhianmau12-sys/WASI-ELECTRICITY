@@ -46,7 +46,7 @@ export function ServicesStack() {
         <div className="mt-14 space-y-6">
           {services.map((s, i) => (
             <div key={s.slug} data-svc className="sticky" style={{ top: `calc(6rem + ${i * 1.25}rem)` }}>
-              <article className="relative grid origin-top overflow-hidden rounded-[2rem] bg-ink text-white shadow-[0_40px_80px_-40px_rgba(10,12,15,0.6)] md:grid-cols-2">
+              <article className="relative grid origin-top overflow-hidden rounded-[2rem] bg-ink text-white shadow-[0_40px_80px_-40px_rgba(11,18,32,0.6)] md:grid-cols-2">
                 <div className="flex flex-col justify-between gap-8 p-8 sm:p-12">
                   <div>
                     <span className="font-mono text-sm text-wasi">0{i + 1}</span>

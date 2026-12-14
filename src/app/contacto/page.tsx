@@ -39,7 +39,7 @@ export default function ContactPage() {
                 key={label}
                 href={href}
                 {...(ext ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                className="group flex items-center gap-5 rounded-2xl bg-white p-5 transition hover:-translate-y-0.5 hover:shadow-[0_20px_40px_-25px_rgba(10,12,15,0.5)]"
+                className="group flex items-center gap-5 rounded-2xl bg-white p-5 transition hover:-translate-y-0.5 hover:shadow-[0_20px_40px_-25px_rgba(11,18,32,0.5)]"
               >
                 <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-ink text-white transition group-hover:bg-wasi">
                   <Icon className="size-5" />

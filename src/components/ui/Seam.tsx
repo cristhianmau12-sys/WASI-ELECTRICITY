@@ -1,6 +1,6 @@
 /** Degradado entre una sección oscura y una clara para que el color no salte. */
 export function Seam({ from, to }: { from: "ink" | "paper"; to: "ink" | "paper" }) {
-  const c = { ink: "#0a0c0f", paper: "#faf7f2" };
+  const c = { ink: "#0b1220", paper: "#f4f6f9" };
   return (
     <div
       aria-hidden="true"

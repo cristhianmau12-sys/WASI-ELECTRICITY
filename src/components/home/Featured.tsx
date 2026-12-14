@@ -53,7 +53,7 @@ export function Featured() {
               loading="lazy"
               className="h-64 w-full object-cover object-[60%_40%] transition duration-[1.2s] ease-out group-hover:scale-[1.04] sm:h-80 lg:absolute lg:inset-0 lg:-z-10 lg:h-full"
             />
-            <div className="absolute inset-0 -z-10 hidden lg:block bg-[linear-gradient(180deg,rgba(10,12,15,0.05)_20%,rgba(10,12,15,0.55)_55%,rgba(10,12,15,0.92)_100%)]" />
+            <div className="absolute inset-0 -z-10 hidden lg:block bg-[linear-gradient(180deg,rgba(11,18,32,0.05)_20%,rgba(11,18,32,0.55)_55%,rgba(11,18,32,0.92)_100%)]" />
             <span className="absolute left-5 top-5 rounded-full bg-white/90 px-3 py-1 font-mono text-[0.65rem] uppercase tracking-widest text-ink">
               Foto real · nuestro local
             </span>
@@ -71,7 +71,7 @@ export function Featured() {
                   href={quoteRequest("un sistema de paneles solares con instalación")}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex min-h-12 items-center gap-2 rounded-full bg-wasi px-5 text-sm font-semibold text-white transition hover:bg-white hover:text-ink"
+                  className="flex min-h-12 items-center gap-2 rounded-full bg-wasi-deep px-5 text-sm font-semibold text-white transition hover:bg-white hover:text-ink"
                 >
                   <WhatsAppIcon className="size-4" />
                   Cotizar con instalación

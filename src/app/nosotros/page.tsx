@@ -65,7 +65,7 @@ export default function AboutPage() {
           </Reveal>
           <Reveal>
             <div data-reveal className="relative overflow-hidden rounded-[2rem] bg-ink px-4 pb-10 pt-16">
-              <div className="pointer-events-none absolute inset-0 [background:radial-gradient(ellipse_at_50%_100%,rgba(242,96,28,0.4),transparent_65%)]" />
+              <div className="pointer-events-none absolute inset-0 [background:radial-gradient(ellipse_at_50%_100%,rgba(236,102,49,0.4),transparent_65%)]" />
               <div className="relative [&>div]:!w-full [&>div]:!min-w-0">
                 <Facade />
               </div>

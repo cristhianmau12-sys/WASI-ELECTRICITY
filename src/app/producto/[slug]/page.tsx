@@ -69,7 +69,7 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
             {p.image ? (
               <Image src={p.image} alt={p.name} fill sizes="(min-width:1024px) 50vw, 100vw" className="object-cover" priority />
             ) : (
-              <div className="absolute inset-0 grid place-items-center bg-[radial-gradient(circle_at_50%_40%,rgba(242,96,28,0.2),transparent_60%),linear-gradient(160deg,#f6f1ea,#e9e1d4)]">
+              <div className="absolute inset-0 grid place-items-center bg-[radial-gradient(circle_at_50%_40%,rgba(236,102,49,0.2),transparent_60%),linear-gradient(160deg,#f6f1ea,#e9e1d4)]">
                 <Illustration name={p.illustration} className="size-1/2 text-ink/85" strokeWidth={1.4} />
               </div>
             )}

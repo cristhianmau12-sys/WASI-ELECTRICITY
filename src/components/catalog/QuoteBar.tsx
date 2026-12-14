@@ -27,7 +27,7 @@ export function QuoteBar() {
       aria-hidden={!show}
       aria-label={`Mi lista de pedido, ${count} ${count === 1 ? "producto" : "productos"}`}
       className={cn(
-        "fixed bottom-5 left-5 right-24 z-[60] flex max-w-sm items-center gap-3 rounded-full bg-ink py-2 pl-2 pr-5 text-left text-white shadow-[0_18px_40px_-12px_rgba(10,12,15,0.6)] ring-1 ring-white/10 transition-all duration-500 ease-[var(--ease-out-expo)] sm:bottom-7 sm:left-7 sm:right-auto",
+        "fixed bottom-5 left-5 right-24 z-[60] flex max-w-sm items-center gap-3 rounded-full bg-ink py-2 pl-2 pr-5 text-left text-white shadow-[0_18px_40px_-12px_rgba(11,18,32,0.6)] ring-1 ring-white/10 transition-all duration-500 ease-[var(--ease-out-expo)] sm:bottom-7 sm:left-7 sm:right-auto",
         show ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-8 opacity-0",
       )}
     >

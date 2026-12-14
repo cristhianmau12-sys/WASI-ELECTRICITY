@@ -67,7 +67,7 @@ export function Categories() {
                     loading="lazy"
                     className="absolute inset-0 h-full w-full object-cover opacity-70 transition duration-700 group-hover:scale-105 group-hover:opacity-90"
                   />
-                  <span className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,12,15,0.15)_0%,rgba(10,12,15,0.85)_75%)]" />
+                  <span className="absolute inset-0 bg-[linear-gradient(180deg,rgba(11,18,32,0.15)_0%,rgba(11,18,32,0.85)_75%)]" />
                 </>
               )}
               <div className="relative flex items-start justify-between gap-2">
@@ -90,7 +90,7 @@ export function Categories() {
           <Link
             href="/catalogo"
             data-cat
-            className="group flex min-h-[11rem] flex-col justify-between rounded-2xl bg-wasi p-5 text-white transition hover:bg-wasi-deep sm:min-h-[13rem] sm:p-6"
+            className="group flex min-h-[11rem] flex-col justify-between rounded-2xl bg-wasi-deep p-5 text-white transition hover:bg-wasi-deeper sm:min-h-[13rem] sm:p-6"
           >
             <ArrowUpRight className="size-8 transition group-hover:-translate-y-1 group-hover:translate-x-1" />
             <span className="font-wide text-lg font-bold leading-tight sm:text-xl">Ver todo el catálogo</span>

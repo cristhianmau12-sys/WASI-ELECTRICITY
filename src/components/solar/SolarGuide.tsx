@@ -163,7 +163,7 @@ export function SolarGuide() {
                 </button>
               ))}
             </div>
-            <div key={part} className="flex animate-[fadeUp_.45s_ease] flex-col justify-center rounded-3xl bg-[radial-gradient(circle_at_80%_20%,rgba(242,96,28,0.25),transparent_60%),#12151a] p-8 sm:p-10">
+            <div key={part} className="flex animate-[fadeUp_.45s_ease] flex-col justify-center rounded-3xl bg-[radial-gradient(circle_at_80%_20%,rgba(236,102,49,0.25),transparent_60%),#111a2b] p-8 sm:p-10">
               <Part.icon className="size-14 text-wasi" strokeWidth={1.5} />
               <p className="mt-6 font-wide text-3xl font-bold">{Part.name}</p>
               <p className="mt-3 max-w-md text-lg text-white/70">{Part.d}</p>

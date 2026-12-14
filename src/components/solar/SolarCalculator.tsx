@@ -74,7 +74,7 @@ export function SolarCalculator() {
     cn("rounded-full border px-3.5 py-2 text-sm font-semibold transition", on ? "border-ink bg-ink text-white" : "border-ink/15 bg-white hover:border-ink/40");
 
   return (
-    <div className="overflow-hidden rounded-3xl bg-white shadow-[0_30px_60px_-30px_rgba(10,12,15,0.3)]">
+    <div className="overflow-hidden rounded-3xl bg-white shadow-[0_30px_60px_-30px_rgba(11,18,32,0.3)]">
       <div className="p-6 sm:p-8">
         <p className="font-wide text-2xl font-bold">Calcula tu sistema solar</p>
         <p className="mt-1 text-sm text-ink/60">Elige lo que quieres encender. Te damos una idea del sistema y lo envías por WhatsApp para cotizar sin costo.</p>

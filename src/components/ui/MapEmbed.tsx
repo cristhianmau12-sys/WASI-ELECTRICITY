@@ -25,10 +25,10 @@ export function MapEmbed({ dark = false, className }: { dark?: boolean; classNam
   }
 
   const bg = dark ? "#14171c" : "#eef0f2";
-  const block = dark ? "#1c2027" : "#ffffff";
+  const block = dark ? "#1a2438" : "#ffffff";
   const road = dark ? "#2b313b" : "#d9dde2";
   const main = dark ? "#3a414d" : "#c4cad1";
-  const label = dark ? "rgba(255,255,255,0.55)" : "rgba(10,12,15,0.55)";
+  const label = dark ? "rgba(255,255,255,0.55)" : "rgba(11,18,32,0.55)";
 
   return (
     <a
@@ -60,7 +60,7 @@ export function MapEmbed({ dark = false, className }: { dark?: boolean; classNam
       <div className="absolute left-[60%] top-[52%] -translate-x-1/2 -translate-y-full">
         <span className="absolute left-1/2 top-full size-16 -translate-x-1/2 -translate-y-1/2 animate-ping rounded-full bg-wasi/30" />
         <div className="relative flex flex-col items-center">
-          <span className="flex items-center gap-2 rounded-full bg-wasi px-3 py-1.5 text-xs font-bold text-white shadow-lg">
+          <span className="flex items-center gap-2 rounded-full bg-wasi-deep px-3 py-1.5 text-xs font-bold text-white shadow-lg">
             <MapPin className="size-4" /> WASI Electricidad
           </span>
           <span className="h-3 w-0.5 bg-wasi" />

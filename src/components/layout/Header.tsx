@@ -44,7 +44,7 @@ export function Header() {
     <>
       <a
         href="#contenido"
-        className="fixed left-4 top-3 z-[90] -translate-y-24 rounded-full bg-wasi px-4 py-2 font-semibold text-white focus:translate-y-0"
+        className="fixed left-4 top-3 z-[90] -translate-y-24 rounded-full bg-wasi-deep px-4 py-2 font-semibold text-white focus:translate-y-0"
       >
         Saltar al contenido
       </a>
@@ -97,7 +97,7 @@ export function Header() {
               href={waLink(`Hola ${business.name}, quisiera hacer una consulta.`)}
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden items-center gap-2 rounded-full bg-wasi px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-wasi-glow sm:flex"
+              className="hidden items-center gap-2 rounded-full bg-wasi-deep px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-wasi-deeper sm:flex"
             >
               <WhatsAppIcon className="size-4" />
               Escríbenos

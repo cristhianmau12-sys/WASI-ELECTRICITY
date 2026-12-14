@@ -21,7 +21,7 @@ export function PageHero({
 }) {
   return (
     <section className="grain relative overflow-hidden bg-ink pb-16 pt-32 text-white sm:pb-20 sm:pt-40">
-      <div className="pointer-events-none absolute inset-0 [background:radial-gradient(ellipse_60%_80%_at_85%_0%,rgba(242,96,28,0.28),transparent_60%)]" />
+      <div className="pointer-events-none absolute inset-0 [background:radial-gradient(ellipse_60%_80%_at_85%_0%,rgba(236,102,49,0.28),transparent_60%)]" />
       <Reveal className="relative mx-auto max-w-7xl px-5 sm:px-8">
         <nav aria-label="Ruta de navegación" data-reveal>
           <ol className="flex flex-wrap items-center gap-1 text-sm text-white/50">

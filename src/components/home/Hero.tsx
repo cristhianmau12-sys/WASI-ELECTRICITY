@@ -99,12 +99,12 @@ export function Hero() {
         {/* Sombras: en celular funde la foto con el titular de arriba; en escritorio oscurece la calle para el texto */}
         <div
           data-top-shade
-          className="pointer-events-none absolute inset-0 [background:linear-gradient(180deg,#0a0c0f_0%,#0a0c0f_33%,rgba(10,12,15,0)_48%,rgba(10,12,15,0)_80%,rgba(10,12,15,0.6)_100%)] md:[background:linear-gradient(180deg,rgba(10,12,15,0.55)_0%,rgba(10,12,15,0)_22%,rgba(10,12,15,0)_55%,rgba(10,12,15,0.75)_78%,rgba(10,12,15,0.95)_100%)]"
+          className="pointer-events-none absolute inset-0 [background:linear-gradient(180deg,#0b1220_0%,#0b1220_33%,rgba(11,18,32,0)_48%,rgba(11,18,32,0)_80%,rgba(11,18,32,0.6)_100%)] md:[background:linear-gradient(180deg,rgba(11,18,32,0.55)_0%,rgba(11,18,32,0)_22%,rgba(11,18,32,0)_55%,rgba(11,18,32,0.75)_78%,rgba(11,18,32,0.95)_100%)]"
         />
         {/* Escritorio: oscurece la esquina inferior izquierda para que el titular se lea sobre la foto */}
         <div
           data-top-shade
-          className="pointer-events-none absolute inset-0 max-md:hidden [background:radial-gradient(ellipse_70%_75%_at_0%_100%,rgba(10,12,15,0.96)_0%,rgba(10,12,15,0.85)_40%,rgba(10,12,15,0)_75%)]"
+          className="pointer-events-none absolute inset-0 max-md:hidden [background:radial-gradient(ellipse_70%_75%_at_0%_100%,rgba(11,18,32,0.96)_0%,rgba(11,18,32,0.85)_40%,rgba(11,18,32,0)_75%)]"
         />
         <div data-intro-dark className="pointer-events-none absolute inset-0 bg-ink opacity-0" />
         <div data-shade className="pointer-events-none absolute inset-0 bg-ink opacity-0" />

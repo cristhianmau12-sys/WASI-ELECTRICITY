@@ -89,7 +89,7 @@ export function LightingSequence() {
               <Bulb tone="led" />
             </div>
             <div data-copy-led>
-              <p className="font-mono text-xs uppercase tracking-widest text-volt-soft">LED · Sylvania</p>
+              <p className="font-mono text-xs uppercase tracking-widest text-casa-soft">LED · Sylvania</p>
               <p className="mt-2 font-wide text-[clamp(2.6rem,6vw,4.6rem)] font-black leading-none">
                 ≈<span ref={counter}>96</span>
                 <span className="ml-1 text-[0.4em] font-bold text-white/60">lm/W</span>

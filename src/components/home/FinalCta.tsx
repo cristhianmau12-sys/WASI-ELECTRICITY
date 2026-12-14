@@ -33,13 +33,13 @@ export function FinalCta() {
     <section ref={root} className="relative overflow-hidden bg-ink pb-[clamp(3.5rem,7vw,6rem)] text-white">
       <div className="absolute inset-x-0 top-0 h-[min(46rem,95svh)]">
       <Photo id="cierre-pueblo" reveal={false} className="h-full">
-        <span className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,12,15,0.35)_0%,rgba(10,12,15,0.25)_40%,#0a0c0f_100%)]" />
+        <span className="absolute inset-0 bg-[linear-gradient(180deg,rgba(11,18,32,0.35)_0%,rgba(11,18,32,0.25)_40%,#0b1220_100%)]" />
       </Photo>
       </div>
       <div className="relative mx-auto max-w-7xl px-5 pt-[clamp(3.5rem,7vw,6rem)] sm:px-8">
         <div className="flex flex-col items-center text-center">
           <div className="relative">
-            <span data-house-halo className="absolute inset-0 -z-0 scale-[2.2] rounded-full [background:radial-gradient(circle,rgba(242,96,28,0.45)_0%,rgba(242,96,28,0.15)_40%,transparent_70%)]" />
+            <span data-house-halo className="absolute inset-0 -z-0 scale-[2.2] rounded-full [background:radial-gradient(circle,rgba(236,102,49,0.45)_0%,rgba(236,102,49,0.15)_40%,transparent_70%)]" />
             <span data-house className="relative block text-wasi">
               <WasiMark className="size-28 sm:size-36" strokeWidth={2.6} />
             </span>

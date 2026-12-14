@@ -123,7 +123,7 @@ export function SolarReminder() {
             <ol className="space-y-4">
               {r?.next.map((d, i) => (
                 <li key={d.toISOString()} className="relative animate-[fadeUp_0.45s_ease-out_both]" style={{ animationDelay: `${i * 80}ms` }}>
-                  <span className={cn("absolute -left-6 top-1 size-3.5 rounded-full ring-4 ring-[#141a24]", i === 0 ? "bg-wasi" : "bg-white/30")} />
+                  <span className={cn("absolute -left-6 top-1 size-3.5 rounded-full ring-4 ring-[#111a2b]", i === 0 ? "bg-wasi" : "bg-white/30")} />
                   <p className={cn("font-semibold", i === 0 ? "text-white" : "text-white/60")}>{fmt(d)}</p>
                 </li>
               ))}

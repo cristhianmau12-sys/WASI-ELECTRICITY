@@ -103,11 +103,11 @@ export function LedSwap() {
         <div className="grid gap-5 sm:grid-cols-2">
           <label className="block text-sm font-semibold text-white/70">
             Cantidad de focos: <span className="font-mono text-white">{count}</span>
-            <input type="range" min={1} max={40} value={count} onChange={(e) => setCount(+e.target.value)} className="mt-3 w-full accent-[#f2601c]" />
+            <input type="range" min={1} max={40} value={count} onChange={(e) => setCount(+e.target.value)} className="mt-3 w-full accent-[#ec6631]" />
           </label>
           <label className="block text-sm font-semibold text-white/70">
             Horas encendidos al día: <span className="font-mono text-white">{hours}</span>
-            <input type="range" min={1} max={24} value={hours} onChange={(e) => setHours(+e.target.value)} className="mt-3 w-full accent-[#f2601c]" />
+            <input type="range" min={1} max={24} value={hours} onChange={(e) => setHours(+e.target.value)} className="mt-3 w-full accent-[#ec6631]" />
           </label>
         </div>
         <div className="grid grid-cols-3 gap-3">

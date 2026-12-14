@@ -49,16 +49,16 @@ export function CoverageMap() {
               <path d="M58 -2 C 54 14, 68 22, 62 36 S 72 56, 80 62 S 96 70, 104 70" stroke="#7fc3e0" strokeWidth="0.4" strokeDasharray="1.5 2.5" fill="none" className="animate-[dash_1.6s_linear_infinite]" />
               {/* Vía */}
               <path d="M8 18 L24 30 L44 52 L60 56" stroke="#d9c79a" strokeWidth="1.6" fill="none" strokeLinecap="round" />
-              <path d="M8 18 L24 30 L44 52 L60 56" stroke="#0a0c0f" strokeWidth="0.35" strokeDasharray="1.4 1.4" fill="none" />
+              <path d="M8 18 L24 30 L44 52 L60 56" stroke="#0b1220" strokeWidth="0.35" strokeDasharray="1.4 1.4" fill="none" />
               <g transform="translate(60 56)">
-                <rect x="-9" y="2.4" width="18" height="4.2" rx="2.1" fill="#0a0c0f" fillOpacity="0.75" />
+                <rect x="-9" y="2.4" width="18" height="4.2" rx="2.1" fill="#0b1220" fillOpacity="0.75" />
                 <text y="5.4" textAnchor="middle" fontSize="2.4" fill="#fff" fontFamily="var(--font-jetbrains), monospace">fin de la vía</text>
               </g>
               {/* Trayecto seleccionado */}
               <path
                 key={it.id}
                 d={`M8 18 L24 30 L44 52 ${it.x > 60 ? `L60 56 L${it.x} ${it.y}` : `L${it.x} ${it.y}`}`}
-                stroke="#f2601c"
+                stroke="#ec6631"
                 strokeWidth="0.9"
                 fill="none"
                 strokeLinecap="round"
@@ -67,7 +67,7 @@ export function CoverageMap() {
               />
               {/* Local */}
               <g transform="translate(8 18)">
-                <circle r="3.6" fill="#f2601c" />
+                <circle r="3.6" fill="#ec6631" />
                 <path d="M-1.8 1.2v-2l1.8-1.6 1.8 1.6v2Z" fill="#fff" />
                 <text x="5" y="-3" fontSize="2.8" fontWeight="700" fill="#fff">WASI · Shushufindi</text>
               </g>

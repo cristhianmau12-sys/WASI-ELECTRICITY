@@ -28,7 +28,7 @@ export function ToolsTeaser() {
                 href={`/herramientas#${id}`}
                 className="group relative flex h-full flex-col overflow-hidden rounded-2xl bg-ink p-5 text-white transition duration-300 hover:-translate-y-1"
               >
-                <span aria-hidden className="absolute -right-10 -top-10 size-32 rounded-full bg-[radial-gradient(circle,rgba(242,96,28,0.45),transparent_65%)] opacity-60 transition-opacity duration-500 group-hover:opacity-100" />
+                <span aria-hidden className="absolute -right-10 -top-10 size-32 rounded-full bg-[radial-gradient(circle,rgba(236,102,49,0.45),transparent_65%)] opacity-60 transition-opacity duration-500 group-hover:opacity-100" />
                 <Icon className="relative size-8 text-wasi" />
                 <p className="relative mt-6 font-wide text-lg font-bold leading-tight">{t}</p>
                 <p className="relative text-sm text-white/60">{d}</p>
