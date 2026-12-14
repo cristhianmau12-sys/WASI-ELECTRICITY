@@ -24,6 +24,15 @@ const devices = [
 
 type Id = (typeof devices)[number]["id"];
 
+const projects = ["Vivienda", "Finca o galpón", "Negocio", "Comunidad o escuela"] as const;
+/** La respuesta define el tipo de instalación: aislada, híbrida o conectada a la red. */
+const grids = [
+  { id: "sin-red", label: "No llega la red", type: "Aislada (sin red, con baterías)" },
+  { id: "cortes", label: "Hay red, pero con cortes", type: "Híbrida (red + respaldo)" },
+  { id: "ahorro", label: "Hay red, quiero ahorrar", type: "Conectada a la red" },
+  { id: "no-se", label: "No estoy seguro", type: "Por definir con el técnico" },
+] as const;
+
 const SUN_HOURS = 3.5; // horas sol pico, supuesto conservador para la Amazonía
 const PANEL_W = 450; // panel de referencia
 const LOSSES = 0.75; // pérdidas del sistema
@@ -33,6 +42,9 @@ export function SolarCalculator() {
   const [backup, setBackup] = useState(true);
   const [access, setAccess] = useState("Llega carro");
   const [town, setTown] = useState("");
+  const [project, setProject] = useState<(typeof projects)[number]>("Vivienda");
+  const [grid, setGrid] = useState<(typeof grids)[number]["id"]>("sin-red");
+  const gridInfo = grids.find((g) => g.id === grid)!;
 
   const r = useMemo(() => {
     const wh = devices.reduce((a, d) => a + qty[d.id] * d.w * d.h, 0);
@@ -46,13 +58,15 @@ export function SolarCalculator() {
   const msg = [
     "Hola WASI Electricidad, quiero cotizar un sistema solar.",
     "",
+    `Proyecto: ${project}`,
+    `Red eléctrica: ${gridInfo.label} → ${gridInfo.type}`,
+    `Lugar de la instalación: ${town.trim() || "por indicar"} (${access.toLowerCase()})`,
+    "",
     "Quiero encender:",
     ...list.map((d) => `• ${qty[d.id]} x ${d.name}`),
     "",
-    `Estimado en la web: ~${(r.wh / 1000).toFixed(1).replace(".", ",")} kWh al día, sistema ${r.size?.toLowerCase() ?? ""}, ~${r.panels} panel(es) de ${PANEL_W} W.`,
+    `Estimado orientativo de la web: ~${(r.wh / 1000).toFixed(1).replace(".", ",")} kWh al día, sistema ${r.size?.toLowerCase() ?? ""}, ~${r.panels} panel(es) de ${PANEL_W} W.`,
     `Respaldo con batería: ${backup ? "Sí" : "No"}`,
-    `Acceso: ${access}`,
-    ...(town ? [`Ubicación: ${town}`] : []),
   ].join("\n");
 
   const set = (id: Id, d: number) => setQty((q) => ({ ...q, [id]: Math.max(0, Math.min(30, q[id] + d)) }));
@@ -85,23 +99,39 @@ export function SolarCalculator() {
         </ul>
         <div className="mt-6 grid gap-5 sm:grid-cols-2">
           <div>
+            <p className="text-sm font-semibold">¿Para qué es?</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {projects.map((o) => (
+                <button key={o} type="button" onClick={() => setProject(o)} aria-pressed={project === o} className={chip(project === o)}>{o}</button>
+              ))}
+            </div>
+          </div>
+          <div>
+            <p className="text-sm font-semibold">¿Llega la red eléctrica?</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {grids.map((g) => (
+                <button key={g.id} type="button" onClick={() => setGrid(g.id)} aria-pressed={grid === g.id} className={chip(grid === g.id)}>{g.label}</button>
+              ))}
+            </div>
+          </div>
+          <div>
             <p className="text-sm font-semibold">¿Luz de noche o en cortes?</p>
             <div className="mt-2 flex flex-wrap gap-2">
-              <button type="button" onClick={() => setBackup(true)} className={chip(backup)}>Sí, con batería</button>
-              <button type="button" onClick={() => setBackup(false)} className={chip(!backup)}>Solo de día</button>
+              <button type="button" onClick={() => setBackup(true)} aria-pressed={backup} className={chip(backup)}>Sí, con batería</button>
+              <button type="button" onClick={() => setBackup(false)} aria-pressed={!backup} className={chip(!backup)}>Solo de día</button>
             </div>
           </div>
           <div>
             <p className="text-sm font-semibold">¿Cómo se llega?</p>
             <div className="mt-2 flex flex-wrap gap-2">
               {["Llega carro", "Hay que cruzar río", "Solo a pie"].map((o) => (
-                <button key={o} type="button" onClick={() => setAccess(o)} className={chip(access === o)}>{o}</button>
+                <button key={o} type="button" onClick={() => setAccess(o)} aria-pressed={access === o} className={chip(access === o)}>{o}</button>
               ))}
             </div>
           </div>
         </div>
         <label className="mt-5 block text-sm font-semibold">
-          Comunidad o sector <span className="font-normal text-ink/50">(opcional)</span>
+          Lugar de la instalación <span className="font-normal text-ink/50">(comunidad, sector o cantón)</span>
           <input value={town} onChange={(e) => setTown(e.target.value)} placeholder="Ej.: Shushufindi" className="mt-1.5 w-full rounded-xl border border-ink/15 bg-white px-4 py-3 outline-none transition focus:border-wasi" />
         </label>
       </div>
@@ -127,6 +157,7 @@ export function SolarCalculator() {
         </p>
         <a
           href={waLink(msg)}
+          data-lead-kind="solar"
           target="_blank"
           rel="noopener noreferrer"
           aria-disabled={!list.length}
