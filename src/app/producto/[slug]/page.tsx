@@ -8,6 +8,7 @@ import { ProductActions } from "@/components/catalog/ProductActions";
 import { ProductCard } from "@/components/catalog/ProductCard";
 import { Reveal } from "@/components/motion/Reveal";
 import { business } from "@/data/business";
+import { jsonLdString, withSeo } from "@/lib/seo";
 
 export function generateStaticParams() {
   return products.map((p) => ({ slug: p.slug }));
@@ -17,11 +18,11 @@ export async function generateMetadata({ params }: PageProps<"/producto/[slug]">
   const { slug } = await params;
   const p = getProduct(slug);
   if (!p) return {};
-  return {
+  return withSeo({
     title: `${p.name} en Shushufindi`,
     description: `${p.summary} Consulta disponibilidad en WASI Electricidad, Shushufindi.`,
     alternates: { canonical: `/producto/${p.slug}` },
-  };
+  });
 }
 
 export default async function ProductPage({ params }: PageProps<"/producto/[slug]">) {
@@ -40,10 +41,19 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
     ...(p.brand ? { brand: { "@type": "Brand", name: p.brand } } : {}),
     seller: { "@type": "Organization", name: business.name },
   };
+  const breadcrumbs = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { name: "Catálogo", path: "/catalogo" },
+      { name: cat.name, path: `/catalogo/${cat.slug}` },
+      { name: p.name, path: `/producto/${p.slug}` },
+    ].map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, item: `${business.siteUrl}${c.path}` })),
+  };
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString([jsonLd, breadcrumbs]) }} />
       <PageHero
         eyebrow={cat.name}
         title={p.name}

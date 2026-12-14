@@ -10,6 +10,7 @@ import { waLink } from "@/lib/whatsapp";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 import { business } from "@/data/business";
 import { nav } from "@/data/nav";
+import { lockScroll } from "@/lib/scrollLock";
 
 
 
@@ -29,7 +30,14 @@ export function Header() {
   useEffect(() => setMenu(false), [pathname]);
 
   useEffect(() => {
-    document.documentElement.style.overflow = menu ? "hidden" : "";
+    if (!menu) return;
+    const unlock = lockScroll();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenu(false);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      unlock();
+    };
   }, [menu]);
 
   return (

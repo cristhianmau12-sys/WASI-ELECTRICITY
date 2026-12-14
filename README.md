@@ -50,6 +50,19 @@ Nada de esto se inventó. Hasta que se confirme, el sitio usa estas soluciones:
 - En celulares, el catálogo de categorías usa deslizamiento nativo en lugar de la secuencia anclada.
 - Todo el texto y los botones están en el HTML, así que funcionan aunque fallen las animaciones.
 
+## Seguridad, SEO y modo sin conexión
+
+- **Cabeceras HTTP** (`next.config.ts`): CSP, `X-Frame-Options`, `nosniff`, `Referrer-Policy`, `Permissions-Policy` y HSTS. Solo aplican con servidor (`next start` o Vercel). **Si se agrega un servicio externo** (analítica, píxel de Meta, envío a Google Apps Script), hay que sumar su dominio a la CSP o el navegador lo bloqueará.
+- **Vista previa al compartir**: cada página arma su título, descripción e imagen con `withSeo()` (`src/lib/seo.ts`). La imagen es `public/og-wasi.jpg` (foto real del local, 1200×630).
+- **Datos estructurados**: negocio (`layout.tsx`), producto y migas de pan (`producto/[slug]`), preguntas frecuentes (`Faq.tsx`). Se serializan con `jsonLdString()`.
+- **Service worker** (`public/sw.js`): al cambiarlo, subir `VERSION` para descartar la caché anterior. No guarda los datos de navegación interna de Next (RSC).
+- **Paneles modales**: usar `useDialog()` (`src/lib/useDialog.ts`) para foco, Escape y bloqueo de scroll (también detiene Lenis).
+- Miniaturas de categoría: `public/img/cat-*-160.webp` (160×160).
+
+## Verificación
+
+No hay pruebas automatizadas todavía. Antes de publicar: `npm run build` y `npx tsc --noEmit` sin errores. Si se vuelve a probar con `next start` después de `build-preview.mjs`, ejecutar `npm run build` otra vez (la vista previa deja una compilación de exportación estática).
+
 ## Publicación
 
 Se puede publicar en Vercel o Netlify conectando este repositorio, sin configuración adicional.

@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/ui/PageHero";
 import { CatalogBrowser } from "@/components/catalog/CatalogBrowser";
+import { withSeo } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSeo({
   title: "Catálogo de productos eléctricos",
   description:
     "Catálogo de WASI Electricidad en Shushufindi: iluminación LED Sylvania, paneles solares, focos para crianza de aves y más. Consulta disponibilidad por WhatsApp.",
   alternates: { canonical: "/catalogo" },
-};
+});
 
 export default function CatalogPage() {
   return (

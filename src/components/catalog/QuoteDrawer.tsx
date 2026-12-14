@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { Minus, Plus, Trash2, X, ClipboardList } from "lucide-react";
 import Link from "next/link";
 import { useQuote } from "./QuoteProvider";
@@ -8,24 +8,16 @@ import { quoteListMessage } from "@/lib/whatsapp";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 import { ShareList } from "./ShareList";
 import { ResponsePromise } from "@/components/ui/ResponsePromise";
+import { useDialog } from "@/lib/useDialog";
 
 export function QuoteDrawer() {
   const { items, open, setOpen, setQty, remove, clear, addCustom, delivery, setDelivery } = useQuote();
   const [extra, setExtra] = useState("");
   const [note, setNote] = useState("");
   const closeRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    closeRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    window.addEventListener("keydown", onKey);
-    document.documentElement.style.overflow = "hidden";
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      document.documentElement.style.overflow = "";
-    };
-  }, [open, setOpen]);
+  const panelRef = useRef<HTMLElement>(null);
+  const close = useCallback(() => setOpen(false), [setOpen]);
+  useDialog(open, panelRef, close, closeRef);
 
   return (
     <div
@@ -37,6 +29,7 @@ export function QuoteDrawer() {
         onClick={() => setOpen(false)}
       />
       <aside
+        ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-label="Lista de cotización"

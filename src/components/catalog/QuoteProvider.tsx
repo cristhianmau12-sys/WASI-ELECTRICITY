@@ -48,8 +48,11 @@ export function QuoteProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     try {
       const raw = localStorage.getItem(KEY);
-      if (raw) setItems(JSON.parse(raw));
-    } catch {}
+      // Lo guardado puede venir de una versión anterior o estar dañado: se valida antes de usarlo.
+      if (raw) setItems(sanitize(JSON.parse(raw)));
+    } catch {
+      localStorage.removeItem(KEY);
+    }
     try {
       const m = location.hash.match(/lista=([^&]+)/);
       if (m) {
@@ -61,7 +64,12 @@ export function QuoteProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (ready) localStorage.setItem(KEY, JSON.stringify(items));
+    if (!ready) return;
+    try {
+      localStorage.setItem(KEY, JSON.stringify(items));
+    } catch {
+      // Almacenamiento lleno o bloqueado (modo privado): la lista sigue funcionando en esta visita.
+    }
   }, [items, ready]);
 
   const add = useCallback((item: { slug: string; name: string }) => {
@@ -162,9 +170,31 @@ function encodeList(items: QuoteItem[]) {
 function decodeList(s: string): QuoteItem[] {
   const b64 = s.replace(/-/g, "+").replace(/_/g, "/");
   const json = decodeURIComponent(escape(atob(b64)));
-  const arr = JSON.parse(json) as [string, string, number][];
-  return arr
-    .filter((r) => Array.isArray(r) && typeof r[0] === "string" && typeof r[1] === "string")
-    .slice(0, 60)
-    .map(([slug, name, qty]) => ({ slug: slug.slice(0, 80), name: name.slice(0, 120), qty: Math.max(1, Math.min(999, Number(qty) || 1)) }));
+  const arr: unknown = JSON.parse(json);
+  if (!Array.isArray(arr)) return [];
+  return sanitize(arr.map((r) => (Array.isArray(r) ? { slug: r[0], name: r[1], qty: r[2] } : null)));
+}
+
+/**
+ * Normaliza una lista que viene de fuera (navegador o enlace compartido): descarta entradas
+ * inválidas, limita longitudes y cantidades, y une los productos repetidos.
+ */
+function sanitize(input: unknown): QuoteItem[] {
+  if (!Array.isArray(input)) return [];
+  const out: QuoteItem[] = [];
+  for (const raw of input) {
+    if (!raw || typeof raw !== "object") continue;
+    const { slug, name, qty } = raw as Record<string, unknown>;
+    if (typeof slug !== "string" || typeof name !== "string" || !slug.trim() || !name.trim()) continue;
+    const item = {
+      slug: slug.slice(0, 80),
+      name: name.trim().slice(0, 120),
+      qty: Math.max(1, Math.min(999, Math.floor(Number(qty)) || 1)),
+    };
+    const dup = out.find((o) => o.slug === item.slug);
+    if (dup) dup.qty = Math.min(999, dup.qty + item.qty);
+    else out.push(item);
+    if (out.length >= 60) break;
+  }
+  return out;
 }

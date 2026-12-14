@@ -19,6 +19,9 @@ export function WhatsAppFloat() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Escríbenos por WhatsApp"
+      // Mientras está oculto (arriba de la página) no debe recibir el foco del teclado.
+      tabIndex={show ? 0 : -1}
+      aria-hidden={!show}
       className={`group fixed bottom-5 right-5 z-[60] flex items-center gap-2 transition-all duration-500 ease-[var(--ease-out-expo)] sm:bottom-7 sm:right-7 ${
         show ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-6 opacity-0"
       }`}

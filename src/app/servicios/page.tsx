@@ -6,13 +6,14 @@ import { Photo } from "@/components/ui/Photo";
 import { Button } from "@/components/ui/Button";
 import { Reveal } from "@/components/motion/Reveal";
 import { quoteRequest } from "@/lib/whatsapp";
+import { withSeo } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSeo({
   title: "Servicios eléctricos en Shushufindi",
   description:
     "Instalación de paneles solares, asistencia técnica profesional y asesoría para tus compras eléctricas en Shushufindi. Personal calificado de WASI Electricidad.",
   alternates: { canonical: "/servicios" },
-};
+});
 
 export default function ServicesPage() {
   return (

@@ -15,6 +15,18 @@ const tasks = [
 const pad = (n: number) => String(n).padStart(2, "0");
 const ymd = (d: Date) => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`;
 
+/**
+ * Suma meses sin desbordar: 31 de agosto + 6 meses = 28 (o 29) de febrero, no 3 de marzo
+ * como haría `new Date(y, m + 6, 31)`.
+ */
+const addMonths = (y: number, m: number, d: number, months: number) => {
+  const last = new Date(y, m + months + 1, 0).getDate();
+  return new Date(y, m + months, Math.min(d, last));
+};
+
+/** Escapa texto para un archivo .ics (RFC 5545): barra invertida, punto y coma, coma y saltos de línea. */
+const icsText = (s: string) => s.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
+
 /** Recordatorio de mantenimiento: evento cada 6 meses en el calendario del cliente (Google o archivo .ics). */
 export function SolarReminder() {
   const [start, setStart] = useState("");
@@ -26,11 +38,11 @@ export function SolarReminder() {
   }, []);
 
   const r = useMemo(() => {
-    if (!start) return null;
     const [y, m, d] = start.split("-").map(Number);
-    const first = new Date(y, m - 1 + every, d);
+    if (!y || !m || !d) return null;
+    const first = addMonths(y, m - 1, d, every);
     const end = new Date(first.getFullYear(), first.getMonth(), first.getDate() + 1);
-    const next = Array.from({ length: 4 }, (_, i) => new Date(y, m - 1 + every * (i + 1), d));
+    const next = Array.from({ length: 4 }, (_, i) => addMonths(y, m - 1, d, every * (i + 1)));
     const title = "Mantenimiento de paneles solares · WASI";
     const details = `Limpieza de paneles, revisión de conexiones y estado de la batería.\nAgenda con WASI Electricidad: ${waLink("Hola WASI, quiero agendar el mantenimiento de mis paneles solares.")}`;
     const rrule = `RRULE:FREQ=MONTHLY;INTERVAL=${every}`;
@@ -45,13 +57,13 @@ export function SolarReminder() {
       `DTSTART;VALUE=DATE:${ymd(first)}`,
       `DTEND;VALUE=DATE:${ymd(end)}`,
       rrule,
-      `SUMMARY:${title}`,
-      `DESCRIPTION:${details.replace(/\n/g, "\\n")}`,
-      `LOCATION:${business.address.city}`,
+      `SUMMARY:${icsText(title)}`,
+      `DESCRIPTION:${icsText(details)}`,
+      `LOCATION:${icsText(business.address.city)}`,
       "BEGIN:VALARM",
       "TRIGGER:-P1D",
       "ACTION:DISPLAY",
-      `DESCRIPTION:${title}`,
+      `DESCRIPTION:${icsText(title)}`,
       "END:VALARM",
       "END:VEVENT",
       "END:VCALENDAR",
@@ -106,21 +118,23 @@ export function SolarReminder() {
               <p className="text-sm text-white/55">Te avisa un día antes.</p>
             </div>
           </div>
-          <ol className="relative mt-6 space-y-4 pl-6">
-            <span className="absolute bottom-2 left-[0.45rem] top-2 w-px bg-white/15" />
-            {r?.next.map((d, i) => (
-              <li key={d.toISOString()} className="relative animate-[fadeUp_0.45s_ease-out_both]" style={{ animationDelay: `${i * 80}ms` }}>
-                <span className={cn("absolute -left-6 top-1 size-3.5 rounded-full ring-4 ring-[#141a24]", i === 0 ? "bg-wasi" : "bg-white/30")} />
-                <p className={cn("font-semibold", i === 0 ? "text-white" : "text-white/60")}>{fmt(d)}</p>
-              </li>
-            ))}
-          </ol>
+          <div className="relative mt-6 pl-6">
+            <span aria-hidden="true" className="absolute bottom-2 left-[0.45rem] top-2 w-px bg-white/15" />
+            <ol className="space-y-4">
+              {r?.next.map((d, i) => (
+                <li key={d.toISOString()} className="relative animate-[fadeUp_0.45s_ease-out_both]" style={{ animationDelay: `${i * 80}ms` }}>
+                  <span className={cn("absolute -left-6 top-1 size-3.5 rounded-full ring-4 ring-[#141a24]", i === 0 ? "bg-wasi" : "bg-white/30")} />
+                  <p className={cn("font-semibold", i === 0 ? "text-white" : "text-white/60")}>{fmt(d)}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
           <div className="mt-6 grid gap-2 sm:grid-cols-2">
-            <a href={r?.google} target="_blank" rel="noopener noreferrer" className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-white font-semibold text-ink transition hover:bg-wasi hover:text-white">
+            <a href={r?.google} aria-disabled={!r} target="_blank" rel="noopener noreferrer" className="flex min-h-12 aria-disabled:pointer-events-none aria-disabled:opacity-40 items-center justify-center gap-2 rounded-full bg-white font-semibold text-ink transition hover:bg-wasi hover:text-white">
               <CalendarPlus className="size-5" />
               Google Calendar
             </a>
-            <a href={r?.icsHref} download="mantenimiento-paneles-wasi.ics" className="flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/20 font-semibold text-white transition hover:border-white">
+            <a href={r?.icsHref} aria-disabled={!r} download="mantenimiento-paneles-wasi.ics" className="flex min-h-12 aria-disabled:pointer-events-none aria-disabled:opacity-40 items-center justify-center gap-2 rounded-full border border-white/20 font-semibold text-white transition hover:border-white">
               <Download className="size-5" />
               iPhone / otro
             </a>

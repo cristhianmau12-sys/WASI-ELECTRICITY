@@ -12,6 +12,7 @@ import { RegisterSW } from "@/components/tools/RegisterSW";
 import { SharedListPrompt } from "@/components/catalog/SharedListPrompt";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { AutoReveal } from "@/components/motion/AutoReveal";
+import { jsonLdString, ogImage } from "@/lib/seo";
 
 const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"], axes: ["wdth"], display: "swap" });
 const jakarta = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin"], display: "swap" });
@@ -44,6 +45,14 @@ export const metadata: Metadata = {
     siteName: business.name,
     title: "WASI Electricidad | La energía llega a casa",
     description: business.description,
+    url: "/",
+    images: [ogImage],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "WASI Electricidad | La energía llega a casa",
+    description: business.description,
+    images: [ogImage],
   },
   alternates: { canonical: "/" },
 };
@@ -57,7 +66,8 @@ const jsonLd = {
   name: business.name,
   description: business.description,
   url: business.siteUrl,
-  logo: `${business.siteUrl}/icon.svg`,
+  logo: `${business.siteUrl}/icon-512.png`,
+  image: `${business.siteUrl}/img/real-local-noche-full.webp`,
   telephone: business.phoneE164,
   email: business.email,
   address: {
@@ -82,7 +92,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="es-EC" className={`${archivo.variable} ${jakarta.variable} ${inter.variable} ${mono.variable}`}>
       <body>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLd) }} />
         <QuoteProvider>
           <SmoothScroll />
           <AutoReveal />

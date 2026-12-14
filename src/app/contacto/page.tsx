@@ -7,12 +7,13 @@ import { business, mapsLink } from "@/data/business";
 import { MapEmbed } from "@/components/ui/MapEmbed";
 import { waLink } from "@/lib/whatsapp";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
+import { withSeo } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSeo({
   title: "Contacto y ubicación",
   description: `Visita WASI Electricidad en ${business.address.street}, Shushufindi, o escríbenos por WhatsApp al ${business.phoneDisplay}.`,
   alternates: { canonical: "/contacto" },
-};
+});
 
 export default function ContactPage() {
   const channels = [

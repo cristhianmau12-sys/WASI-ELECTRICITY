@@ -4,12 +4,13 @@ import { PageHero } from "@/components/ui/PageHero";
 import { Button } from "@/components/ui/Button";
 import { Reveal } from "@/components/motion/Reveal";
 import { waLink } from "@/lib/whatsapp";
+import { withSeo } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSeo({
   title: "Marcas",
   description: "Marcas que encuentras en WASI Electricidad, Shushufindi: iluminación LED Sylvania y más.",
   alternates: { canonical: "/marcas" },
-};
+});
 
 /** Solo marcas confirmadas. Agregar aquí las que confirme el propietario. */
 const brands = [
