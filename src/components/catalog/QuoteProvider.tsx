@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { track } from "@/lib/analytics";
 
 export type QuoteItem = { slug: string; name: string; qty: number };
 export type Delivery = { mode: "retiro" | "envio"; place: string };
@@ -74,6 +75,7 @@ export function QuoteProvider({ children }: { children: React.ReactNode }) {
 
   const add = useCallback((item: { slug: string; name: string }) => {
     setLastAdded({ name: item.name, at: Date.now() });
+    track("add_to_list", { item_name: item.name, quantity: 1 });
     setItems((prev) => {
       const found = prev.find((p) => p.slug === item.slug);
       if (found) return prev.map((p) => (p.slug === item.slug ? { ...p, qty: p.qty + 1 } : p));
@@ -89,6 +91,7 @@ export function QuoteProvider({ children }: { children: React.ReactNode }) {
 
   const addMany = useCallback((list: QuoteItem[]) => {
     if (!list.length) return;
+    track("add_to_list", { items: list.length, quantity: list.reduce((a, i) => a + i.qty, 0) });
     setLastAdded({ name: list.length === 1 ? list[0].name : `${list.length} productos`, at: Date.now() });
     setItems((prev) => {
       const next = [...prev];

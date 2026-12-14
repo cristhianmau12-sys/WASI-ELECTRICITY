@@ -7,7 +7,7 @@ Sitio comercial de **WASI Electricidad** (Shushufindi, Sucumbíos, Ecuador): cat
 - Next.js 16 (App Router, páginas estáticas) + React 19 + TypeScript
 - Tailwind CSS 4
 - GSAP + ScrollTrigger para las secuencias de scroll, Lenis para el desplazamiento suave
-- Sin backend: las consultas y cotizaciones se envían por WhatsApp o correo
+- Sistema de captación: cada consulta por WhatsApp lleva un código WASI y se registra en Google Sheets mediante `/api/leads`. Ver [docs/sistema-captacion.md](docs/sistema-captacion.md)
 
 ## Desarrollo
 
@@ -16,6 +16,8 @@ npm install
 npm run dev      # http://localhost:3000
 npm run build    # compilación de producción
 npm start
+npm test         # pruebas del núcleo de captación
+npm run qr -- https://dominio    # QR por canal en ./qr
 node scripts/build-preview.mjs   # vista previa estática en ./preview, servible desde cualquier ruta
 ```
 
