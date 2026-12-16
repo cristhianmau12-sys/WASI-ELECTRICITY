@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { ArrowLeft } from "lucide-react";
-import { telefonoLegible } from "@/lib/electroflow/domain";
+import { ArrowLeft, FilePlus2 } from "lucide-react";
+import { diaLocal, pasoLaValidez, seguimientoAbierto, telefonoLegible, vigentes } from "@/lib/electroflow/domain";
 import { exigirSesion, repositorio } from "@/lib/electroflow/server";
 import { fFechaHora } from "@/lib/electroflow/formato";
-import { Aviso, Cargando, ChipEstado, Codigo, Tarjeta } from "@/components/panel/ui";
+import { Aviso, Cargando, ChipEstado, Codigo, Enlace, Tarjeta } from "@/components/panel/ui";
+import { FilaCotizacion } from "@/components/panel/Filas";
+import { FilaSeguimiento, NuevoSeguimiento } from "@/components/panel/Seguimientos";
 import { CambiarEstado } from "@/components/panel/CambiarEstado";
 import { Historial } from "@/components/panel/Historial";
 
@@ -30,11 +32,24 @@ async function Detalle({ params, searchParams }: PageProps<"/panel/solicitudes/[
   const { codigo } = await params;
   const { nueva } = await searchParams;
   const repo = repositorio();
-  const [solicitudes, clientes] = await Promise.all([repo.listarSolicitudes(), repo.listarClientes()]);
+  const [solicitudes, clientes, todas, seguimientos] = await Promise.all([
+    repo.listarSolicitudes(),
+    repo.listarClientes(),
+    repo.listarCotizaciones(),
+    repo.listarSeguimientos(),
+  ]);
   const s = solicitudes.find((x) => x.codigo === decodeURIComponent(codigo));
   if (!s) notFound();
   const c = clientes.find((x) => x.id === s.clienteId);
   const eventos = await repo.historial([s.codigo]);
+  const ahora = new Date();
+  const hoy = diaLocal(ahora);
+  const cots = vigentes(todas.filter((x) => x.solicitudCodigo === s.codigo)).sort((a, b) => a.creada.localeCompare(b.creada));
+  const ids = new Set([s.codigo, ...cots.map((x) => x.id)]);
+  const segs = seguimientos
+    .filter((x) => ids.has(x.sobre))
+    .sort((a, b) => Number(seguimientoAbierto(b)) - Number(seguimientoAbierto(a)) || a.fecha.localeCompare(b.fecha));
+  const cerrada = s.estado === "Perdida" || s.estado === "Descartada";
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-4">
@@ -55,8 +70,34 @@ async function Detalle({ params, searchParams }: PageProps<"/panel/solicitudes/[
           <p className="whitespace-pre-wrap">{s.descripcion}</p>
           {s.motivoCierre && <p className="mt-3 text-sm text-ink/65">Motivo de cierre: <strong>{s.motivoCierre}</strong></p>}
         </Tarjeta>
+        <Tarjeta titulo="Cotizaciones" extra={cots.length || undefined}>
+          {cots.length > 0 && (
+            <ul className="mb-3">
+              {cots.map((x) => (
+                <FilaCotizacion key={x.id} c={x} cliente={c} vencio={pasoLaValidez(x, ahora)} />
+              ))}
+            </ul>
+          )}
+          {cerrada ? (
+            <p className="text-sm text-ink/65">Para cotizar, primero reabre la solicitud.</p>
+          ) : (
+            <Enlace href={`/panel/cotizaciones/nueva?solicitud=${s.codigo}`} chico variante={cots.length ? "normal" : "primario"}>
+              <FilePlus2 className="size-4" aria-hidden /> {cots.length ? "Otra cotización" : "Crear cotización"}
+            </Enlace>
+          )}
+        </Tarjeta>
         <Tarjeta titulo="Cambiar estado">
           <CambiarEstado codigo={s.codigo} estado={s.estado} />
+        </Tarjeta>
+        <Tarjeta titulo="Seguimientos" extra={segs.filter(seguimientoAbierto).length ? `${segs.filter(seguimientoAbierto).length} pendientes` : undefined}>
+          {segs.length > 0 && (
+            <ul className="mb-3 divide-y divide-line">
+              {segs.map((x) => (
+                <FilaSeguimiento key={x.id} s={x} hoy={hoy} cliente={c} mostrarSobre={x.sobre !== s.codigo} />
+              ))}
+            </ul>
+          )}
+          <NuevoSeguimiento sobre={s.codigo} hoy={hoy} motivo={s.estado === "Visita agendada" ? "Coordinar visita" : undefined} />
         </Tarjeta>
         <Tarjeta titulo="Historial">
           <Historial eventos={eventos} />

@@ -7,8 +7,13 @@ import {
   actualizarCliente,
   buscarPorTelefono,
   cambiarEstado,
+  cambiarEstadoCotizacion,
+  crearCotizacion,
+  crearSeguimiento,
+  editarCotizacion,
   normalizarTelefono,
   registrarSolicitud,
+  resolverSeguimiento,
 } from "@/lib/electroflow/domain";
 import { exigirSesion, ingresar, repositorio, salir } from "@/lib/electroflow/server";
 
@@ -82,4 +87,76 @@ export async function clientePorTelefono(telefono: string): Promise<{ id: string
   if (!t) return null;
   const c = await buscarPorTelefono(repositorio(), t);
   return c ? { id: c.id, nombre: c.nombre, comunidad: c.comunidad } : null;
+}
+
+// --- Cotizaciones y seguimientos (Fase 4) ----------------------------------------
+
+/** El editor manda cada columna de ítems repetida (item_descripcion, item_precio…): se arman las filas. */
+function cotizacionDesdeForm(fd: FormData) {
+  const col = (k: string) => fd.getAll(`item_${k}`).map(String);
+  const descripcion = col("descripcion");
+  const [tipo, marca, cantidad, unidad, precio] = ["tipo", "marca", "cantidad", "unidad", "precio"].map(col);
+  const items = descripcion.map((d, i) => ({
+    tipo: tipo[i],
+    descripcion: d,
+    marca: marca[i],
+    cantidad: cantidad[i],
+    unidad: unidad[i],
+    precio: precio[i],
+  }));
+  const valores = comoTexto(fd);
+  return { raw: { ...valores, items }, valores: { ...valores, items: JSON.stringify(items) } };
+}
+
+export async function guardarCotizacionAccion(_: Estado, fd: FormData): Promise<Estado> {
+  const s = await exigirSesion();
+  const ctx = { repo: repositorio(), usuario: s.u };
+  const { raw, valores } = cotizacionDesdeForm(fd);
+  const id = String(fd.get("id") ?? "");
+  let destino: string;
+  try {
+    const c = id ? await editarCotizacion(ctx, id, raw) : await crearCotizacion(ctx, String(fd.get("solicitud") ?? ""), raw);
+    destino = `/panel/cotizaciones/${c.id}?guardada=${c.version}`;
+  } catch (e) {
+    return fallo(e, valores);
+  }
+  redirect(destino);
+}
+
+export async function estadoCotizacionAccion(_: Estado, fd: FormData): Promise<Estado> {
+  const s = await exigirSesion();
+  try {
+    await cambiarEstadoCotizacion({ repo: repositorio(), usuario: s.u }, String(fd.get("id")), fd.get("estado"), {
+      motivo: fd.get("motivo") || undefined,
+      agendarSeguimiento: fd.get("seguimiento") === "on",
+    });
+  } catch (e) {
+    return fallo(e);
+  }
+  refresh();
+  return {};
+}
+
+export async function crearSeguimientoAccion(_: Estado, fd: FormData): Promise<Estado> {
+  const s = await exigirSesion();
+  const valores = comoTexto(fd);
+  try {
+    await crearSeguimiento({ repo: repositorio(), usuario: s.u }, valores);
+  } catch (e) {
+    return fallo(e, valores);
+  }
+  refresh();
+  return { valores: {}, errores: {} };
+}
+
+export async function resolverSeguimientoAccion(_: Estado, fd: FormData): Promise<Estado> {
+  const s = await exigirSesion();
+  const valores = comoTexto(fd);
+  try {
+    await resolverSeguimiento({ repo: repositorio(), usuario: s.u }, String(fd.get("id")), fd.get("accion"), valores);
+  } catch (e) {
+    return fallo(e, valores);
+  }
+  refresh();
+  return {};
 }

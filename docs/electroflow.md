@@ -4,19 +4,25 @@ ElectroFlow es el panel del dueño dentro del mismo sitio, en `/panel`. Sirve pa
 registrar cada pedido, saber a quién falta responder y no perder clientes.
 No reemplaza a WhatsApp: ordena lo que entra por WhatsApp, el local, el teléfono y la web.
 
-Estado: **Fase 3 lista** (clientes y solicitudes). Cotizaciones y seguimientos
-llegan en la Fase 4, el tablero en la Fase 5.
+Estado: **Fase 4 lista** (clientes, solicitudes, cotizaciones, seguimientos y
+"Sigue tu pedido"). Trabajos y tablero de indicadores llegan en la Fase 5, reportes en la 6.
 
 ## Qué hace hoy
 
 | Pantalla | Ruta | Para qué |
 | --- | --- | --- |
-| Hoy | `/panel` | Solicitudes sin responder, visitas agendadas y cuatro números del día. |
+| Hoy | `/panel` | Solicitudes sin responder, a quién contactar hoy, cotizaciones que piden acción y cuatro números del día. |
 | Solicitudes | `/panel/solicitudes` | Lista con búsqueda (código, nombre, teléfono, comunidad, texto) y filtros por estado. |
 | Nueva solicitud | `/panel/solicitudes/nueva` | Pedido que llegó por WhatsApp, el local o una llamada. |
 | Detalle | `/panel/solicitudes/WASI-XXXXX` | Datos, cambio de estado con motivo, historial y enlace al WhatsApp del cliente. |
 | Clientes | `/panel/clientes` y `/panel/clientes/CLI-0001` | Ficha, pedidos del cliente, aviso de posibles repetidos, edición de datos. |
+| Cotizaciones | `/panel/cotizaciones` | Por enviar, esperando respuesta, aceptadas, cerradas. |
+| Nueva cotización | `/panel/cotizaciones/nueva?solicitud=WASI-XXXXX` | Editor con ítems, descuento, IVA y totales en vivo. |
+| Cotización | `/panel/cotizaciones/COT-2026-001` | Detalle, versiones (`?v=1`), estado, enviar por WhatsApp, seguimientos, historial. |
+| Imprimir | `/panel/cotizaciones/COT-2026-001/imprimir` | Hoja A4 para imprimir o guardar como PDF desde el navegador. |
+| Agenda | `/panel/agenda` | Seguimientos vencidos, de hoy y próximos; marcar hecho, posponer o cancelar. |
 | Ingreso | `/panel/ingresar` | Contraseña del dueño. |
+| Sigue tu pedido (público) | `/pedido` | El cliente ve el avance con su código y los últimos 4 dígitos de su teléfono. |
 
 ### Modo dueño en la web pública
 
@@ -51,6 +57,42 @@ Reglas principales (todas en `src/lib/electroflow/domain.ts`, con pruebas):
   clientes `CLI-0001` correlativo.
 - El panel **no decide nada técnico**: no diagnostica, no calcula instalaciones ni
   indica procedimientos de seguridad. Solo registra lo que el dueño anota.
+
+### Cotizaciones (Fase 4)
+
+- **Montos en centavos enteros**, redondeo de medio centavo hacia arriba. Precios sin IVA;
+  el IVA (15 % por defecto) y la validez (15 días) se pueden cambiar en la pestaña Config.
+  Ítems de tipo Producto, Mano de obra, Traslado u Otro; hasta 60 por cotización.
+- **Estados:** Borrador → Enviada → En negociación → Aceptada / Rechazada (pide motivo) /
+  Vencida → Renovar (vuelve a Enviada con validez nueva). El panel avisa cuando pasó la
+  fecha de validez, pero **no la vence solo**: lo decide el dueño.
+- **Versiones:** un borrador se edita en el lugar. Si ya se envió, editar crea la versión
+  siguiente con el mismo código `COT-AAAA-NNN`; la anterior queda como registro.
+- **Efectos sobre la solicitud** (son hechos, no decisiones): al marcarla enviada, la
+  solicitud pasa a Cotizada; al aceptarla, a Ganada. No se cotiza una solicitud Perdida
+  o Descartada.
+- **Enviar por WhatsApp:** abre WhatsApp con el resumen (ítems, total, validez y enlace a
+  "Sigue tu pedido"). El panel no sabe si se mandó: el dueño la marca enviada.
+
+### Seguimientos y agenda (Fase 4)
+
+- Un seguimiento es "contactar a X tal día por tal motivo", sobre un cliente, una solicitud
+  o una cotización (`SEG-0001`). Hecho pide anotar qué respondió; Posponer pide fecha nueva.
+- Al marcar una cotización enviada se puede agendar solo el recordatorio "Confirmar
+  cotización" a los 3 días (`dias_seguimiento` en Config). Ese recordatorio automático
+  se cancela solo cuando el cliente acepta o rechaza, o cuando se envía una versión nueva
+  con su propio recordatorio. Los que agenda el dueño a mano no se tocan.
+- Las fechas son días de Ecuador (`America/Guayaquil`), aunque el servidor esté en otra zona.
+
+### Sigue tu pedido (página pública)
+
+- `/pedido` pide el código `WASI-XXXXX` y los últimos 4 dígitos del teléfono. Muestra solo
+  el avance (Recibido, En revisión, Cotización enviada, Aceptado), si hay visita agendada y
+  el estado y la validez de la cotización. **Nunca** nombres, teléfonos ni precios.
+- No hay cuentas ni contraseñas de clientes. Si el cliente no dejó teléfono, la consulta no
+  coincide hasta que el dueño lo anote en su ficha; mientras tanto puede preguntar por WhatsApp.
+- 5 consultas sin coincidencia en 15 minutos bloquean esa IP por 15 minutos.
+- Enlaces: pie de página y el aviso que aparece al enviar una solicitud (`/pedido?c=WASI-XXXXX`).
 
 ## Cómo está armado
 
@@ -97,8 +139,10 @@ Nada de esto tiene costo. Se hace con el dueño y su cuenta de Google.
 
 1. **Planilla.** Seguir el encabezado de `integrations/google-sheets/Code.gs`
    (hoja nueva, pegar el script, propiedad `SECRET`, ejecutar `instalar`, implementar
-   como aplicación web). Las pestañas Clientes, Solicitudes, Historial y Config se crean
-   solas la primera vez que el sitio se conecta.
+   como aplicación web). Las pestañas Clientes, Solicitudes, Cotizaciones, Ítems,
+   Seguimientos, Historial y Config se crean solas la primera vez que el sitio se conecta.
+   En Config se pueden cambiar `iva_pct`, `validez_dias`, `dias_seguimiento` y
+   `condiciones` (texto por defecto de las cotizaciones). Los montos se ven en dólares.
 2. **Contraseña del dueño.** En la carpeta del proyecto:
    ```bash
    npm run panel:clave
@@ -144,10 +188,15 @@ Para probar en la computadora sin Google: `npm run dev` y abrir
   Conviene cargar clientes siempre desde el panel.
 - El límite de intentos vive en la memoria del servidor: se reinicia si el servidor se
   reinicia. En alojamientos con varias instancias, cada una cuenta por separado.
+- Guardar una cotización escribe la fila de la cotización y luego sus ítems (acción
+  `replace`, que borra y vuelve a escribir los ítems de esa versión). No es atómico: si
+  Google falla entre los dos pasos, el panel muestra el error y basta con guardar de nuevo.
+- Si el dueño edita a mano la pestaña Ítems, los totales de la cotización no se recalculan
+  hasta volver a guardarla desde el panel.
 - El código de Apps Script no se probó contra Google desde aquí: se probó el protocolo
   con una imitación (`tests/electroflow-sheets.test.mjs`). Hay que probarlo al instalar.
 - La vista previa estática (`scripts/build-preview.mjs`) no incluye el panel, porque
-  necesita servidor. Para mostrarlo se usa `next start` con `ELECTROFLOW_DEMO=1`.
+  necesita servidor; ahí "Sigue tu pedido" muestra un avance de ejemplo marcado como tal. Para mostrarlo se usa `next start` con `ELECTROFLOW_DEMO=1`.
 - Alojamiento: el plan gratuito de Vercel no permite uso comercial. Está por decidir.
 
 ## Verificación

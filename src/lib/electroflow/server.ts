@@ -3,7 +3,7 @@ import { cookies, headers } from "next/headers";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { randomBytes } from "node:crypto";
-import type { Repositorio } from "./domain";
+import { configEfectiva, consultarPedido, type Config, type PedidoPublico, type Repositorio } from "./domain";
 import { repositorioEnMemoria } from "./store/memory";
 import { datosDemo } from "./store/demo";
 import { llamadaAppsScript, repositorioSheets } from "./store/sheets";
@@ -44,7 +44,7 @@ export function faltantes(): string[] {
 
 // El estado del proceso se guarda en globalThis para sobrevivir a recargas en desarrollo.
 const g = globalThis as typeof globalThis & {
-  __ef?: { repo?: Repositorio; secreto?: string; limitador?: ReturnType<typeof crearLimitador> };
+  __ef?: { repo?: Repositorio; secreto?: string; limitador?: ReturnType<typeof crearLimitador>; limitadorPedido?: ReturnType<typeof crearLimitador> };
 };
 const estado = (g.__ef ??= {});
 
@@ -133,4 +133,29 @@ export async function salir() {
 export async function avisarSolicitudWeb(aviso: Record<string, string>) {
   if (modo() !== "sheets") return;
   await llamadaAppsScript(process.env.LEADS_WEBHOOK_URL!, process.env.LEADS_WEBHOOK_SECRET!)({ action: "notify", ...aviso });
+}
+
+/** Configuración vigente (pestaña Config de la hoja + valores por defecto). */
+export async function config(): Promise<Config> {
+  return configEfectiva(await repositorio().leerConfig());
+}
+
+export type RespuestaPedido = { ok: true; pedido: PedidoPublico } | { ok: false; motivo: "no-encontrado" | "espera" | "sin-servicio"; minutos?: number };
+
+/**
+ * "Sigue tu pedido" (página pública). Con 5 consultas sin coincidencia en 15 min,
+ * esa IP espera: así no se pueden probar códigos al azar.
+ */
+export async function consultarPedidoPublico(codigo: unknown, digitos: unknown): Promise<RespuestaPedido> {
+  if (modo() === "sin-configurar") return { ok: false, motivo: "sin-servicio" };
+  const lim = (estado.limitadorPedido ??= crearLimitador());
+  const ip = await ipCliente();
+  const espera = lim.bloqueado(ip);
+  if (espera) return { ok: false, motivo: "espera", minutos: espera };
+  const pedido = await consultarPedido(repositorio(), codigo, digitos);
+  if (!pedido) {
+    lim.fallo(ip);
+    return { ok: false, motivo: "no-encontrado" };
+  }
+  return { ok: true, pedido };
 }

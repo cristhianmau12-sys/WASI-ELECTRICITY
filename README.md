@@ -8,7 +8,7 @@ Sitio comercial de **WASI Electricidad** (Shushufindi, Sucumbíos, Ecuador): cat
 - Tailwind CSS 4
 - GSAP + ScrollTrigger para las secuencias de scroll, Lenis para el desplazamiento suave
 - Sistema de captación: cada consulta por WhatsApp lleva un código WASI y se registra mediante `/api/leads`. Ver [docs/sistema-captacion.md](docs/sistema-captacion.md)
-- ElectroFlow: panel privado del dueño en `/panel` (clientes y solicitudes, con Google Sheets como almacenamiento). Ver [docs/electroflow.md](docs/electroflow.md)
+- ElectroFlow: panel privado del dueño en `/panel` (clientes, solicitudes, cotizaciones y seguimientos, con Google Sheets como almacenamiento) y la página pública `/pedido` ("Sigue tu pedido"). Ver [docs/electroflow.md](docs/electroflow.md)
 
 ## Desarrollo
 

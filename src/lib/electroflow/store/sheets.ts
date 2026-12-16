@@ -9,9 +9,18 @@
  *
  * Solo `import type`: las pruebas lo cargan con Node sin compilar.
  */
-import type { Cliente, Evento, Repositorio, Solicitud } from "../domain";
+import type { Cliente, Config, Cotizacion, Evento, ItemCotizacion, Repositorio, Seguimiento, Solicitud } from "../domain";
 
-type Col<T> = { campo: keyof T & string; titulo: string; fecha?: true; lista?: readonly string[] };
+/**
+ * fecha: fecha y hora (la hoja la muestra como fecha).
+ * dinero: el dominio usa centavos; la hoja muestra dólares ("125.50") para que el dueño la lea.
+ * numero: se convierte a número al leer.
+ */
+type Col<T> = { campo: keyof T & string; titulo: string; fecha?: true; dinero?: true; numero?: true; lista?: readonly string[] };
+
+/** Fila de cotización en la hoja: los ítems van en su propia pestaña. */
+type FilaCotizacion = Omit<Cotizacion, "items"> & { clave: string };
+type FilaItem = ItemCotizacion & { clave: string };
 
 /** Las columnas, en orden, tal como las ve el dueño en la hoja. */
 export const ESQUEMA = {
@@ -45,6 +54,54 @@ export const ESQUEMA = {
     { campo: "primeraRespuesta", titulo: "Primera respuesta", fecha: true },
     { campo: "actualizado", titulo: "Actualizado", fecha: true },
   ] satisfies Col<Solicitud>[],
+  Cotizaciones: [
+    { campo: "clave", titulo: "Clave" },
+    { campo: "id", titulo: "Código" },
+    { campo: "version", titulo: "Versión", numero: true },
+    { campo: "solicitudCodigo", titulo: "Solicitud" },
+    { campo: "clienteId", titulo: "Cliente" },
+    { campo: "titulo", titulo: "Título" },
+    { campo: "subtotal", titulo: "Subtotal (USD)", dinero: true },
+    { campo: "descuento", titulo: "Descuento (USD)", dinero: true },
+    { campo: "ivaPct", titulo: "IVA %", numero: true },
+    { campo: "iva", titulo: "IVA (USD)", dinero: true },
+    { campo: "total", titulo: "Total (USD)", dinero: true },
+    { campo: "validezDias", titulo: "Validez (días)", numero: true },
+    { campo: "condiciones", titulo: "Condiciones" },
+    { campo: "estado", titulo: "Estado" },
+    { campo: "motivoRechazo", titulo: "Motivo de rechazo" },
+    { campo: "creada", titulo: "Creada", fecha: true },
+    { campo: "enviada", titulo: "Enviada", fecha: true },
+    { campo: "respondida", titulo: "Respondida", fecha: true },
+    { campo: "reemplazada", titulo: "Reemplazada", fecha: true },
+    { campo: "actualizado", titulo: "Actualizado", fecha: true },
+  ] satisfies Col<FilaCotizacion>[],
+  Ítems: [
+    { campo: "clave", titulo: "Cotización" },
+    { campo: "orden", titulo: "Orden", numero: true },
+    { campo: "tipo", titulo: "Tipo" },
+    { campo: "descripcion", titulo: "Descripción" },
+    { campo: "marca", titulo: "Marca" },
+    { campo: "cantidad", titulo: "Cantidad", numero: true },
+    { campo: "unidad", titulo: "Unidad" },
+    { campo: "precioUnit", titulo: "Precio unitario (USD)", dinero: true },
+    { campo: "total", titulo: "Total (USD)", dinero: true },
+  ] satisfies Col<FilaItem>[],
+  Seguimientos: [
+    { campo: "id", titulo: "Código" },
+    { campo: "sobre", titulo: "Sobre" },
+    { campo: "clienteId", titulo: "Cliente" },
+    { campo: "fecha", titulo: "Fecha (día)" },
+    { campo: "motivo", titulo: "Motivo" },
+    { campo: "detalle", titulo: "Detalle" },
+    { campo: "medio", titulo: "Medio" },
+    { campo: "estado", titulo: "Estado" },
+    { campo: "resultado", titulo: "Resultado" },
+    { campo: "origen", titulo: "Origen" },
+    { campo: "creado", titulo: "Creado", fecha: true },
+    { campo: "cerrado", titulo: "Cerrado", fecha: true },
+    { campo: "actualizado", titulo: "Actualizado", fecha: true },
+  ] satisfies Col<Seguimiento>[],
   Historial: [
     { campo: "fecha", titulo: "Fecha", fecha: true },
     { campo: "entidad", titulo: "Entidad" },
@@ -55,7 +112,15 @@ export const ESQUEMA = {
 };
 
 export type Hoja = keyof typeof ESQUEMA;
-const CLAVE: Record<Exclude<Hoja, "Historial">, string> = { Clientes: "Código", Solicitudes: "Código" };
+const CLAVE = { Clientes: "Código", Solicitudes: "Código", Cotizaciones: "Clave", Seguimientos: "Código" } as const;
+
+/** Claves de la pestaña Config que lee el panel (las escribe el dueño). */
+const CONFIG_CLAVES: Record<string, keyof Config> = {
+  iva_pct: "ivaPct",
+  validez_dias: "validezDias",
+  dias_seguimiento: "diasSeguimiento",
+  condiciones: "condiciones",
+};
 
 /** Evita que un texto se interprete como fórmula en la hoja (igual que la captación). */
 export const seguroEnHoja = (v: string) => (/^[=+\-@\t\r]/.test(v) ? `'${v}` : v);
@@ -85,16 +150,23 @@ function aFila<T>(cols: readonly Col<T>[], obj: T): Record<string, string> {
   const fila: Record<string, string> = {};
   for (const c of cols) {
     const v = obj[c.campo as keyof T];
-    fila[c.titulo] = c.fecha ? String(v ?? "") : seguroEnHoja(String(v ?? ""));
+    fila[c.titulo] = c.dinero ? (Number(v ?? 0) / 100).toFixed(2) : c.fecha || c.numero ? String(v ?? "") : seguroEnHoja(String(v ?? ""));
   }
   return fila;
 }
+/** Número escrito en la hoja: acepta coma decimal si el dueño lo tipeó a mano. */
+const numeroDeHoja = (v: unknown) => {
+  const n = typeof v === "number" ? v : Number(String(v ?? "").trim().replace(",", "."));
+  return Number.isFinite(n) ? n : 0;
+};
 function deFila<T>(cols: readonly Col<T>[], fila: Record<string, unknown>): T {
-  const obj: Record<string, string> = {};
+  const obj: Record<string, string | number> = {};
   for (const c of cols) {
     const v = fila[c.titulo];
+    if (c.dinero) obj[c.campo] = Math.round(numeroDeHoja(v) * 100);
+    else if (c.numero) obj[c.campo] = numeroDeHoja(v);
     // Un texto guardado como '=algo vuelve sin el apóstrofo protector.
-    obj[c.campo] = v == null ? "" : String(v).replace(/^'(?=[=+\-@])/, "");
+    else obj[c.campo] = v == null ? "" : String(v).replace(/^'(?=[=+\-@])/, "");
   }
   return obj as T;
 }
@@ -119,16 +191,35 @@ export function repositorioSheets(llamar: Llamada, cacheMs = 5000): Repositorio 
       throw e;
     }));
 
-  let cache: { hasta: number; datos: Promise<{ Clientes: Cliente[]; Solicitudes: Solicitud[] }> } | null = null;
+  type Leido = { Clientes: Cliente[]; Solicitudes: Solicitud[]; Cotizaciones: Cotizacion[]; Seguimientos: Seguimiento[]; Config: Partial<Config> };
+  let cache: { hasta: number; datos: Promise<Leido> } | null = null;
   const leer = () => {
     if (cache && cache.hasta > Date.now()) return cache.datos;
     const datos = preparar()
-      .then(() => llamar({ action: "read", sheets: ["Clientes", "Solicitudes"] }))
-      .then((d) => {
+      .then(() => llamar({ action: "read", sheets: ["Clientes", "Solicitudes", "Cotizaciones", "Ítems", "Seguimientos", "Config"] }))
+      .then((d): Leido => {
         const r = d as Record<string, Record<string, unknown>[]>;
+        const items = new Map<string, ItemCotizacion[]>();
+        for (const f of r["Ítems"] ?? []) {
+          const { clave, ...it } = deFila<FilaItem>(ESQUEMA["Ítems"], f);
+          if (!clave) continue;
+          if (!items.has(clave)) items.set(clave, []);
+          items.get(clave)!.push(it);
+        }
+        const config: Partial<Config> = {};
+        for (const f of r.Config ?? []) {
+          const k = CONFIG_CLAVES[String(f.Clave ?? "").trim()];
+          if (k) (config as Record<string, unknown>)[k] = f.Valor;
+        }
         return {
           Clientes: (r.Clientes ?? []).map((f) => deFila<Cliente>(ESQUEMA.Clientes, f)).filter((c) => c.id),
           Solicitudes: (r.Solicitudes ?? []).map((f) => deFila<Solicitud>(ESQUEMA.Solicitudes, f)).filter((s) => s.codigo),
+          Cotizaciones: (r.Cotizaciones ?? [])
+            .map((f) => deFila<FilaCotizacion>(ESQUEMA.Cotizaciones, f))
+            .filter((c) => c.id && c.version)
+            .map(({ clave, ...c }) => ({ ...c, items: (items.get(clave) ?? []).sort((a, b) => a.orden - b.orden) })),
+          Seguimientos: (r.Seguimientos ?? []).map((f) => deFila<Seguimiento>(ESQUEMA.Seguimientos, f)).filter((s) => s.id),
+          Config: config,
         };
       });
     cache = { hasta: Date.now() + cacheMs, datos };
@@ -164,6 +255,30 @@ export function repositorioSheets(llamar: Llamada, cacheMs = 5000): Repositorio 
     },
     async registrar(e) {
       await escribir({ action: "insert", sheet: "Historial", row: aFila(ESQUEMA.Historial, e) });
+    },
+    async listarCotizaciones() {
+      return structuredClone((await leer()).Cotizaciones);
+    },
+    async guardarCotizacion(c, nueva) {
+      const clave = `${c.id} v${c.version}`;
+      const { items, ...resto } = c;
+      await escribir({ action: nueva ? "insert" : "update", sheet: "Cotizaciones", key: CLAVE.Cotizaciones, row: aFila(ESQUEMA.Cotizaciones, { ...resto, clave }) });
+      await escribir({
+        action: "replace",
+        sheet: "Ítems",
+        column: "Cotización",
+        value: clave,
+        rows: items.map((it) => aFila(ESQUEMA["Ítems"], { ...it, clave })),
+      });
+    },
+    async listarSeguimientos() {
+      return structuredClone((await leer()).Seguimientos);
+    },
+    async guardarSeguimiento(s, nuevo) {
+      await escribir({ action: nuevo ? "insert" : "update", sheet: "Seguimientos", key: CLAVE.Seguimientos, row: aFila(ESQUEMA.Seguimientos, s) });
+    },
+    async leerConfig() {
+      return { ...(await leer()).Config };
     },
   };
 }

@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Plus } from "lucide-react";
-import { resumenHoy } from "@/lib/electroflow/domain";
+import { ESTADOS_ESPERANDO, agenda, diaLocal, pasoLaValidez, resumenHoy, vigentes } from "@/lib/electroflow/domain";
 import { exigirSesion, repositorio } from "@/lib/electroflow/server";
 import { fDiaLargo, horaLocal } from "@/lib/electroflow/formato";
 import { Aviso, Cargando, Encabezado, Enlace, Tarjeta, Vacio } from "@/components/panel/ui";
-import { FilaSolicitud } from "@/components/panel/Filas";
+import { FilaCotizacion, FilaSolicitud } from "@/components/panel/Filas";
+import { FilaSeguimiento } from "@/components/panel/Seguimientos";
 
 export const metadata: Metadata = { title: "Hoy" };
 
@@ -21,16 +22,34 @@ export default function HoyPage() {
 async function Hoy() {
   await exigirSesion();
   const repo = repositorio();
-  const [clientes, solicitudes] = await Promise.all([repo.listarClientes(), repo.listarSolicitudes()]);
+  const [clientes, solicitudes, todas, seguimientos] = await Promise.all([
+    repo.listarClientes(),
+    repo.listarSolicitudes(),
+    repo.listarCotizaciones(),
+    repo.listarSeguimientos(),
+  ]);
   const ahora = new Date();
+  const hoy = diaLocal(ahora);
   const r = resumenHoy(solicitudes, clientes, ahora);
+  const ag = agenda(seguimientos, ahora);
+  const contactar = [...ag.vencidos, ...ag.deHoy];
+  const cots = vigentes(todas);
+  const porEnviar = cots.filter((c) => c.estado === "Borrador");
+  const vencidas = cots.filter((c) => pasoLaValidez(c, ahora));
+  const esperando = cots.filter((c) => ESTADOS_ESPERANDO.includes(c.estado));
   const porId = new Map(clientes.map((c) => [c.id, c]));
   const h = horaLocal(ahora);
   const kpis = [
     { texto: "Solicitudes nuevas", valor: r.nuevas.length, nota: "sin responder", href: "/panel/solicitudes?estado=Nueva", tono: "text-wasi-deep" },
-    { texto: "Solicitudes abiertas", valor: r.abiertas, nota: "en curso", href: "/panel/solicitudes", tono: "" },
-    { texto: "Recibidas en 7 días", valor: r.semana, nota: "todos los canales", href: "/panel/solicitudes?estado=Todas", tono: "" },
-    { texto: "Clientes", valor: r.clientes, nota: "activos", href: "/panel/clientes", tono: "" },
+    {
+      texto: "Contactar hoy",
+      valor: contactar.length,
+      nota: ag.vencidos.length ? `${ag.vencidos.length} atrasados` : "seguimientos",
+      href: "/panel/agenda",
+      tono: ag.vencidos.length ? "text-wasi-deep" : "",
+    },
+    { texto: "Cotizaciones", valor: esperando.length, nota: "esperando respuesta", href: "/panel/cotizaciones", tono: "" },
+    { texto: "Solicitudes abiertas", valor: r.abiertas, nota: `${r.semana} recibidas en 7 días`, href: "/panel/solicitudes", tono: "" },
   ];
   return (
     <>
@@ -56,6 +75,24 @@ async function Hoy() {
         ))}
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
+        <Tarjeta titulo="Contactar hoy" extra={contactar.length} className="lg:col-span-2">
+          {contactar.length ? (
+            <ul className="divide-y divide-line">
+              {contactar.map((s) => (
+                <FilaSeguimiento key={s.id} s={s} hoy={hoy} cliente={porId.get(s.clienteId)} />
+              ))}
+            </ul>
+          ) : (
+            <Vacio>
+              Nada pendiente para hoy.{" "}
+              {ag.proximos[0] && (
+                <Link href="/panel/agenda" className="font-semibold text-casa underline-offset-2 hover:underline">
+                  Ver próximos seguimientos
+                </Link>
+              )}
+            </Vacio>
+          )}
+        </Tarjeta>
         <Tarjeta titulo="Solicitudes sin responder" extra={r.nuevas.length}>
           {r.nuevas.length ? (
             <ul>
@@ -75,6 +112,20 @@ async function Hoy() {
                 No se puede comprobar si el cliente ya existe: revisa la ficha antes de responder.
               </Aviso>
             </div>
+          )}
+        </Tarjeta>
+        <Tarjeta titulo="Cotizaciones que piden acción" extra={porEnviar.length + vencidas.length}>
+          {porEnviar.length + vencidas.length ? (
+            <ul>
+              {porEnviar.map((c) => (
+                <FilaCotizacion key={c.id} c={c} cliente={porId.get(c.clienteId)} />
+              ))}
+              {vencidas.map((c) => (
+                <FilaCotizacion key={c.id} c={c} cliente={porId.get(c.clienteId)} vencio />
+              ))}
+            </ul>
+          ) : (
+            <Vacio>No hay borradores por enviar ni cotizaciones vencidas.</Vacio>
           )}
         </Tarjeta>
         <Tarjeta titulo="Visitas agendadas" extra={r.visitas.length}>

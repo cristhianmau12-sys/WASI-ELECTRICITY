@@ -23,3 +23,20 @@ export function fRelativa(iso: string, ahora = new Date()): string {
   if (dias > 1 && dias < 30) return `Hace ${dias} días`;
   return fFecha(iso);
 }
+
+const diaCorto = new Intl.DateTimeFormat("es-EC", { timeZone: "UTC", weekday: "short", day: "2-digit", month: "2-digit" });
+
+/** Día "AAAA-MM-DD" (sin hora) → "jue., 18/12". */
+export const fDia = (dia: string) => (/^\d{4}-\d{2}-\d{2}$/.test(dia) ? diaCorto.format(new Date(`${dia}T12:00:00Z`)) : "");
+
+/** Día "AAAA-MM-DD" respecto de hoy (también "AAAA-MM-DD"): "Hoy", "Mañana", "Hace 2 días", "En 5 días"… */
+export function fDiaRelativo(dia: string, hoy: string): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dia)) return "";
+  const n = Math.round((Date.parse(dia) - Date.parse(hoy)) / 864e5);
+  if (n === 0) return "Hoy";
+  if (n === 1) return "Mañana";
+  if (n === -1) return "Ayer";
+  if (n < 0) return `Hace ${-n} días`;
+  if (n < 7) return `En ${n} días`;
+  return fDia(dia);
+}

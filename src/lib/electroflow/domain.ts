@@ -1,5 +1,5 @@
 /**
- * ElectroFlow: reglas del negocio (clientes y solicitudes).
+ * ElectroFlow: reglas del negocio (clientes, solicitudes, cotizaciones y seguimientos).
  *
  * Funciones puras y una interfaz de repositorio, sin dependencias de Next,
  * del navegador ni de Google. Las usan el panel (/panel), el registro de la
@@ -117,7 +117,7 @@ export type Solicitud = {
 
 export type Evento = {
   fecha: string;
-  entidad: "cliente" | "solicitud";
+  entidad: "cliente" | "solicitud" | "cotizacion" | "seguimiento";
   id: string;
   accion: string; // texto legible: "Estado: Nueva → En revisión"
   usuario: string;
@@ -128,11 +128,22 @@ export interface Repositorio {
   listarClientes(): Promise<Cliente[]>;
   listarSolicitudes(): Promise<Solicitud[]>;
   historial(ids: string[]): Promise<Evento[]>;
-  /** Siguiente número correlativo para el prefijo (CLI). Debe ser atómico en el adaptador. */
-  siguienteNumero(prefijo: "CLI"): Promise<number>;
+  /**
+   * Siguiente número correlativo para el prefijo: "CLI", "SEG" o "COT2026" (uno por año).
+   * Debe ser atómico en el adaptador.
+   */
+  siguienteNumero(prefijo: string): Promise<number>;
   guardarCliente(c: Cliente, nuevo: boolean): Promise<void>;
   guardarSolicitud(s: Solicitud, nueva: boolean): Promise<void>;
   registrar(e: Evento): Promise<void>;
+  /** Todas las versiones, con sus ítems. */
+  listarCotizaciones(): Promise<Cotizacion[]>;
+  /** Guarda la versión (id + version) y reemplaza sus ítems. */
+  guardarCotizacion(c: Cotizacion, nueva: boolean): Promise<void>;
+  listarSeguimientos(): Promise<Seguimiento[]>;
+  guardarSeguimiento(s: Seguimiento, nuevo: boolean): Promise<void>;
+  /** Valores de la pestaña Config; lo que falte se completa con CONFIG_PREDETERMINADA. */
+  leerConfig(): Promise<Partial<Config>>;
 }
 
 // --- Limpieza y validación ---------------------------------------------------
@@ -464,4 +475,668 @@ export function buscarSolicitudes(solicitudes: Solicitud[], clientes: Cliente[],
       return [s.codigo, s.tipo, s.descripcion, c?.nombre, c?.comunidad, c?.telefono].join(" ").toLowerCase().includes(t);
     })
     .sort((a, b) => b.recibida.localeCompare(a.recibida));
+}
+
+// =================================================================================
+// Fase 4: cotizaciones, ítems, seguimientos y "Sigue tu pedido"
+// =================================================================================
+
+// --- Configuración -------------------------------------------------------------
+
+export type Config = {
+  /** IVA en porcentaje (15 = 15 %). Hasta 2 decimales. */
+  ivaPct: number;
+  /** Validez por defecto de una cotización, en días. */
+  validezDias: number;
+  /** Días después de enviar una cotización para el seguimiento sugerido. */
+  diasSeguimiento: number;
+  /** Condiciones por defecto (forma de pago, entrega). Vacío hasta que el dueño las escriba. */
+  condiciones: string;
+};
+
+/** IVA general de Ecuador: 15 %. El resto, valores iniciales que el dueño puede cambiar en la hoja. */
+export const CONFIG_PREDETERMINADA: Config = { ivaPct: 15, validezDias: 15, diasSeguimiento: 3, condiciones: "" };
+
+export function configEfectiva(parcial: Partial<Config>): Config {
+  const n = (v: unknown, min: number, max: number, def: number) => {
+    const x = typeof v === "number" ? v : Number(String(v ?? "").replace(",", "."));
+    return Number.isFinite(x) && x >= min && x <= max && String(v ?? "").trim() !== "" ? x : def;
+  };
+  const d = CONFIG_PREDETERMINADA;
+  return {
+    ivaPct: n(parcial.ivaPct, 0, 100, d.ivaPct),
+    validezDias: Math.round(n(parcial.validezDias, 1, 90, d.validezDias)),
+    diasSeguimiento: Math.round(n(parcial.diasSeguimiento, 1, 60, d.diasSeguimiento)),
+    condiciones: limpiar(parcial.condiciones ?? d.condiciones, 1500, true),
+  };
+}
+
+// --- Fechas locales (Ecuador) ---------------------------------------------------
+
+export const ZONA = "America/Guayaquil";
+
+/** "AAAA-MM-DD" del día en Ecuador para ese instante. */
+export function diaLocal(fecha: Date): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: ZONA, year: "numeric", month: "2-digit", day: "2-digit" }).format(fecha);
+}
+
+/** Suma días a una fecha "AAAA-MM-DD" (calendario, sin horas). */
+export function sumarDias(dia: string, n: number): string {
+  const [a, m, d] = dia.split("-").map(Number);
+  const f = new Date(Date.UTC(a, m - 1, d + n));
+  return f.toISOString().slice(0, 10);
+}
+
+const esDia = (v: unknown): v is string => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
+
+// --- Dinero -----------------------------------------------------------------------
+
+/**
+ * Montos siempre en centavos enteros: nunca se suman decimales.
+ * Acepta "125", "125.5", "125,50" y "$ 1.234,56" / "1,234.56" (el último separador
+ * con 1 o 2 dígitos es el decimal). Devuelve null si no es un monto válido.
+ */
+export function aCentavos(v: unknown): number | null {
+  if (typeof v === "number") return Number.isFinite(v) && v >= 0 ? Math.round(v * 100) : null;
+  if (typeof v !== "string") return null;
+  let t = v.replace(/[\s$]/g, "");
+  if (!t) return null;
+  const m = t.match(/^(.*?)([.,](\d{1,2}))?$/);
+  if (!m) return null;
+  const entero = m[1].replace(/[.,](?=\d{3}(?:[.,]|$))/g, "");
+  if (!/^\d+$/.test(entero || "0") || entero.length > 9) return null;
+  t = `${entero || "0"}.${(m[3] ?? "0").padEnd(2, "0")}`;
+  const [e, d] = t.split(".");
+  return Number(e) * 100 + Number(d);
+}
+
+/** Cantidad con hasta 2 decimales (metros de cable), como centésimas enteras. */
+export function aCentesimas(v: unknown): number | null {
+  const s = typeof v === "number" ? String(v) : typeof v === "string" ? v.trim().replace(",", ".") : "";
+  if (!/^\d{1,6}(\.\d{1,2})?$/.test(s)) return null;
+  const [e, d = ""] = s.split(".");
+  const n = Number(e) * 100 + Number(d.padEnd(2, "0"));
+  return n > 0 ? n : null;
+}
+
+/** División entera con redondeo de la mitad hacia arriba (montos positivos). */
+const dividirRedondeando = (a: number, b: number) => Math.floor((a + b / 2) / b);
+
+/** cantidad × precio, redondeado al centavo. */
+export const totalLinea = (cantidadCentesimas: number, precioCent: number) => dividirRedondeando(cantidadCentesimas * precioCent, 100);
+
+export function calcularTotales(items: Pick<ItemCotizacion, "cantidad" | "precioUnit">[], descuento: number, ivaPct: number) {
+  const lineas = items.map((i) => totalLinea(Math.round(i.cantidad * 100), i.precioUnit));
+  const subtotal = lineas.reduce((a, b) => a + b, 0);
+  const base = Math.max(0, subtotal - descuento);
+  const iva = dividirRedondeando(base * Math.round(ivaPct * 100), 10000);
+  return { lineas, subtotal, base, iva, total: base + iva };
+}
+
+/** 12550 → "$ 125,50" (dólares, formato de Ecuador). */
+export function fDinero(cent: number): string {
+  const s = new Intl.NumberFormat("es-EC", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(cent / 100);
+  return `$ ${s}`;
+}
+
+// --- Cotizaciones -------------------------------------------------------------------
+
+export const ITEM_TIPOS = ["Producto", "Mano de obra", "Traslado", "Otro"] as const;
+export const UNIDADES = ["u", "m", "rollo", "caja", "global", "día"] as const;
+export const COTIZACION_ESTADOS = ["Borrador", "Enviada", "En negociación", "Aceptada", "Rechazada", "Vencida"] as const;
+export const MOTIVOS_RECHAZO = ["Precio", "Eligió otro proveedor", "Pospuso la compra", "Sin respuesta", "Otro"] as const;
+
+export type ItemTipo = (typeof ITEM_TIPOS)[number];
+export type Unidad = (typeof UNIDADES)[number];
+export type CotizacionEstado = (typeof COTIZACION_ESTADOS)[number];
+export type MotivoRechazo = (typeof MOTIVOS_RECHAZO)[number];
+
+export const COTIZACION_TRANSICIONES: Record<CotizacionEstado, readonly CotizacionEstado[]> = {
+  Borrador: ["Enviada"],
+  Enviada: ["En negociación", "Aceptada", "Rechazada", "Vencida"],
+  "En negociación": ["Aceptada", "Rechazada", "Vencida"],
+  Aceptada: [],
+  Rechazada: [],
+  Vencida: ["Enviada"],
+};
+/** Estados en los que "Editar" crea una versión nueva (lo enviado no se toca). */
+export const ESTADOS_CON_VERSION: readonly CotizacionEstado[] = ["Enviada", "En negociación", "Vencida"];
+/** Esperan respuesta del cliente. */
+export const ESTADOS_ESPERANDO: readonly CotizacionEstado[] = ["Enviada", "En negociación"];
+
+export type ItemCotizacion = {
+  orden: number;
+  tipo: ItemTipo;
+  descripcion: string;
+  marca: string;
+  /** Con hasta 2 decimales (2.5 m). */
+  cantidad: number;
+  unidad: Unidad;
+  /** Centavos. */
+  precioUnit: number;
+  /** Centavos, calculado. */
+  total: number;
+};
+
+export type Cotizacion = {
+  id: string; // COT-2026-001
+  version: number;
+  solicitudCodigo: string;
+  clienteId: string;
+  titulo: string;
+  items: ItemCotizacion[];
+  subtotal: number; // centavos, calculado
+  descuento: number;
+  ivaPct: number;
+  iva: number;
+  total: number;
+  validezDias: number;
+  condiciones: string;
+  estado: CotizacionEstado;
+  motivoRechazo: MotivoRechazo | "";
+  creada: string;
+  enviada: string;
+  respondida: string;
+  /** Si hay una versión posterior: cuándo se reemplazó. Las listas muestran solo la vigente. */
+  reemplazada: string;
+  actualizado: string;
+};
+
+export const idCotizacion = (anio: number, n: number) => `COT-${anio}-${String(n).padStart(3, "0")}`;
+export const claveCotizacion = (c: Pick<Cotizacion, "id" | "version">) => `${c.id} v${c.version}`;
+
+export type CotizacionEntrada = Pick<Cotizacion, "titulo" | "descuento" | "ivaPct" | "validezDias" | "condiciones"> & {
+  items: Omit<ItemCotizacion, "total">[];
+};
+
+/**
+ * Valida lo que manda el editor. `raw.items` es una lista de filas; las filas
+ * completamente vacías se ignoran. Los totales los calcula siempre el servidor.
+ * Errores por fila: "item.0.descripcion", "item.2.precio", etc.
+ */
+export function validarCotizacion(raw: Record<string, unknown>, config: Config): Ok<CotizacionEntrada> | Falla<string> {
+  const e: Record<string, string> = {};
+  const titulo = limpiar(raw.titulo, 120);
+  if (titulo.length < 3) e.titulo = "Escribe un título (por ejemplo, «Sistema solar aislado 1,2 kWp»).";
+  const descuento = String(raw.descuento ?? "").trim() ? aCentavos(raw.descuento) : 0;
+  if (descuento === null) e.descuento = "Revisa el descuento.";
+  const ivaTxt = String(raw.ivaPct ?? "").trim().replace(",", ".");
+  const ivaPct = ivaTxt === "" ? config.ivaPct : /^\d{1,2}(\.\d{1,2})?$/.test(ivaTxt) ? Number(ivaTxt) : NaN;
+  if (!Number.isFinite(ivaPct) || ivaPct > 100) e.ivaPct = "Revisa el IVA (por ejemplo, 15).";
+  const valTxt = String(raw.validezDias ?? "").trim();
+  const validezDias = valTxt === "" ? config.validezDias : /^\d{1,2}$/.test(valTxt) ? Number(valTxt) : NaN;
+  if (!(validezDias >= 1 && validezDias <= 90)) e.validezDias = "La validez va de 1 a 90 días.";
+
+  const filas = Array.isArray(raw.items) ? (raw.items as Record<string, unknown>[]) : [];
+  const items: Omit<ItemCotizacion, "total">[] = [];
+  filas.slice(0, 60).forEach((f, i) => {
+    const vacia = ["descripcion", "marca", "cantidad", "precio"].every((k) => !String(f?.[k] ?? "").trim());
+    if (vacia) return;
+    const descripcion = limpiar(f.descripcion, 200);
+    const cantidad = aCentesimas(f.cantidad);
+    const precio = aCentavos(f.precio);
+    if (descripcion.length < 2) e[`item.${i}.descripcion`] = "Describe el ítem.";
+    if (cantidad === null) e[`item.${i}.cantidad`] = "Cantidad mayor que 0, hasta 2 decimales.";
+    if (precio === null) e[`item.${i}.precio`] = "Revisa el precio.";
+    items.push({
+      orden: items.length + 1,
+      tipo: incluido(ITEM_TIPOS, f.tipo) ? f.tipo : "Producto",
+      descripcion,
+      marca: limpiar(f.marca, 60),
+      cantidad: (cantidad ?? 0) / 100,
+      unidad: incluido(UNIDADES, f.unidad) ? f.unidad : "u",
+      precioUnit: precio ?? 0,
+    });
+  });
+  if (filas.length > 60) e.items = "Máximo 60 ítems por cotización.";
+  if (descuento !== null && !e.descuento) {
+    const { subtotal } = calcularTotales(items, 0, 0);
+    if (descuento > subtotal) e.descuento = "El descuento no puede ser mayor que el subtotal.";
+  }
+  if (Object.keys(e).length) return { ok: false, errores: e };
+  return {
+    ok: true,
+    valor: { titulo, descuento: descuento ?? 0, ivaPct, validezDias, condiciones: limpiar(raw.condiciones, 1500, true), items },
+  };
+}
+
+/** Aplica los datos validados y recalcula todos los montos. */
+function conTotales(base: Cotizacion, v: CotizacionEntrada): Cotizacion {
+  const t = calcularTotales(v.items, v.descuento, v.ivaPct);
+  return {
+    ...base,
+    titulo: v.titulo,
+    condiciones: v.condiciones,
+    validezDias: v.validezDias,
+    ivaPct: v.ivaPct,
+    descuento: v.descuento,
+    items: v.items.map((it, i) => ({ ...it, orden: i + 1, total: t.lineas[i] })),
+    subtotal: t.subtotal,
+    iva: t.iva,
+    total: t.total,
+  };
+}
+
+/** Versión vigente de cada cotización (la de número más alto). */
+export function vigentes(cots: Cotizacion[]): Cotizacion[] {
+  const m = new Map<string, Cotizacion>();
+  for (const c of cots) if (!m.has(c.id) || m.get(c.id)!.version < c.version) m.set(c.id, c);
+  return [...m.values()];
+}
+
+async function vigente(repo: Repositorio, id: string): Promise<Cotizacion> {
+  const c = vigentes((await repo.listarCotizaciones()).filter((x) => x.id === id))[0];
+  if (!c) throw new ErrorNegocio("La cotización no existe.");
+  return c;
+}
+
+/** Fecha (día local) hasta la que vale una cotización enviada, o "" si no se envió. */
+export function venceEl(c: Pick<Cotizacion, "enviada" | "validezDias">): string {
+  return c.enviada ? sumarDias(diaLocal(new Date(c.enviada)), c.validezDias) : "";
+}
+
+/** Enviada o en negociación y pasada su validez: el panel propone marcarla vencida. */
+export function pasoLaValidez(c: Cotizacion, ahora: Date): boolean {
+  return ESTADOS_ESPERANDO.includes(c.estado) && !!c.enviada && venceEl(c) < diaLocal(ahora);
+}
+
+export async function crearCotizacion(ctx: Contexto, solicitudCodigo: string, raw: Record<string, unknown>): Promise<Cotizacion> {
+  const s = (await ctx.repo.listarSolicitudes()).find((x) => x.codigo === solicitudCodigo);
+  if (!s) throw new ErrorNegocio("La solicitud no existe.");
+  if (s.estado === "Perdida" || s.estado === "Descartada") throw new ErrorNegocio(`La solicitud está ${s.estado.toLowerCase()}: reábrela antes de cotizar.`);
+  const config = configEfectiva(await ctx.repo.leerConfig());
+  const v = validarCotizacion(raw, config);
+  if (!v.ok) throw new ErrorNegocio("Revisa los datos marcados.", v.errores as Record<string, string>);
+  const ahoraD = ctx.ahora?.() ?? new Date();
+  const ahora = ahoraD.toISOString();
+  const anio = Number(diaLocal(ahoraD).slice(0, 4));
+  const vacia: Cotizacion = {
+    id: idCotizacion(anio, await ctx.repo.siguienteNumero(`COT${anio}`)),
+    version: 1,
+    solicitudCodigo,
+    clienteId: s.clienteId,
+    titulo: "",
+    items: [],
+    subtotal: 0,
+    descuento: 0,
+    ivaPct: config.ivaPct,
+    iva: 0,
+    total: 0,
+    validezDias: config.validezDias,
+    condiciones: "",
+    estado: "Borrador",
+    motivoRechazo: "",
+    creada: ahora,
+    enviada: "",
+    respondida: "",
+    reemplazada: "",
+    actualizado: ahora,
+  };
+  const c = conTotales(vacia, v.valor);
+  await ctx.repo.guardarCotizacion(c, true);
+  await ctx.repo.registrar({ fecha: ahora, entidad: "cotizacion", id: c.id, accion: `Cotización creada (borrador) · ${fDinero(c.total)}`, usuario: ctx.usuario });
+  await ctx.repo.registrar({ fecha: ahora, entidad: "solicitud", id: solicitudCodigo, accion: `Cotización ${c.id} creada`, usuario: ctx.usuario });
+  return c;
+}
+
+/**
+ * Editar: un borrador se corrige en el lugar. Una cotización ya enviada no se
+ * toca: se crea la versión siguiente en borrador y la anterior queda como
+ * registro de lo que vio el cliente.
+ */
+export async function editarCotizacion(ctx: Contexto, id: string, raw: Record<string, unknown>): Promise<Cotizacion> {
+  const actual = await vigente(ctx.repo, id);
+  if (actual.estado !== "Borrador" && !ESTADOS_CON_VERSION.includes(actual.estado)) {
+    throw new ErrorNegocio(`Una cotización ${actual.estado.toLowerCase()} ya no se modifica.`);
+  }
+  const v = validarCotizacion(raw, configEfectiva(await ctx.repo.leerConfig()));
+  if (!v.ok) throw new ErrorNegocio("Revisa los datos marcados.", v.errores as Record<string, string>);
+  const ahora = ahoraIso(ctx);
+  if (actual.estado === "Borrador") {
+    const n = conTotales({ ...actual, actualizado: ahora }, v.valor);
+    await ctx.repo.guardarCotizacion(n, false);
+    await ctx.repo.registrar({ fecha: ahora, entidad: "cotizacion", id, accion: `Borrador v${n.version} editado · ${fDinero(n.total)}`, usuario: ctx.usuario });
+    return n;
+  }
+  await ctx.repo.guardarCotizacion({ ...actual, reemplazada: ahora, actualizado: ahora }, false);
+  const n = conTotales(
+    {
+      ...actual,
+      version: actual.version + 1,
+      estado: "Borrador",
+      motivoRechazo: "",
+      creada: ahora,
+      enviada: "",
+      respondida: "",
+      reemplazada: "",
+      actualizado: ahora,
+    },
+    v.valor,
+  );
+  await ctx.repo.guardarCotizacion(n, true);
+  await ctx.repo.registrar({
+    fecha: ahora,
+    entidad: "cotizacion",
+    id,
+    accion: `Versión ${n.version} creada (la v${actual.version} queda como registro) · ${fDinero(n.total)}`,
+    usuario: ctx.usuario,
+  });
+  return n;
+}
+
+/**
+ * Cambio de estado de la cotización vigente, con sus efectos:
+ * - Enviada: exige ítems y total > 0; la solicitud pasa sola a Cotizada; puede agendar el seguimiento sugerido.
+ * - Aceptada: la solicitud pasa a Ganada.
+ * - Rechazada: pide motivo.
+ * - Vencida → Enviada (renovar): la validez vuelve a contar desde hoy.
+ */
+export async function cambiarEstadoCotizacion(
+  ctx: Contexto,
+  id: string,
+  to: unknown,
+  opciones: { motivo?: unknown; agendarSeguimiento?: boolean } = {},
+): Promise<{ cotizacion: Cotizacion; seguimiento?: Seguimiento }> {
+  const c = await vigente(ctx.repo, id);
+  if (!incluido(COTIZACION_ESTADOS, to) || !COTIZACION_TRANSICIONES[c.estado].includes(to)) {
+    throw new ErrorNegocio(`No se puede pasar de ${c.estado} a ${String(to)}.`);
+  }
+  if (to === "Enviada" && (!c.items.length || c.total <= 0)) throw new ErrorNegocio("Para enviarla, agrega al menos un ítem con precio.");
+  if (to === "Rechazada" && !incluido(MOTIVOS_RECHAZO, opciones.motivo)) {
+    throw new ErrorNegocio("Elige el motivo del rechazo.", { motivo: "Elige el motivo del rechazo." });
+  }
+  const ahora = ahoraIso(ctx);
+  const n: Cotizacion = {
+    ...c,
+    estado: to,
+    enviada: to === "Enviada" ? ahora : c.enviada,
+    respondida: to === "Aceptada" || to === "Rechazada" ? ahora : c.respondida,
+    motivoRechazo: to === "Rechazada" ? (opciones.motivo as MotivoRechazo) : c.motivoRechazo,
+    actualizado: ahora,
+  };
+  await ctx.repo.guardarCotizacion(n, false);
+  await ctx.repo.registrar({
+    fecha: ahora,
+    entidad: "cotizacion",
+    id,
+    accion: `v${n.version}: ${c.estado} → ${to}${to === "Rechazada" ? ` (${n.motivoRechazo})` : ""}${c.estado === "Vencida" ? " (renovada)" : ""}`,
+    usuario: ctx.usuario,
+  });
+
+  // Efectos sobre la solicitud: son hechos (se envió, se aceptó), no decisiones.
+  const s = (await ctx.repo.listarSolicitudes()).find((x) => x.codigo === c.solicitudCodigo);
+  if (s) {
+    const destino: SolicitudEstado | null =
+      to === "Enviada" && ["Nueva", "En revisión", "Visita agendada"].includes(s.estado)
+        ? "Cotizada"
+        : to === "Aceptada" && s.estado !== "Ganada"
+          ? "Ganada"
+          : null;
+    if (destino) {
+      await ctx.repo.guardarSolicitud(
+        { ...s, estado: destino, motivoCierre: "", primeraRespuesta: s.primeraRespuesta || ahora, actualizado: ahora },
+        false,
+      );
+      await ctx.repo.registrar({
+        fecha: ahora,
+        entidad: "solicitud",
+        id: s.codigo,
+        accion: `Estado: ${s.estado} → ${destino} (cotización ${id} ${to.toLowerCase()})`,
+        usuario: ctx.usuario,
+      });
+    }
+  }
+
+  // Los recordatorios automáticos de "¿recibió la cotización?" pierden sentido cuando el cliente
+  // ya respondió o cuando se envía una versión nueva con su propio recordatorio.
+  // Los que agendó el dueño a mano no se tocan.
+  if ((to === "Enviada" && opciones.agendarSeguimiento) || to === "Aceptada" || to === "Rechazada") {
+    const viejos = (await ctx.repo.listarSeguimientos()).filter((x) => x.sobre === id && x.origen === "Sugerido" && seguimientoAbierto(x));
+    const porque = to === "Enviada" ? `se envió la versión ${n.version}` : `la cotización fue ${to.toLowerCase()}`;
+    for (const x of viejos) {
+      await ctx.repo.guardarSeguimiento({ ...x, estado: "Cancelado", resultado: `Ya no hace falta: ${porque}.`, cerrado: ahora, actualizado: ahora }, false);
+      await ctx.repo.registrar({ fecha: ahora, entidad: "seguimiento", id: x.id, accion: `Cancelado automáticamente: ${porque}`, usuario: ctx.usuario });
+    }
+  }
+
+  let seguimiento: Seguimiento | undefined;
+  if (to === "Enviada" && opciones.agendarSeguimiento) {
+    const config = configEfectiva(await ctx.repo.leerConfig());
+    seguimiento = await crearSeguimiento(
+      ctx,
+      {
+        sobre: id,
+        fecha: sumarDias(diaLocal(new Date(ahora)), config.diasSeguimiento),
+        motivo: "Confirmar cotización",
+        medio: "WhatsApp",
+        detalle: `¿Recibió la cotización ${id} v${n.version}? ¿Tiene dudas?`,
+      },
+      "Sugerido",
+    );
+  }
+  return { cotizacion: n, seguimiento };
+}
+
+/** Texto para enviar por WhatsApp al cliente (el dueño lo revisa antes de mandar). */
+export function mensajeCotizacion(c: Cotizacion, cliente: Pick<Cliente, "nombre">, negocio: string, enlaceSeguimiento?: string): string {
+  const lineas = c.items.map((i) => {
+    const cant = String(i.cantidad).replace(".", ",");
+    return `• ${cant} ${i.unidad} ${i.descripcion}${i.marca ? ` (${i.marca})` : ""}: ${fDinero(i.total)}`;
+  });
+  const partes = [
+    `Hola ${cliente.nombre.split(" ")[0]}, te enviamos la cotización ${c.id}${c.version > 1 ? ` (versión ${c.version})` : ""} de ${negocio}:`,
+    `*${c.titulo}*`,
+    "",
+    ...lineas,
+    "",
+    `Subtotal: ${fDinero(c.subtotal)}`,
+    ...(c.descuento ? [`Descuento: −${fDinero(c.descuento)}`] : []),
+    `IVA ${String(c.ivaPct).replace(".", ",")} %: ${fDinero(c.iva)}`,
+    `*Total: ${fDinero(c.total)}*`,
+    "",
+    `Válida por ${c.validezDias} días${c.enviada ? `, hasta el ${venceEl(c).split("-").reverse().join("/")}` : ""}.`,
+    ...(c.condiciones ? ["", c.condiciones] : []),
+    ...(enlaceSeguimiento ? ["", `Puedes ver el estado de tu pedido (código ${c.solicitudCodigo}) en ${enlaceSeguimiento}`] : []),
+  ];
+  return partes.join("\n");
+}
+
+// --- Seguimientos ---------------------------------------------------------------
+
+export const SEGUIMIENTO_MOTIVOS = [
+  "Confirmar cotización",
+  "Pedir datos faltantes",
+  "Coordinar visita",
+  "Avisar llegada de material",
+  "Postventa",
+  "Otro",
+] as const;
+export const MEDIOS = ["WhatsApp", "Llamada", "Visita"] as const;
+export const SEGUIMIENTO_ESTADOS = ["Pendiente", "Pospuesto", "Hecho", "Cancelado"] as const;
+
+export type SeguimientoMotivo = (typeof SEGUIMIENTO_MOTIVOS)[number];
+export type Medio = (typeof MEDIOS)[number];
+export type SeguimientoEstado = (typeof SEGUIMIENTO_ESTADOS)[number];
+
+export type Seguimiento = {
+  id: string; // SEG-0001
+  /** De qué se trata: un cliente (CLI-…), una solicitud (WASI-…) o una cotización (COT-…). */
+  sobre: string;
+  clienteId: string;
+  /** Día en que hay que contactar, "AAAA-MM-DD" (hora de Ecuador). */
+  fecha: string;
+  motivo: SeguimientoMotivo;
+  detalle: string;
+  medio: Medio;
+  estado: SeguimientoEstado;
+  resultado: string;
+  origen: "Manual" | "Sugerido";
+  creado: string;
+  cerrado: string;
+  actualizado: string;
+};
+
+export const idSeguimiento = (n: number) => `SEG-${String(n).padStart(4, "0")}`;
+/** Pendiente o pospuesto: todavía hay que hacerlo. */
+export const seguimientoAbierto = (s: Pick<Seguimiento, "estado">) => s.estado === "Pendiente" || s.estado === "Pospuesto";
+
+/** Cliente al que pertenece una referencia CLI-…, WASI-… o COT-…, o null si no existe. */
+async function clienteDe(repo: Repositorio, sobre: string): Promise<string | null> {
+  if (esIdCliente(sobre)) return (await repo.listarClientes()).some((c) => c.id === sobre) ? sobre : null;
+  if (/^WASI-/.test(sobre)) return (await repo.listarSolicitudes()).find((s) => s.codigo === sobre)?.clienteId ?? null;
+  if (/^COT-/.test(sobre)) return (await repo.listarCotizaciones()).find((c) => c.id === sobre)?.clienteId ?? null;
+  return null;
+}
+
+export async function crearSeguimiento(ctx: Contexto, raw: Record<string, unknown>, origen: "Manual" | "Sugerido" = "Manual"): Promise<Seguimiento> {
+  const e: Record<string, string> = {};
+  const sobre = limpiar(raw.sobre, 20);
+  const clienteId = await clienteDe(ctx.repo, sobre);
+  if (!clienteId) e.sobre = "No se encontró el cliente, la solicitud o la cotización.";
+  const hoy = diaLocal(ctx.ahora?.() ?? new Date());
+  if (!esDia(raw.fecha)) e.fecha = "Elige la fecha.";
+  else if (raw.fecha < hoy) e.fecha = "La fecha no puede ser anterior a hoy.";
+  if (!incluido(SEGUIMIENTO_MOTIVOS, raw.motivo)) e.motivo = "Elige el motivo.";
+  if (!incluido(MEDIOS, raw.medio)) e.medio = "Elige cómo vas a contactar.";
+  if (Object.keys(e).length) throw new ErrorNegocio("Revisa los datos marcados.", e);
+  const ahora = ahoraIso(ctx);
+  const s: Seguimiento = {
+    id: idSeguimiento(await ctx.repo.siguienteNumero("SEG")),
+    sobre,
+    clienteId: clienteId!,
+    fecha: raw.fecha as string,
+    motivo: raw.motivo as SeguimientoMotivo,
+    detalle: limpiar(raw.detalle, 300),
+    medio: raw.medio as Medio,
+    estado: "Pendiente",
+    resultado: "",
+    origen,
+    creado: ahora,
+    cerrado: "",
+    actualizado: ahora,
+  };
+  await ctx.repo.guardarSeguimiento(s, true);
+  const fechaLegible = s.fecha.split("-").reverse().join("/");
+  await ctx.repo.registrar({
+    fecha: ahora,
+    entidad: "seguimiento",
+    id: s.id,
+    accion: `Seguimiento ${origen === "Sugerido" ? "sugerido aceptado" : "agendado"}: ${s.motivo} el ${fechaLegible}`,
+    usuario: ctx.usuario,
+  });
+  await ctx.repo.registrar({ fecha: ahora, entidad: s.sobre.startsWith("COT-") ? "cotizacion" : s.sobre.startsWith("WASI-") ? "solicitud" : "cliente", id: s.sobre, accion: `Seguimiento ${s.id} para el ${fechaLegible} (${s.motivo})`, usuario: ctx.usuario });
+  return s;
+}
+
+/**
+ * Cerrar o mover un seguimiento abierto.
+ * - Hecho: pide el resultado (qué respondió el cliente).
+ * - Pospuesto: pide la nueva fecha; sigue en la agenda con esa fecha.
+ * - Cancelado: sale de la agenda.
+ */
+export async function resolverSeguimiento(ctx: Contexto, id: string, accion: unknown, raw: Record<string, unknown> = {}): Promise<Seguimiento> {
+  const s = (await ctx.repo.listarSeguimientos()).find((x) => x.id === id);
+  if (!s) throw new ErrorNegocio("El seguimiento no existe.");
+  if (!seguimientoAbierto(s)) throw new ErrorNegocio(`Este seguimiento ya está ${s.estado.toLowerCase()}.`);
+  const ahora = ahoraIso(ctx);
+  const hoy = diaLocal(ctx.ahora?.() ?? new Date());
+  let n: Seguimiento;
+  let texto: string;
+  if (accion === "Hecho") {
+    const resultado = limpiar(raw.resultado, 500, true);
+    if (resultado.length < 2) throw new ErrorNegocio("Anota qué respondió el cliente.", { resultado: "Anota qué respondió el cliente." });
+    n = { ...s, estado: "Hecho", resultado, cerrado: ahora, actualizado: ahora };
+    texto = `Hecho: ${resultado}`;
+  } else if (accion === "Pospuesto") {
+    if (!esDia(raw.fecha) || raw.fecha < hoy) throw new ErrorNegocio("Elige una fecha de hoy en adelante.", { fecha: "Elige una fecha de hoy en adelante." });
+    n = { ...s, estado: "Pospuesto", fecha: raw.fecha, actualizado: ahora };
+    texto = `Pospuesto del ${s.fecha.split("-").reverse().join("/")} al ${raw.fecha.split("-").reverse().join("/")}`;
+  } else if (accion === "Cancelado") {
+    n = { ...s, estado: "Cancelado", cerrado: ahora, actualizado: ahora };
+    texto = "Cancelado";
+  } else {
+    throw new ErrorNegocio("Acción no válida.");
+  }
+  await ctx.repo.guardarSeguimiento(n, false);
+  await ctx.repo.registrar({ fecha: ahora, entidad: "seguimiento", id, accion: texto, usuario: ctx.usuario });
+  return n;
+}
+
+/** Agenda del día: vencidos, de hoy, próximos y los últimos realizados. */
+export function agenda(seguimientos: Seguimiento[], ahora: Date) {
+  const hoy = diaLocal(ahora);
+  const abiertos = seguimientos.filter(seguimientoAbierto).sort((a, b) => a.fecha.localeCompare(b.fecha) || a.id.localeCompare(b.id));
+  return {
+    hoy: hoy,
+    vencidos: abiertos.filter((s) => s.fecha < hoy),
+    deHoy: abiertos.filter((s) => s.fecha === hoy),
+    proximos: abiertos.filter((s) => s.fecha > hoy),
+    realizados: seguimientos
+      .filter((s) => s.estado === "Hecho")
+      .sort((a, b) => b.cerrado.localeCompare(a.cerrado))
+      .slice(0, 10),
+  };
+}
+
+// --- "Sigue tu pedido" (página pública) -------------------------------------------
+
+/** Pasos que ve el cliente. Nunca nombres, teléfonos ni precios. */
+export const PASOS_PUBLICOS = ["Recibido", "En revisión", "Cotización enviada", "Aceptado"] as const;
+export type PasoPublico = (typeof PASOS_PUBLICOS)[number];
+
+export type PedidoPublico = {
+  codigo: string;
+  tipo: SolicitudTipo;
+  recibido: string; // día local AAAA-MM-DD
+  paso: PasoPublico;
+  cerrado: boolean;
+  visita: boolean;
+  cotizacion: null | { id: string; version: number; estado: "Por enviar" | "Enviada" | "Aceptada" | "No aceptada" | "Vencida"; venceEl: string };
+};
+
+const CODIGO = /^WASI-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{5}$/;
+
+/**
+ * Consulta de un cliente con su código y los últimos 4 dígitos de su teléfono.
+ * Devuelve null si no coincide (sin decir qué parte falló).
+ */
+export async function consultarPedido(repo: Repositorio, codigoRaw: unknown, digitosRaw: unknown): Promise<PedidoPublico | null> {
+  const codigo = String(codigoRaw ?? "").trim().toUpperCase().replace(/\s+/g, "").replace(/^WASI(?!-)/, "WASI-");
+  const digitos = String(digitosRaw ?? "").replace(/\D/g, "");
+  if (!CODIGO.test(codigo) || digitos.length !== 4) return null;
+  const s = (await repo.listarSolicitudes()).find((x) => x.codigo === codigo);
+  if (!s) return null;
+  const c = (await repo.listarClientes()).find((x) => x.id === s.clienteId);
+  if (!c?.telefono || !c.telefono.endsWith(digitos)) return null;
+  const cots = vigentes((await repo.listarCotizaciones()).filter((x) => x.solicitudCodigo === codigo)).sort((a, b) =>
+    b.creada.localeCompare(a.creada),
+  );
+  const cot = cots.find((x) => x.estado === "Aceptada") ?? cots.find((x) => x.estado !== "Borrador") ?? cots[0];
+  const paso: PasoPublico =
+    s.estado === "Ganada" ? "Aceptado" : s.estado === "Cotizada" ? "Cotización enviada" : s.estado === "Nueva" ? "Recibido" : "En revisión";
+  return {
+    codigo,
+    tipo: s.tipo,
+    recibido: diaLocal(new Date(s.recibida)),
+    paso,
+    cerrado: s.estado === "Perdida" || s.estado === "Descartada",
+    visita: s.estado === "Visita agendada",
+    cotizacion: cot
+      ? {
+          id: cot.id,
+          version: cot.version,
+          estado:
+            cot.estado === "Borrador"
+              ? "Por enviar"
+              : cot.estado === "Aceptada"
+                ? "Aceptada"
+                : cot.estado === "Rechazada"
+                  ? "No aceptada"
+                  : cot.estado === "Vencida"
+                    ? "Vencida"
+                    : "Enviada",
+          venceEl: venceEl(cot),
+        }
+      : null,
+  };
 }

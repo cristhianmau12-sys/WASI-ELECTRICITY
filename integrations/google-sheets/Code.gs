@@ -18,6 +18,10 @@
  *        Ejecutar como: Yo.  Quién tiene acceso: Cualquier usuario.
  *      Copiar la URL que termina en /exec: es LEADS_WEBHOOK_URL del sitio.
  *
+ * Pestaña Config (la crea el script): además de los correlativos (ultimo_CLI…),
+ * el dueño puede agregar filas Clave / Valor para ajustar el panel:
+ *   iva_pct 15 · validez_dias 15 · dias_seguimiento 3 · condiciones (texto de la cotización)
+ *
  * La URL es pública, pero sin la clave SECRET no lee ni escribe nada. La clave
  * solo la conoce el servidor del sitio; nunca llega al navegador.
  *
@@ -27,7 +31,9 @@
  *   find    { sheet, column, values: [] }          → [fila] cuyo valor en column está en values
  *   insert  { sheet, row, key? }                   agrega; con key, falla si ya existe
  *   update  { sheet, row, key }                    reemplaza la fila con ese key; falla si no existe
- *   next    { key }                                siguiente número correlativo (CLI → 1, 2, 3…)
+ *   replace { sheet, column, value, rows: [] }     borra las filas con ese valor en column y agrega rows
+ *                                                  (los ítems de una cotización)
+ *   next    { key }                                siguiente número correlativo (CLI, SEG, COT2026 → 1, 2, 3…)
  *   notify  { code, kind, name, community, phone, message, source }  correo al dueño
  * Las filas son objetos { "Título de columna": valor }. Las fechas viajan como texto ISO.
  */
@@ -53,6 +59,7 @@ function doPost(e) {
       case 'find': return out_({ ok: true, data: find_(data.sheet, data.column, data.values) });
       case 'insert': return out_({ ok: true, data: withLock_(function () { return insert_(data.sheet, data.row, data.key); }) });
       case 'update': return out_({ ok: true, data: withLock_(function () { return update_(data.sheet, data.row, data.key); }) });
+      case 'replace': return out_({ ok: true, data: withLock_(function () { return replace_(data.sheet, data.column, data.value, data.rows); }) });
       case 'next': return out_({ ok: true, data: withLock_(function () { return next_(data.key); }) });
       case 'notify': notify_(data, props); return out_({ ok: true, data: null });
       default: return out_({ ok: false, error: 'action' });
@@ -117,8 +124,27 @@ function update_(name, row, key) {
   return true;
 }
 
+function replace_(name, column, value, rows) {
+  if (value === '' || value == null) throw new Error('valor');
+  var sh = must_(name);
+  var headers = headers_(sh);
+  var col = headers.indexOf(column);
+  if (col < 0) throw new Error('columna ' + column);
+  var last = sh.getLastRow();
+  if (last >= 2) {
+    var values = sh.getRange(2, col + 1, last - 1, 1).getValues();
+    // De abajo hacia arriba para que los índices no se corran al borrar.
+    for (var i = values.length - 1; i >= 0; i--) {
+      if (String(values[i][0]) === String(value)) sh.deleteRow(i + 2);
+    }
+  }
+  var list = (rows || []).slice(0, 100).map(function (r) { return toValues_(headers, r); });
+  if (list.length) sh.getRange(sh.getLastRow() + 1, 1, list.length, headers.length).setValues(list);
+  return true;
+}
+
 function next_(key) {
-  if (!/^[A-Z]{2,5}$/.test(String(key))) throw new Error('clave');
+  if (!/^[A-Z]{2,5}[0-9]{0,4}$/.test(String(key))) throw new Error('clave');
   var sh = sheet_(CONFIG, ['Clave', 'Valor']);
   var values = sh.getDataRange().getValues();
   for (var i = 1; i < values.length; i++) {

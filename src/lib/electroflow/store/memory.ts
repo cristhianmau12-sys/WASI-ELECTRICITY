@@ -5,15 +5,26 @@
  *
  * Solo `import type`: las pruebas lo cargan con Node sin compilar.
  */
-import type { Cliente, Evento, Repositorio, Solicitud } from "../domain";
+import type { Cliente, Config, Cotizacion, Evento, Repositorio, Seguimiento, Solicitud } from "../domain";
 
-export type Datos = { clientes: Cliente[]; solicitudes: Solicitud[]; historial: Evento[]; contadores: Record<string, number> };
+export type Datos = {
+  clientes: Cliente[];
+  solicitudes: Solicitud[];
+  historial: Evento[];
+  cotizaciones: Cotizacion[];
+  seguimientos: Seguimiento[];
+  config: Partial<Config>;
+  contadores: Record<string, number>;
+};
 
 export function repositorioEnMemoria(inicial?: Partial<Datos>): Repositorio & { datos: Datos } {
   const datos: Datos = {
     clientes: structuredClone(inicial?.clientes ?? []),
     solicitudes: structuredClone(inicial?.solicitudes ?? []),
     historial: structuredClone(inicial?.historial ?? []),
+    cotizaciones: structuredClone(inicial?.cotizaciones ?? []),
+    seguimientos: structuredClone(inicial?.seguimientos ?? []),
+    config: { ...(inicial?.config ?? {}) },
     contadores: { ...(inicial?.contadores ?? {}) },
   };
   const reemplazar = <T>(lista: T[], i: number, v: T, nuevo: boolean, clave: string) => {
@@ -35,10 +46,14 @@ export function repositorioEnMemoria(inicial?: Partial<Datos>): Repositorio & { 
       return structuredClone(datos.historial.filter((e) => set.has(e.id)));
     },
     async siguienteNumero(prefijo) {
-      const usado = Math.max(
-        datos.contadores[prefijo] ?? 0,
-        ...datos.clientes.map((c) => Number(c.id.slice(prefijo.length + 1)) || 0),
-      );
+      // Además del contador, mira los códigos existentes por si se cargaron datos a mano.
+      const existentes =
+        prefijo === "CLI"
+          ? datos.clientes.map((c) => c.id)
+          : prefijo === "SEG"
+            ? datos.seguimientos.map((s) => s.id)
+            : datos.cotizaciones.filter((c) => c.id.startsWith(`COT-${prefijo.slice(3)}-`)).map((c) => c.id);
+      const usado = Math.max(datos.contadores[prefijo] ?? 0, ...existentes.map((id) => Number(id.split("-").pop()) || 0));
       datos.contadores[prefijo] = usado + 1;
       return usado + 1;
     },
@@ -50,6 +65,22 @@ export function repositorioEnMemoria(inicial?: Partial<Datos>): Repositorio & { 
     },
     async registrar(e) {
       datos.historial.push(structuredClone(e));
+    },
+    async listarCotizaciones() {
+      return structuredClone(datos.cotizaciones);
+    },
+    async guardarCotizacion(c, nueva) {
+      const i = datos.cotizaciones.findIndex((x) => x.id === c.id && x.version === c.version);
+      reemplazar(datos.cotizaciones, i, c, nueva, `${c.id} v${c.version}`);
+    },
+    async listarSeguimientos() {
+      return structuredClone(datos.seguimientos);
+    },
+    async guardarSeguimiento(s, nuevo) {
+      reemplazar(datos.seguimientos, datos.seguimientos.findIndex((x) => x.id === s.id), s, nuevo, s.id);
+    },
+    async leerConfig() {
+      return { ...datos.config };
     },
   };
 }

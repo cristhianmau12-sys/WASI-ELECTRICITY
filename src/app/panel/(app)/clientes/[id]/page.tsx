@@ -3,11 +3,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ArrowLeft } from "lucide-react";
-import { posiblesDuplicados, telefonoLegible } from "@/lib/electroflow/domain";
+import { diaLocal, fDinero, pasoLaValidez, posiblesDuplicados, seguimientoAbierto, telefonoLegible, vigentes } from "@/lib/electroflow/domain";
 import { exigirSesion, repositorio } from "@/lib/electroflow/server";
 import { fFecha } from "@/lib/electroflow/formato";
 import { Aviso, Cargando, Codigo, Tarjeta, Vacio } from "@/components/panel/ui";
-import { FilaSolicitud } from "@/components/panel/Filas";
+import { FilaCotizacion, FilaSolicitud } from "@/components/panel/Filas";
+import { FilaSeguimiento, NuevoSeguimiento } from "@/components/panel/Seguimientos";
 import { FormCliente } from "@/components/panel/FormCliente";
 import { Historial } from "@/components/panel/Historial";
 
@@ -30,11 +31,24 @@ async function Ficha({ params }: PageProps<"/panel/clientes/[id]">) {
   await exigirSesion();
   const { id } = await params;
   const repo = repositorio();
-  const [clientes, solicitudes] = await Promise.all([repo.listarClientes(), repo.listarSolicitudes()]);
+  const [clientes, solicitudes, todas, seguimientos] = await Promise.all([
+    repo.listarClientes(),
+    repo.listarSolicitudes(),
+    repo.listarCotizaciones(),
+    repo.listarSeguimientos(),
+  ]);
   const c = clientes.find((x) => x.id === decodeURIComponent(id));
   if (!c) notFound();
   const suyas = solicitudes.filter((s) => s.clienteId === c.id).sort((a, b) => b.recibida.localeCompare(a.recibida));
-  const eventos = await repo.historial([c.id, ...suyas.map((s) => s.codigo)]);
+  const cots = vigentes(todas.filter((x) => x.clienteId === c.id)).sort((a, b) => b.creada.localeCompare(a.creada));
+  const aceptado = cots.filter((x) => x.estado === "Aceptada").reduce((a, x) => a + x.total, 0);
+  const segs = seguimientos
+    .filter((x) => x.clienteId === c.id)
+    .sort((a, b) => Number(seguimientoAbierto(b)) - Number(seguimientoAbierto(a)) || a.fecha.localeCompare(b.fecha))
+    .slice(0, 12);
+  const ahora = new Date();
+  const hoy = diaLocal(ahora);
+  const eventos = await repo.historial([c.id, ...suyas.map((s) => s.codigo), ...cots.map((x) => x.id)]);
   const parecidos = c.telefono ? [] : posiblesDuplicados(clientes, c);
   const datos: [string, string][] = [
     ["Código", c.id],
@@ -76,6 +90,27 @@ async function Ficha({ params }: PageProps<"/panel/clientes/[id]">) {
           ) : (
             <Vacio>Sin solicitudes.</Vacio>
           )}
+        </Tarjeta>
+        <Tarjeta titulo="Cotizaciones" extra={aceptado ? `Aceptado: ${fDinero(aceptado)}` : cots.length || undefined}>
+          {cots.length ? (
+            <ul>
+              {cots.map((x) => (
+                <FilaCotizacion key={x.id} c={x} cliente={c} vencio={pasoLaValidez(x, ahora)} />
+              ))}
+            </ul>
+          ) : (
+            <Vacio>Sin cotizaciones. Se crean desde una solicitud.</Vacio>
+          )}
+        </Tarjeta>
+        <Tarjeta titulo="Seguimientos">
+          {segs.length > 0 && (
+            <ul className="mb-3 divide-y divide-line">
+              {segs.map((x) => (
+                <FilaSeguimiento key={x.id} s={x} hoy={hoy} cliente={c} mostrarSobre={x.sobre !== c.id} />
+              ))}
+            </ul>
+          )}
+          <NuevoSeguimiento sobre={c.id} hoy={hoy} />
         </Tarjeta>
         <Tarjeta titulo="Historial">
           <Historial eventos={eventos} conCodigo />

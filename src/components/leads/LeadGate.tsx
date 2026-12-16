@@ -173,6 +173,11 @@ export function LeadGate({ children }: { children: React.ReactNode }) {
             <p className="mt-0.5 text-white/70">
               Solo presiona enviar.{done.code ? " Con ese código te damos seguimiento." : ""}
             </p>
+            {done.code && (
+              <a href={`/pedido?c=${done.code}`} className="mt-1 inline-block text-xs font-semibold text-wasi-glow underline underline-offset-4">
+                Después puedes ver el avance en Sigue tu pedido
+              </a>
+            )}
             <a
               href={done.url}
               target="_blank"

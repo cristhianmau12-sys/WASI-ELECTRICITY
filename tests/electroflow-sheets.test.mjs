@@ -17,7 +17,7 @@ function appsScriptFalso() {
         for (const [n, cols] of Object.entries(c.sheets)) hojas[n] ??= { titulos: cols.map((x) => x.titulo), filas: [] };
         return true;
       case "read":
-        return Object.fromEntries(c.sheets.map((n) => [n, structuredClone(hojas[n].filas)]));
+        return Object.fromEntries(c.sheets.map((n) => [n, structuredClone(hojas[n]?.filas ?? [])]));
       case "find":
         return hojas[c.sheet].filas.filter((f) => c.values.includes(f[c.column]));
       case "insert": {
@@ -33,10 +33,15 @@ function appsScriptFalso() {
         h.filas[i] = structuredClone(c.row);
         return true;
       }
+      case "replace": {
+        const h = hojas[c.sheet];
+        h.filas = h.filas.filter((f) => f[c.column] !== c.value).concat(structuredClone(c.rows));
+        return true;
+      }
       case "next":
-        hojas.Config ??= { filas: [] };
-        hojas.__n = (hojas.__n ?? 0) + 1;
-        return hojas.__n;
+        hojas.__n ??= {};
+        hojas.__n[c.key] = (hojas.__n[c.key] ?? 0) + 1;
+        return hojas.__n[c.key];
       default:
         throw new Error("acción " + c.action);
     }
