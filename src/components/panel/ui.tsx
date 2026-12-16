@@ -1,0 +1,137 @@
+import Link from "next/link";
+import type { ComponentProps, ReactNode } from "react";
+import { cn } from "@/lib/cn";
+import type { SolicitudEstado } from "@/lib/electroflow/domain";
+
+/**
+ * Piezas de interfaz del panel ElectroFlow: sobrias, de alto contraste y con
+ * objetivos táctiles de 44 px. Usan los mismos tokens de color que la web.
+ */
+
+const BTN = {
+  primario: "bg-wasi-deep text-white hover:bg-wasi-deeper",
+  normal: "border border-line bg-white text-ink hover:border-casa",
+  suave: "text-casa hover:bg-casa-tint",
+} as const;
+
+export function claseBoton(v: keyof typeof BTN = "normal", chico = false) {
+  return cn(
+    "inline-flex select-none items-center justify-center gap-2 rounded-xl font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50",
+    chico ? "min-h-10 px-3 text-sm" : "min-h-11 px-4 text-[0.95rem]",
+    BTN[v],
+  );
+}
+
+export function Boton({ variante = "normal", chico, className, ...p }: ComponentProps<"button"> & { variante?: keyof typeof BTN; chico?: boolean }) {
+  return <button {...p} className={cn(claseBoton(variante, chico), className)} />;
+}
+
+export function Enlace({ variante = "normal", chico, className, ...p }: ComponentProps<typeof Link> & { variante?: keyof typeof BTN; chico?: boolean }) {
+  return <Link {...p} className={cn(claseBoton(variante, chico), className)} />;
+}
+
+export function Tarjeta({ titulo, extra, children, className }: { titulo?: ReactNode; extra?: ReactNode; children: ReactNode; className?: string }) {
+  return (
+    <section className={cn("rounded-2xl border border-line bg-white p-4 shadow-rest sm:p-5", className)}>
+      {titulo && (
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <h2 className="font-wide text-lg font-bold">{titulo}</h2>
+          {extra && <div className="text-sm text-ink/60">{extra}</div>}
+        </div>
+      )}
+      {children}
+    </section>
+  );
+}
+
+export function Encabezado({ titulo, bajada, acciones }: { titulo: ReactNode; bajada?: ReactNode; acciones?: ReactNode }) {
+  return (
+    <header className="mb-5 flex flex-wrap items-end justify-between gap-3">
+      <div className="min-w-0">
+        <h1 className="font-wide text-[1.75rem] font-extrabold leading-tight sm:text-[2rem]">{titulo}</h1>
+        {bajada && <p className="mt-1 text-ink/65">{bajada}</p>}
+      </div>
+      {acciones && <div className="flex flex-wrap gap-2">{acciones}</div>}
+    </header>
+  );
+}
+
+const COLOR_ESTADO: Record<SolicitudEstado, string> = {
+  Nueva: "bg-[#fde7dc] text-wasi-deeper",
+  "En revisión": "bg-casa-tint text-casa",
+  "Visita agendada": "bg-[#fdf0d5] text-[#8a5200]",
+  Cotizada: "bg-casa-tint text-casa",
+  Ganada: "bg-[#dcf3e8] text-[#0f6b45]",
+  Perdida: "bg-sand text-ink/70",
+  Descartada: "bg-sand text-ink/70",
+};
+
+export function ChipEstado({ estado }: { estado: SolicitudEstado }) {
+  return (
+    <span className={cn("inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[0.8rem] font-semibold", COLOR_ESTADO[estado])}>
+      <span aria-hidden className="size-1.5 rounded-full bg-current" />
+      {estado}
+    </span>
+  );
+}
+
+export const Codigo = ({ children }: { children: ReactNode }) => (
+  <span className="font-mono text-[0.82rem] font-semibold text-casa">{children}</span>
+);
+
+export function Vacio({ children }: { children: ReactNode }) {
+  return <p className="px-1 py-6 text-center text-ink/60">{children}</p>;
+}
+
+export function Cargando({ filas = 4 }: { filas?: number }) {
+  return (
+    <div aria-busy="true" aria-label="Cargando" className="space-y-3">
+      {Array.from({ length: filas }, (_, i) => (
+        <div key={i} className="h-16 animate-pulse rounded-2xl bg-sand" />
+      ))}
+    </div>
+  );
+}
+
+export const campoBase =
+  "min-h-11 w-full rounded-xl border border-line bg-white px-3 py-2 text-base text-ink outline-none transition-colors focus:border-casa aria-[invalid=true]:border-[#b42318]";
+
+export function Campo({
+  etiqueta,
+  error,
+  opcional,
+  children,
+  ayuda,
+}: {
+  etiqueta: string;
+  error?: string;
+  opcional?: boolean;
+  ayuda?: string;
+  children: ReactNode;
+}) {
+  return (
+    <label className="grid gap-1.5 text-sm font-semibold">
+      <span>
+        {etiqueta}
+        {opcional && <span className="font-normal text-ink/65"> (opcional)</span>}
+      </span>
+      {children}
+      {ayuda && !error && <span className="text-[0.8rem] font-normal text-ink/60">{ayuda}</span>}
+      {error && <span className="text-[0.8rem] font-medium text-[#b42318]">{error}</span>}
+    </label>
+  );
+}
+
+export function Aviso({ tono = "info", children }: { tono?: "info" | "error" | "ok" | "alerta"; children: ReactNode }) {
+  const t = {
+    info: "bg-casa-tint text-casa",
+    error: "bg-[#fde4e1] text-[#8f1c12]",
+    ok: "bg-[#dcf3e8] text-[#0f5c3c]",
+    alerta: "bg-[#fdf0d5] text-[#6b4000]",
+  }[tono];
+  return (
+    <div role={tono === "error" ? "alert" : "status"} className={cn("rounded-xl px-4 py-3 text-sm", t)}>
+      {children}
+    </div>
+  );
+}

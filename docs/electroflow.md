@@ -1,0 +1,143 @@
+# ElectroFlow: panel privado de gestión comercial
+
+ElectroFlow es el panel del dueño dentro del mismo sitio, en `/panel`. Sirve para
+registrar cada pedido, saber a quién falta responder y no perder clientes.
+No reemplaza a WhatsApp: ordena lo que entra por WhatsApp, el local, el teléfono y la web.
+
+Estado: **Fase 3 lista** (clientes y solicitudes). Cotizaciones y seguimientos
+llegan en la Fase 4, el tablero en la Fase 5.
+
+## Qué hace hoy
+
+| Pantalla | Ruta | Para qué |
+| --- | --- | --- |
+| Hoy | `/panel` | Solicitudes sin responder, visitas agendadas y cuatro números del día. |
+| Solicitudes | `/panel/solicitudes` | Lista con búsqueda (código, nombre, teléfono, comunidad, texto) y filtros por estado. |
+| Nueva solicitud | `/panel/solicitudes/nueva` | Pedido que llegó por WhatsApp, el local o una llamada. |
+| Detalle | `/panel/solicitudes/WASI-XXXXX` | Datos, cambio de estado con motivo, historial y enlace al WhatsApp del cliente. |
+| Clientes | `/panel/clientes` y `/panel/clientes/CLI-0001` | Ficha, pedidos del cliente, aviso de posibles repetidos, edición de datos. |
+| Ingreso | `/panel/ingresar` | Contraseña del dueño. |
+
+Reglas principales (todas en `src/lib/electroflow/domain.ts`, con pruebas):
+
+- **Un cliente por teléfono.** Si el teléfono ya existe, la solicitud se suma a esa
+  ficha y no se piden otra vez nombre, comunidad ni permiso. No se puede guardar un
+  teléfono que ya es de otro cliente. Los teléfonos se guardan como `593…`.
+- **Clientes sin teléfono** se permiten (alguien que vino al local), pero el panel avisa
+  que no se puede comprobar si ya existe.
+- **Estados de una solicitud:** Nueva → En revisión → Visita agendada; Perdida y
+  Descartada piden motivo; Cotizada y Ganada las pone la Fase 4 desde la cotización.
+  Una solicitud cerrada se puede reabrir como Nueva. Cada cambio queda en el historial
+  con fecha, usuario y motivo.
+- **Permiso de datos (LOPDP Ecuador):** al crear un cliente nuevo hay que confirmar que
+  aceptó el registro. Las solicitudes web lo traen del formulario del sitio.
+- **Códigos:** solicitudes `WASI-XXXXX` (el mismo código que ve el cliente en WhatsApp),
+  clientes `CLI-0001` correlativo.
+- El panel **no decide nada técnico**: no diagnostica, no calcula instalaciones ni
+  indica procedimientos de seguridad. Solo registra lo que el dueño anota.
+
+## Cómo está armado
+
+```
+src/app/(sitio)/…            sitio público (mismas URLs de siempre, con su cabecera y pie)
+src/app/panel/               panel: layout propio, sin animaciones ni scripts del sitio
+  acciones.ts                acciones de servidor; cada una vuelve a comprobar la sesión
+src/components/panel/        formularios y piezas de la interfaz del panel
+src/lib/electroflow/
+  domain.ts                  reglas del negocio (sin dependencias, probado con npm test)
+  store/memory.ts            datos en memoria (modo demostración y pruebas)
+  store/demo.ts              8 clientes y 9 solicitudes ficticias
+  store/sheets.ts            Google Sheets por medio de Apps Script
+  auth/                      contraseña (scrypt), sesión firmada (HMAC), límite de intentos
+  server.ts                  elige el modo, entrega el repositorio y maneja la sesión
+src/proxy.ts                 primera barrera de /panel; pide que no se indexe ni guarde en caché
+integrations/google-sheets/Code.gs   API de tablas protegida por clave
+```
+
+Hay **una sola lógica del negocio**, en TypeScript. Las solicitudes que llegan desde la
+web (`/api/leads`) pasan por la misma función que usa el panel (`registrarLeadWeb`), así
+que se aplican las mismas reglas de teléfono, cliente repetido y código repetido.
+Apps Script solo lee y escribe filas.
+
+> Cambio respecto del documento de la Fase 2: allí se proponía que Apps Script
+> deduplicara y que hubiera dos claves (una para la web y otra para el panel).
+> Se simplificó a una lógica y una clave (`LEADS_WEBHOOK_SECRET`), porque las dos
+> partes corren en el mismo servidor. Así no hay reglas repetidas en dos lenguajes.
+
+### Modos
+
+| Modo | Cuándo | Datos |
+| --- | --- | --- |
+| `sheets` | Están `LEADS_WEBHOOK_URL` y `LEADS_WEBHOOK_SECRET` | Google Sheets del negocio |
+| `demo` | `ELECTROFLOW_DEMO=1`, o en desarrollo (`npm run dev`) | Ficticios, en memoria; se pierden al reiniciar |
+| `sin-configurar` | Producción sin las variables | El panel muestra qué falta; `/api/leads` responde 503 |
+
+En modo demostración, si no hay `PANEL_PASSWORD_HASH`, la contraseña es `wasi-demo`.
+Con un hash cargado, esa contraseña deja de funcionar.
+
+## Instalación
+
+Nada de esto tiene costo. Se hace con el dueño y su cuenta de Google.
+
+1. **Planilla.** Seguir el encabezado de `integrations/google-sheets/Code.gs`
+   (hoja nueva, pegar el script, propiedad `SECRET`, ejecutar `instalar`, implementar
+   como aplicación web). Las pestañas Clientes, Solicitudes, Historial y Config se crean
+   solas la primera vez que el sitio se conecta.
+2. **Contraseña del dueño.** En la carpeta del proyecto:
+   ```bash
+   npm run panel:clave
+   ```
+   Pide la contraseña dos veces sin mostrarla y entrega `PANEL_PASSWORD_HASH` y
+   `PANEL_SESSION_SECRET`. La contraseña no se guarda en ningún lado.
+3. **Variables del servidor** (en el alojamiento, nunca en el repositorio):
+
+   | Variable | Valor |
+   | --- | --- |
+   | `LEADS_WEBHOOK_URL` | URL `/exec` del Apps Script |
+   | `LEADS_WEBHOOK_SECRET` | La misma clave `SECRET` del Apps Script |
+   | `PANEL_PASSWORD_HASH` | Salida de `npm run panel:clave` |
+   | `PANEL_SESSION_SECRET` | Salida de `npm run panel:clave` (32 caracteres o más) |
+   | `ELECTROFLOW_DEMO` | Solo para una demostración pública: `1` |
+
+4. **Prueba:** entrar a `/panel`, crear una solicitud y ver la fila en la planilla;
+   pedir una cotización desde la web y comprobar que aparece en "Hoy" y llega el correo.
+
+Para probar en la computadora sin Google: `npm run dev` y abrir
+`http://localhost:3000/panel` (contraseña `wasi-demo`).
+
+## Seguridad
+
+- La contraseña se guarda solo como hash scrypt. La sesión es una cookie `httpOnly`,
+  `SameSite=Strict`, limitada a `/panel`, firmada y con vencimiento de 7 días.
+- `src/proxy.ts` frena a quien no tiene sesión; además cada página y cada acción del
+  panel vuelve a comprobarla en el servidor.
+- 5 contraseñas equivocadas en 15 minutos bloquean esa IP por 15 minutos.
+- `/panel` y `/api/` no se indexan (`robots.ts`, cabecera `X-Robots-Tag`) y el service
+  worker no los guarda.
+- La URL y la clave de Apps Script solo existen en el servidor. Los textos que empiezan
+  con `=`, `+`, `-` o `@` se guardan con un apóstrofo para que la planilla no los
+  ejecute como fórmula.
+
+## Límites conocidos
+
+- **Planilla, no base de datos.** Cada lectura tarda 1 a 3 segundos; el panel guarda
+  5 segundos de caché. Alcanza para un negocio con decenas de pedidos por día.
+- Si dos solicitudes web con el mismo código llegan en el mismo segundo, podrían
+  quedar dos filas. Es muy poco probable (el código se genera al azar en el navegador).
+- Si el dueño agrega clientes a mano en la planilla, el correlativo `CLI-` puede chocar.
+  Conviene cargar clientes siempre desde el panel.
+- El límite de intentos vive en la memoria del servidor: se reinicia si el servidor se
+  reinicia. En alojamientos con varias instancias, cada una cuenta por separado.
+- El código de Apps Script no se probó contra Google desde aquí: se probó el protocolo
+  con una imitación (`tests/electroflow-sheets.test.mjs`). Hay que probarlo al instalar.
+- La vista previa estática (`scripts/build-preview.mjs`) no incluye el panel, porque
+  necesita servidor. Para mostrarlo se usa `next start` con `ELECTROFLOW_DEMO=1`.
+- Alojamiento: el plan gratuito de Vercel no permite uso comercial. Está por decidir.
+
+## Verificación
+
+```bash
+npm test            # reglas del negocio, sesión, contraseña y protocolo de la planilla
+npx tsc --noEmit
+npm run build
+```

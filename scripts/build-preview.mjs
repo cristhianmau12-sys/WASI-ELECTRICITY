@@ -7,7 +7,8 @@ import path from "node:path";
 const root = process.cwd();
 // La exportación estática no admite rutas de servidor ni archivos de metadatos
 // dinámicos: se apartan fuera de src/app mientras compila y se devuelven al final.
-const aside = ["src/app/robots.ts", "src/app/sitemap.ts", "src/app/manifest.ts", "src/app/api"];
+// El panel ElectroFlow (y su proxy) necesita servidor: no entra en la vista previa del sitio.
+const aside = ["src/app/robots.ts", "src/app/sitemap.ts", "src/app/manifest.ts", "src/app/api", "src/app/panel", "src/components/panel", "src/proxy.ts"];
 const parked = path.join(root, ".preview-aside");
 fs.rmSync(parked, { recursive: true, force: true });
 fs.mkdirSync(parked);
