@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { LogOut } from "lucide-react";
+import { Globe, LogOut } from "lucide-react";
 import { WasiHouse } from "@/components/ui/Logo";
 import { PanelNavInferior, PanelNavLateral } from "@/components/panel/PanelNav";
 import { salirAccion } from "../acciones";
@@ -22,7 +22,11 @@ export default function PanelAppLayout({ children }: LayoutProps<"/panel">) {
             </div>
           </div>
           <PanelNavLateral />
-          <form action={salirAccion} className="mt-auto border-t border-ink-3 px-3 pt-3">
+          <a href="/" className="mt-auto flex min-h-10 items-center gap-2 px-3 text-sm text-white/70 hover:text-white">
+            <Globe className="size-4" aria-hidden />
+            Ver la web como dueño
+          </a>
+          <form action={salirAccion} className="border-t border-ink-3 px-3 pt-3">
             <button className="flex min-h-10 items-center gap-2 text-sm text-white/70 hover:text-white">
               <LogOut className="size-4" aria-hidden />
               Cerrar sesión
@@ -36,12 +40,18 @@ export default function PanelAppLayout({ children }: LayoutProps<"/panel">) {
               <span className="font-wide text-lg font-extrabold text-wasi-deep">WASI</span>
               <span className="text-sm text-ink/60">ElectroFlow</span>
             </div>
-            <form action={salirAccion}>
-              <button className="flex min-h-10 items-center gap-1.5 text-sm text-ink/70" aria-label="Cerrar sesión">
-                <LogOut className="size-4" aria-hidden />
-                Salir
-              </button>
-            </form>
+            <div className="flex items-center gap-1">
+              <a href="/" className="flex min-h-10 items-center gap-1.5 px-1.5 text-sm text-ink/70">
+                <Globe className="size-4" aria-hidden />
+                Web
+              </a>
+              <form action={salirAccion}>
+                <button className="flex min-h-10 items-center gap-1.5 text-sm text-ink/70" aria-label="Cerrar sesión">
+                  <LogOut className="size-4" aria-hidden />
+                  Salir
+                </button>
+              </form>
+            </div>
           </div>
           <main id="contenido" className="mx-auto w-full max-w-6xl px-4 pb-28 pt-5 sm:px-6 lg:px-10 lg:pb-12 lg:pt-8">
             {children}

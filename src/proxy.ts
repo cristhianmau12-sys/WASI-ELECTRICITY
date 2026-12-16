@@ -8,7 +8,8 @@ import { COOKIE_SESION, secretoValido, verificarSesion } from "@/lib/electroflow
  */
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
-  const libre = pathname === "/panel/ingresar";
+  // /panel/resumen responde 401 por su cuenta (lo consulta la barra del dueño en la web).
+  const libre = pathname === "/panel/ingresar" || pathname === "/panel/resumen";
   if (!libre) {
     const token = req.cookies.get(COOKIE_SESION)?.value;
     const secreto = process.env.PANEL_SESSION_SECRET;

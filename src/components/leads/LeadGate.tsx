@@ -6,6 +6,7 @@ import { CheckCircle2, X } from "lucide-react";
 import { business } from "@/data/business";
 import { waLink } from "@/lib/whatsapp";
 import { track } from "@/lib/analytics";
+import { esDueno } from "@/lib/dueno";
 import {
   KIND_LABEL,
   composeMessage,
@@ -66,6 +67,7 @@ function openWhatsApp(url: string): boolean {
  *    código al inicio del mensaje.
  *
  * Para que un enlace al negocio NO pase por aquí: `data-lead="off"`.
+ * En modo dueño (src/lib/dueno.ts) no se registra nada: abre WhatsApp directo.
  * Para fijar el tipo de solicitud: `data-lead-kind="solar"`.
  */
 export function LeadGate({ children }: { children: React.ReactNode }) {
@@ -93,6 +95,11 @@ export function LeadGate({ children }: { children: React.ReactNode }) {
 
   const openLead = useCallback<Ctx["openLead"]>(
     (base, opts) => {
+      // Modo dueño: el dueño probando su propia web no crea solicitudes ni eventos.
+      if (esDueno()) {
+        openWhatsApp(waLink(base));
+        return;
+      }
       const req: Request = { ...opts, base, kind: opts?.kind ?? inferKind(base) };
       const saved = loadProfile();
       if (saved) {
@@ -110,7 +117,7 @@ export function LeadGate({ children }: { children: React.ReactNode }) {
     const onClick = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
-      if (!a || a.dataset.lead === "off") return;
+      if (!a || a.dataset.lead === "off" || esDueno()) return;
       const text = parseBusinessWaHref(a.href, business.whatsapp);
       if (text === null) return;
       e.preventDefault();

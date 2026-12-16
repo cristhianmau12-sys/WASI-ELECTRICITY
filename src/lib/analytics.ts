@@ -4,6 +4,8 @@
  * no hacen nada. Nunca se envían nombre, teléfono ni mensaje: solo el tipo y
  * el código de la solicitud.
  */
+import { esDueno } from "@/lib/dueno";
+
 type Params = Record<string, string | number | undefined>;
 
 declare global {
@@ -20,7 +22,7 @@ const META_STANDARD: Record<string, string> = {
 };
 
 export function track(event: "add_to_list" | "open_lead_form" | "generate_lead" | "open_whatsapp", params: Params = {}) {
-  if (typeof window === "undefined") return;
+  if (typeof window === "undefined" || esDueno()) return;
   try {
     window.gtag?.("event", event, params);
     const meta = META_STANDARD[event];

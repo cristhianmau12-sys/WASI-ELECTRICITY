@@ -7,7 +7,7 @@ import type { Repositorio } from "./domain";
 import { repositorioEnMemoria } from "./store/memory";
 import { datosDemo } from "./store/demo";
 import { llamadaAppsScript, repositorioSheets } from "./store/sheets";
-import { COOKIE_SESION, DURACION_SESION_S, firmarSesion, secretoValido, verificarSesion, type Sesion } from "./auth/session";
+import { COOKIE_DUENO, COOKIE_SESION, DURACION_SESION_S, firmarSesion, secretoValido, verificarSesion, type Sesion } from "./auth/session";
 import { verificarClave } from "./auth/password";
 import { crearLimitador } from "./auth/limiter";
 
@@ -111,11 +111,22 @@ export async function ingresar(clave: string): Promise<ResultadoIngreso> {
     path: "/panel",
     maxAge: DURACION_SESION_S,
   });
+  // Pista para la web pública: no da acceso a nada (la sesión real sigue en ef_sesion,
+  // solo en /panel). Solo le dice al navegador que consulte /panel/resumen.
+  (await cookies()).set(COOKIE_DUENO, "1", {
+    httpOnly: false,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: DURACION_SESION_S,
+  });
   return { ok: true };
 }
 
 export async function salir() {
-  (await cookies()).delete({ name: COOKIE_SESION, path: "/panel" });
+  const c = await cookies();
+  c.delete({ name: COOKIE_SESION, path: "/panel" });
+  c.delete({ name: COOKIE_DUENO, path: "/" });
 }
 
 /** Aviso por correo de una solicitud web (lo envía el Apps Script si tiene NOTIFY_EMAIL). */

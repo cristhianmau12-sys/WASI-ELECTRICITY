@@ -8,12 +8,12 @@ import { Aviso, Boton, Campo, campoBase } from "./ui";
 
 type Existente = Awaited<ReturnType<typeof clientePorTelefono>>;
 
-export function FormSolicitud() {
+export function FormSolicitud({ inicial }: { inicial?: { tipo?: string; descripcion?: string } }) {
   const [estado, accion, enviando] = useActionState<Estado, FormData>(crearSolicitudAccion, null);
   const [existente, setExistente] = useState<Existente>(null);
   const [, buscar] = useTransition();
   const e = estado?.errores ?? {};
-  const v = estado?.valores ?? {};
+  const v: Record<string, string | undefined> = estado?.valores ?? inicial ?? {};
 
   const revisarTelefono = (tel: string) =>
     buscar(async () => {

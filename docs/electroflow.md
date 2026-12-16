@@ -18,6 +18,22 @@ llegan en la Fase 4, el tablero en la Fase 5.
 | Clientes | `/panel/clientes` y `/panel/clientes/CLI-0001` | Ficha, pedidos del cliente, aviso de posibles repetidos, edición de datos. |
 | Ingreso | `/panel/ingresar` | Contraseña del dueño. |
 
+### Modo dueño en la web pública
+
+- El pie de la web tiene un enlace discreto **"Acceso del dueño"** (`/panel/ingresar`).
+- Al ingresar, el servidor deja además una cookie visible `ef_dueno=1` (ruta `/`). Es solo
+  una pista: no da acceso a nada. Con ella, `OwnerBar` (`src/components/layout/OwnerBar.tsx`)
+  consulta `/panel/resumen`, que sí verifica la sesión. Si responde 401, la pista se borra.
+- Si la sesión es válida aparece arriba una barra que solo ve el dueño: solicitudes nuevas,
+  Panel, Nueva solicitud (en la ficha de un producto: "Registrar pedido de este producto",
+  que abre el formulario con `?producto=slug`) y Salir (`POST /panel/salir`).
+- Con la pista, los clics del dueño a WhatsApp no crean solicitudes (`LeadGate`) ni eventos
+  de analítica (`src/lib/dueno.ts`, `Analytics.tsx`).
+- Las páginas públicas siguen siendo estáticas: la barra se arma en el navegador y un
+  visitante normal no descarga nada distinto en el HTML.
+- En la vista previa estática (`NEXT_PUBLIC_VISTA_PREVIA=1`) el enlace del pie simula el
+  ingreso y la barra usa números de ejemplo.
+
 Reglas principales (todas en `src/lib/electroflow/domain.ts`, con pruebas):
 
 - **Un cliente por teléfono.** Si el teléfono ya existe, la solicitud se suma a esa

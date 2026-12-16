@@ -7,6 +7,8 @@
  */
 
 export const COOKIE_SESION = "ef_sesion";
+/** Pista visible para la web pública ("modo dueño"). No es la sesión ni da acceso. */
+export const COOKIE_DUENO = "ef_dueno";
 export const DURACION_SESION_S = 7 * 24 * 60 * 60; // 7 días
 
 export type Sesion = { u: string; iat: number; exp: number };

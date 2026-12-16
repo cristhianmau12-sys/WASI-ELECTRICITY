@@ -13,6 +13,7 @@ import { AutoReveal } from "@/components/motion/AutoReveal";
 import { jsonLdString } from "@/lib/seo";
 import { LeadGate } from "@/components/leads/LeadGate";
 import { Analytics } from "@/components/leads/Analytics";
+import { OwnerBar } from "@/components/layout/OwnerBar";
 
 /**
  * Marco de la web pública: cabecera, pie, WhatsApp, lista de pedido, captación y analítica.
@@ -55,6 +56,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
         <QuoteProvider>
           <SmoothScroll />
           <AutoReveal />
+          <OwnerBar />
           <Header />
           <main id="contenido">{children}</main>
           <Footer />
