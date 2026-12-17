@@ -7,7 +7,7 @@ import { diaLocal, fDinero, pasoLaValidez, posiblesDuplicados, seguimientoAbiert
 import { exigirSesion, repositorio } from "@/lib/electroflow/server";
 import { fFecha } from "@/lib/electroflow/formato";
 import { Aviso, Cargando, Codigo, Tarjeta, Vacio } from "@/components/panel/ui";
-import { FilaCotizacion, FilaSolicitud } from "@/components/panel/Filas";
+import { FilaCotizacion, FilaSolicitud, FilaTrabajo } from "@/components/panel/Filas";
 import { FilaSeguimiento, NuevoSeguimiento } from "@/components/panel/Seguimientos";
 import { FormCliente } from "@/components/panel/FormCliente";
 import { Historial } from "@/components/panel/Historial";
@@ -31,11 +31,12 @@ async function Ficha({ params }: PageProps<"/panel/clientes/[id]">) {
   await exigirSesion();
   const { id } = await params;
   const repo = repositorio();
-  const [clientes, solicitudes, todas, seguimientos] = await Promise.all([
+  const [clientes, solicitudes, todas, seguimientos, todosTrabajos] = await Promise.all([
     repo.listarClientes(),
     repo.listarSolicitudes(),
     repo.listarCotizaciones(),
     repo.listarSeguimientos(),
+    repo.listarTrabajos(),
   ]);
   const c = clientes.find((x) => x.id === decodeURIComponent(id));
   if (!c) notFound();
@@ -48,7 +49,8 @@ async function Ficha({ params }: PageProps<"/panel/clientes/[id]">) {
     .slice(0, 12);
   const ahora = new Date();
   const hoy = diaLocal(ahora);
-  const eventos = await repo.historial([c.id, ...suyas.map((s) => s.codigo), ...cots.map((x) => x.id)]);
+  const trabajos = todosTrabajos.filter((t) => t.clienteId === c.id).sort((a, b) => b.creado.localeCompare(a.creado));
+  const eventos = await repo.historial([c.id, ...suyas.map((s) => s.codigo), ...cots.map((x) => x.id), ...trabajos.map((t) => t.id)]);
   const parecidos = c.telefono ? [] : posiblesDuplicados(clientes, c);
   const datos: [string, string][] = [
     ["Código", c.id],
@@ -102,6 +104,15 @@ async function Ficha({ params }: PageProps<"/panel/clientes/[id]">) {
             <Vacio>Sin cotizaciones. Se crean desde una solicitud.</Vacio>
           )}
         </Tarjeta>
+        {trabajos.length > 0 && (
+          <Tarjeta titulo="Trabajos" extra={trabajos.length}>
+            <ul>
+              {trabajos.map((t) => (
+                <FilaTrabajo key={t.id} t={t} cliente={c} hoy={hoy} />
+              ))}
+            </ul>
+          </Tarjeta>
+        )}
         <Tarjeta titulo="Seguimientos">
           {segs.length > 0 && (
             <ul className="mb-3 divide-y divide-line">

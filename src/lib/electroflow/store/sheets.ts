@@ -9,7 +9,7 @@
  *
  * Solo `import type`: las pruebas lo cargan con Node sin compilar.
  */
-import type { Cliente, Config, Cotizacion, Evento, ItemCotizacion, Repositorio, Seguimiento, Solicitud } from "../domain";
+import type { Cliente, Config, Cotizacion, Evento, ItemCotizacion, Repositorio, Seguimiento, Solicitud, Trabajo } from "../domain";
 
 /**
  * fecha: fecha y hora (la hoja la muestra como fecha).
@@ -102,6 +102,21 @@ export const ESQUEMA = {
     { campo: "cerrado", titulo: "Cerrado", fecha: true },
     { campo: "actualizado", titulo: "Actualizado", fecha: true },
   ] satisfies Col<Seguimiento>[],
+  Trabajos: [
+    { campo: "id", titulo: "Código" },
+    { campo: "cotizacionId", titulo: "Cotización" },
+    { campo: "solicitudCodigo", titulo: "Solicitud" },
+    { campo: "clienteId", titulo: "Cliente" },
+    { campo: "descripcion", titulo: "Descripción" },
+    { campo: "lugar", titulo: "Lugar" },
+    { campo: "fecha", titulo: "Fecha programada (día)" },
+    { campo: "responsable", titulo: "Responsable" },
+    { campo: "estado", titulo: "Estado" },
+    { campo: "notas", titulo: "Notas" },
+    { campo: "creado", titulo: "Creado", fecha: true },
+    { campo: "cerrado", titulo: "Cerrado", fecha: true },
+    { campo: "actualizado", titulo: "Actualizado", fecha: true },
+  ] satisfies Col<Trabajo>[],
   Historial: [
     { campo: "fecha", titulo: "Fecha", fecha: true },
     { campo: "entidad", titulo: "Entidad" },
@@ -112,7 +127,7 @@ export const ESQUEMA = {
 };
 
 export type Hoja = keyof typeof ESQUEMA;
-const CLAVE = { Clientes: "Código", Solicitudes: "Código", Cotizaciones: "Clave", Seguimientos: "Código" } as const;
+const CLAVE = { Clientes: "Código", Solicitudes: "Código", Cotizaciones: "Clave", Seguimientos: "Código", Trabajos: "Código" } as const;
 
 /** Claves de la pestaña Config que lee el panel (las escribe el dueño). */
 const CONFIG_CLAVES: Record<string, keyof Config> = {
@@ -191,12 +206,12 @@ export function repositorioSheets(llamar: Llamada, cacheMs = 5000): Repositorio 
       throw e;
     }));
 
-  type Leido = { Clientes: Cliente[]; Solicitudes: Solicitud[]; Cotizaciones: Cotizacion[]; Seguimientos: Seguimiento[]; Config: Partial<Config> };
+  type Leido = { Clientes: Cliente[]; Solicitudes: Solicitud[]; Cotizaciones: Cotizacion[]; Seguimientos: Seguimiento[]; Trabajos: Trabajo[]; Config: Partial<Config> };
   let cache: { hasta: number; datos: Promise<Leido> } | null = null;
   const leer = () => {
     if (cache && cache.hasta > Date.now()) return cache.datos;
     const datos = preparar()
-      .then(() => llamar({ action: "read", sheets: ["Clientes", "Solicitudes", "Cotizaciones", "Ítems", "Seguimientos", "Config"] }))
+      .then(() => llamar({ action: "read", sheets: ["Clientes", "Solicitudes", "Cotizaciones", "Ítems", "Seguimientos", "Trabajos", "Config"] }))
       .then((d): Leido => {
         const r = d as Record<string, Record<string, unknown>[]>;
         const items = new Map<string, ItemCotizacion[]>();
@@ -219,6 +234,7 @@ export function repositorioSheets(llamar: Llamada, cacheMs = 5000): Repositorio 
             .filter((c) => c.id && c.version)
             .map(({ clave, ...c }) => ({ ...c, items: (items.get(clave) ?? []).sort((a, b) => a.orden - b.orden) })),
           Seguimientos: (r.Seguimientos ?? []).map((f) => deFila<Seguimiento>(ESQUEMA.Seguimientos, f)).filter((s) => s.id),
+          Trabajos: (r.Trabajos ?? []).map((f) => deFila<Trabajo>(ESQUEMA.Trabajos, f)).filter((t) => t.id),
           Config: config,
         };
       });
@@ -276,6 +292,12 @@ export function repositorioSheets(llamar: Llamada, cacheMs = 5000): Repositorio 
     },
     async guardarSeguimiento(s, nuevo) {
       await escribir({ action: nuevo ? "insert" : "update", sheet: "Seguimientos", key: CLAVE.Seguimientos, row: aFila(ESQUEMA.Seguimientos, s) });
+    },
+    async listarTrabajos() {
+      return structuredClone((await leer()).Trabajos);
+    },
+    async guardarTrabajo(t, nuevo) {
+      await escribir({ action: nuevo ? "insert" : "update", sheet: "Trabajos", key: CLAVE.Trabajos, row: aFila(ESQUEMA.Trabajos, t) });
     },
     async leerConfig() {
       return { ...(await leer()).Config };

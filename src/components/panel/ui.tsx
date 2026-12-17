@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/cn";
-import type { CotizacionEstado, SeguimientoEstado, SolicitudEstado } from "@/lib/electroflow/domain";
+import type { CotizacionEstado, SeguimientoEstado, SolicitudEstado, TrabajoEstado } from "@/lib/electroflow/domain";
 
 /**
  * Piezas de interfaz del panel ElectroFlow: sobrias, de alto contraste y con
@@ -56,7 +56,9 @@ export function Encabezado({ titulo, bajada, acciones }: { titulo: ReactNode; ba
   );
 }
 
-const COLOR_ESTADO: Record<SolicitudEstado | CotizacionEstado | SeguimientoEstado, string> = {
+type Estado = SolicitudEstado | CotizacionEstado | SeguimientoEstado | TrabajoEstado;
+
+const COLOR_ESTADO: Record<Estado, string> = {
   Nueva: "bg-[#fde7dc] text-wasi-deeper",
   "En revisión": "bg-casa-tint text-casa",
   "Visita agendada": "bg-[#fdf0d5] text-[#8a5200]",
@@ -74,9 +76,12 @@ const COLOR_ESTADO: Record<SolicitudEstado | CotizacionEstado | SeguimientoEstad
   Pospuesto: "bg-[#fdf0d5] text-[#8a5200]",
   Hecho: "bg-[#dcf3e8] text-[#0f6b45]",
   Cancelado: "bg-sand text-ink/70",
+  Programado: "bg-casa-tint text-casa",
+  "En curso": "bg-[#fdf0d5] text-[#8a5200]",
+  Terminado: "bg-[#dcf3e8] text-[#0f6b45]",
 };
 
-export function ChipEstado({ estado }: { estado: SolicitudEstado | CotizacionEstado | SeguimientoEstado }) {
+export function ChipEstado({ estado }: { estado: Estado }) {
   return (
     <span className={cn("inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[0.8rem] font-semibold", COLOR_ESTADO[estado])}>
       <span aria-hidden className="size-1.5 rounded-full bg-current" />

@@ -1,7 +1,7 @@
 import Link from "next/link";
-import type { Cliente, Cotizacion, Solicitud } from "@/lib/electroflow/domain";
+import type { Cliente, Cotizacion, Solicitud, Trabajo } from "@/lib/electroflow/domain";
 import { fDinero, telefonoLegible } from "@/lib/electroflow/domain";
-import { fRelativa } from "@/lib/electroflow/formato";
+import { fDiaRelativo, fRelativa } from "@/lib/electroflow/formato";
 import { ChipEstado, Codigo } from "./ui";
 
 export function FilaSolicitud({ s, c }: { s: Solicitud; c?: Cliente }) {
@@ -65,6 +65,48 @@ export function FilaCotizacion({ c, cliente, vencio }: { c: Cotizacion; cliente?
           </div>
         </div>
       </Link>
+    </li>
+  );
+}
+
+/**
+ * Un trabajo en una lista. En las columnas del tablero (donde el estado ya está dicho)
+ * va sin la etiqueta de estado y el texto puede ocupar dos líneas.
+ */
+export function FilaTrabajo({ t, cliente, hoy, enColumna }: { t: Trabajo; cliente?: Cliente; hoy: string; enColumna?: boolean }) {
+  const atrasado = t.estado === "Programado" && !!t.fecha && t.fecha < hoy;
+  const cerrado = t.estado === "Terminado" || t.estado === "Cancelado";
+  const cuando = cerrado ? `${t.estado} ${fRelativa(t.cerrado).toLowerCase()}` : t.fecha ? fDiaRelativo(t.fecha, hoy) : "Sin fecha";
+  const meta = (
+    <>
+      {atrasado && <span className="font-semibold text-[#8a5200]">Atrasado · </span>}
+      {cuando} · <Codigo>{t.id}</Codigo>
+    </>
+  );
+  return (
+    <li className="border-t border-line first:border-t-0">
+      {enColumna ? (
+        <Link href={`/panel/trabajos/${t.id}`} className="block rounded-lg px-1 py-3 hover:bg-paper">
+          <div className="font-semibold">{t.descripcion}</div>
+          <div className="text-sm text-ink/65">
+            {cliente?.nombre ?? t.clienteId} · {t.lugar}
+          </div>
+          <div className="mt-0.5 text-xs text-ink/60">{meta}</div>
+        </Link>
+      ) : (
+        <Link href={`/panel/trabajos/${t.id}`} className="flex items-center gap-3 rounded-lg px-1 py-3 hover:bg-paper">
+          <div className="min-w-0 flex-1">
+            <div className="truncate font-semibold">{t.descripcion}</div>
+            <div className="truncate text-sm text-ink/65">
+              {cliente?.nombre ?? t.clienteId} · {t.lugar}
+            </div>
+          </div>
+          <div className="shrink-0 text-right">
+            <ChipEstado estado={t.estado} />
+            <div className="mt-1 text-xs text-ink/60">{meta}</div>
+          </div>
+        </Link>
+      )}
     </li>
   );
 }

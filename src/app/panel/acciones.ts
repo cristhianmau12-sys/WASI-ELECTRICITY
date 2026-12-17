@@ -8,7 +8,10 @@ import {
   buscarPorTelefono,
   cambiarEstado,
   cambiarEstadoCotizacion,
+  cambiarEstadoTrabajo,
   crearCotizacion,
+  crearTrabajo,
+  editarTrabajo,
   crearSeguimiento,
   editarCotizacion,
   normalizarTelefono,
@@ -154,6 +157,48 @@ export async function resolverSeguimientoAccion(_: Estado, fd: FormData): Promis
   const valores = comoTexto(fd);
   try {
     await resolverSeguimiento({ repo: repositorio(), usuario: s.u }, String(fd.get("id")), fd.get("accion"), valores);
+  } catch (e) {
+    return fallo(e, valores);
+  }
+  refresh();
+  return {};
+}
+
+// --- Trabajos (Fase 5) --------------------------------------------------------------
+
+export async function crearTrabajoAccion(_: Estado, fd: FormData): Promise<Estado> {
+  const s = await exigirSesion();
+  const valores = comoTexto(fd);
+  let id: string;
+  try {
+    id = (await crearTrabajo({ repo: repositorio(), usuario: s.u }, String(fd.get("cotizacion") ?? ""), valores)).id;
+  } catch (e) {
+    return fallo(e, valores);
+  }
+  redirect(`/panel/trabajos/${id}?creado=1`);
+}
+
+export async function editarTrabajoAccion(_: Estado, fd: FormData): Promise<Estado> {
+  const s = await exigirSesion();
+  const valores = comoTexto(fd);
+  try {
+    await editarTrabajo({ repo: repositorio(), usuario: s.u }, String(fd.get("id")), valores);
+  } catch (e) {
+    return fallo(e, valores);
+  }
+  refresh();
+  return { valores, errores: {} };
+}
+
+export async function estadoTrabajoAccion(_: Estado, fd: FormData): Promise<Estado> {
+  const s = await exigirSesion();
+  const valores = comoTexto(fd);
+  try {
+    await cambiarEstadoTrabajo({ repo: repositorio(), usuario: s.u }, String(fd.get("id")), fd.get("estado"), {
+      fecha: fd.get("fecha") || undefined,
+      motivo: fd.get("motivo") || undefined,
+      postventa: fd.get("postventa") === "on",
+    });
   } catch (e) {
     return fallo(e, valores);
   }

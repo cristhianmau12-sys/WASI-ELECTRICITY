@@ -4,7 +4,7 @@ import { connection } from "next/server";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { ArrowLeft, Pencil, Printer } from "lucide-react";
+import { ArrowLeft, Pencil, Printer, Wrench } from "lucide-react";
 import {
   COTIZACION_TRANSICIONES,
   ESTADOS_CON_VERSION,
@@ -24,6 +24,7 @@ import { AccionesCotizacion } from "@/components/panel/AccionesCotizacion";
 import { FilaSeguimiento, NuevoSeguimiento } from "@/components/panel/Seguimientos";
 import { Historial } from "@/components/panel/Historial";
 import { TablaItems } from "@/components/panel/TablaItems";
+import { FilaTrabajo } from "@/components/panel/Filas";
 
 export const metadata: Metadata = { title: "Cotización" };
 
@@ -47,11 +48,12 @@ async function Detalle({ params, searchParams }: PageProps<"/panel/cotizaciones/
   const sp = await searchParams;
   const id = decodeURIComponent(idRaw);
   const repo = repositorio();
-  const [todas, clientes, solicitudes, seguimientos, cfg] = await Promise.all([
+  const [todas, clientes, solicitudes, seguimientos, trabajosTodos, cfg] = await Promise.all([
     repo.listarCotizaciones(),
     repo.listarClientes(),
     repo.listarSolicitudes(),
     repo.listarSeguimientos(),
+    repo.listarTrabajos(),
     config(),
   ]);
   const versiones = todas.filter((x) => x.id === id).sort((a, b) => b.version - a.version);
@@ -66,6 +68,7 @@ async function Detalle({ params, searchParams }: PageProps<"/panel/cotizaciones/
   const hoy = diaLocal(ahora);
   const segs = seguimientos.filter((s) => s.sobre === id).sort((a, b) => Number(seguimientoAbierto(b)) - Number(seguimientoAbierto(a)) || a.fecha.localeCompare(b.fecha));
   const eventos = await repo.historial([id]);
+  const trabajos = trabajosTodos.filter((t) => t.cotizacionId === id);
   const editable = esVigente && (c.estado === "Borrador" || ESTADOS_CON_VERSION.includes(c.estado));
   const guardada = Number(sp.guardada);
   // El enlace a "Sigue tu pedido" usa la dirección real donde corre el panel (el dominio definitivo está pendiente).
@@ -142,6 +145,23 @@ async function Detalle({ params, searchParams }: PageProps<"/panel/cotizaciones/
               diasSeguimiento={cfg.diasSeguimiento}
               vencioSugerido={pasoLaValidez(c, ahora)}
             />
+          </Tarjeta>
+        )}
+
+        {(trabajos.length > 0 || (esVigente && c.estado === "Aceptada")) && (
+          <Tarjeta titulo="Trabajos" extra={trabajos.length || undefined}>
+            {trabajos.length > 0 && (
+              <ul className="mb-3">
+                {trabajos.map((t) => (
+                  <FilaTrabajo key={t.id} t={t} cliente={cliente} hoy={hoy} />
+                ))}
+              </ul>
+            )}
+            {esVigente && c.estado === "Aceptada" && (
+              <Enlace href={`/panel/trabajos/nuevo?cotizacion=${id}`} chico variante={trabajos.length ? "normal" : "primario"}>
+                <Wrench className="size-4" aria-hidden /> {trabajos.length ? "Otro trabajo" : "Crear trabajo"}
+              </Enlace>
+            )}
           </Tarjeta>
         )}
 

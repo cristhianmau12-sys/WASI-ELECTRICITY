@@ -117,7 +117,7 @@ export type Solicitud = {
 
 export type Evento = {
   fecha: string;
-  entidad: "cliente" | "solicitud" | "cotizacion" | "seguimiento";
+  entidad: "cliente" | "solicitud" | "cotizacion" | "seguimiento" | "trabajo";
   id: string;
   accion: string; // texto legible: "Estado: Nueva → En revisión"
   usuario: string;
@@ -129,7 +129,7 @@ export interface Repositorio {
   listarSolicitudes(): Promise<Solicitud[]>;
   historial(ids: string[]): Promise<Evento[]>;
   /**
-   * Siguiente número correlativo para el prefijo: "CLI", "SEG" o "COT2026" (uno por año).
+   * Siguiente número correlativo para el prefijo: "CLI", "SEG", "TRB" o "COT2026" (uno por año).
    * Debe ser atómico en el adaptador.
    */
   siguienteNumero(prefijo: string): Promise<number>;
@@ -142,6 +142,8 @@ export interface Repositorio {
   guardarCotizacion(c: Cotizacion, nueva: boolean): Promise<void>;
   listarSeguimientos(): Promise<Seguimiento[]>;
   guardarSeguimiento(s: Seguimiento, nuevo: boolean): Promise<void>;
+  listarTrabajos(): Promise<Trabajo[]>;
+  guardarTrabajo(t: Trabajo, nuevo: boolean): Promise<void>;
   /** Valores de la pestaña Config; lo que falte se completa con CONFIG_PREDETERMINADA. */
   leerConfig(): Promise<Partial<Config>>;
 }
@@ -1092,6 +1094,8 @@ export type PedidoPublico = {
   cerrado: boolean;
   visita: boolean;
   cotizacion: null | { id: string; version: number; estado: "Por enviar" | "Enviada" | "Aceptada" | "No aceptada" | "Vencida"; venceEl: string };
+  /** El trabajo que más le importa al cliente (sin notas ni responsable). */
+  trabajo: null | { estado: "Por programar" | "Programado" | "En curso" | "Terminado"; fecha: string };
 };
 
 const CODIGO = /^WASI-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{5}$/;
@@ -1112,6 +1116,12 @@ export async function consultarPedido(repo: Repositorio, codigoRaw: unknown, dig
     b.creada.localeCompare(a.creada),
   );
   const cot = cots.find((x) => x.estado === "Aceptada") ?? cots.find((x) => x.estado !== "Borrador") ?? cots[0];
+  // Si hay varios trabajos, el que más le importa al cliente: en curso, luego el próximo programado,
+  // luego uno por programar y por último el último terminado.
+  const rango: Record<TrabajoEstado, number> = { "En curso": 0, Programado: 1, Pendiente: 2, Terminado: 3, Cancelado: 9 };
+  const trb = (await repo.listarTrabajos())
+    .filter((t) => t.solicitudCodigo === codigo && t.estado !== "Cancelado")
+    .sort((a, b) => rango[a.estado] - rango[b.estado] || (a.estado === "Terminado" ? b.cerrado.localeCompare(a.cerrado) : a.fecha.localeCompare(b.fecha)))[0];
   const paso: PasoPublico =
     s.estado === "Ganada" ? "Aceptado" : s.estado === "Cotizada" ? "Cotización enviada" : s.estado === "Nueva" ? "Recibido" : "En revisión";
   return {
@@ -1138,5 +1148,380 @@ export async function consultarPedido(repo: Repositorio, codigoRaw: unknown, dig
           venceEl: venceEl(cot),
         }
       : null,
+    trabajo: trb ? { estado: trb.estado === "Pendiente" ? "Por programar" : (trb.estado as "Programado" | "En curso" | "Terminado"), fecha: trb.fecha } : null,
   };
+}
+
+// =================================================================================
+// Fase 5: trabajos, indicadores y exportación
+// =================================================================================
+
+// --- Trabajos ----------------------------------------------------------------------
+
+export const TRABAJO_ESTADOS = ["Pendiente", "Programado", "En curso", "Terminado", "Cancelado"] as const;
+export type TrabajoEstado = (typeof TRABAJO_ESTADOS)[number];
+
+/** Pasos permitidos. Terminado es final; un cancelado se puede reabrir como pendiente. */
+export const TRABAJO_TRANSICIONES: Record<TrabajoEstado, readonly TrabajoEstado[]> = {
+  Pendiente: ["Programado", "Cancelado"],
+  Programado: ["En curso", "Pendiente", "Cancelado"],
+  "En curso": ["Terminado", "Programado"],
+  Terminado: [],
+  Cancelado: ["Pendiente"],
+};
+
+/** Días después de terminar un trabajo para el seguimiento de postventa sugerido. */
+export const DIAS_POSTVENTA = 30;
+
+export type Trabajo = {
+  id: string; // TRB-0001
+  cotizacionId: string;
+  solicitudCodigo: string;
+  clienteId: string;
+  descripcion: string;
+  lugar: string;
+  /** Día programado "AAAA-MM-DD" (hora de Ecuador) o "" si todavía no tiene. */
+  fecha: string;
+  responsable: string;
+  estado: TrabajoEstado;
+  notas: string;
+  creado: string;
+  cerrado: string;
+  actualizado: string;
+};
+
+export const idTrabajo = (n: number) => `TRB-${String(n).padStart(4, "0")}`;
+export const trabajoAbierto = (t: Pick<Trabajo, "estado">) => t.estado !== "Terminado" && t.estado !== "Cancelado";
+
+export type TrabajoEntrada = Pick<Trabajo, "descripcion" | "lugar" | "fecha" | "responsable" | "notas">;
+
+export function validarTrabajo(raw: Record<string, unknown>): Ok<TrabajoEntrada> | Falla<keyof TrabajoEntrada> {
+  const e: Errores<keyof TrabajoEntrada> = {};
+  const descripcion = limpiar(raw.descripcion, 300);
+  const lugar = limpiar(raw.lugar, LIMITES.referencia);
+  const fecha = typeof raw.fecha === "string" ? raw.fecha.trim() : "";
+  if (descripcion.length < 3) e.descripcion = "Describe el trabajo (al menos 3 caracteres).";
+  if (lugar.length < 2) e.lugar = "Indica dónde se hace.";
+  if (fecha && !esDia(fecha)) e.fecha = "Fecha no válida.";
+  if (Object.keys(e).length) return { ok: false, errores: e };
+  return {
+    ok: true,
+    valor: { descripcion, lugar, fecha, responsable: limpiar(raw.responsable, LIMITES.nombre), notas: limpiar(raw.notas, LIMITES.notas, true) },
+  };
+}
+
+async function trabajoPorId(repo: Repositorio, id: string): Promise<Trabajo> {
+  const t = (await repo.listarTrabajos()).find((x) => x.id === id);
+  if (!t) throw new ErrorNegocio("El trabajo no existe.");
+  return t;
+}
+
+/** Valores que el formulario propone al crear un trabajo desde una cotización aceptada. */
+export function propuestaTrabajo(c: Pick<Cotizacion, "titulo">, cliente: Pick<Cliente, "comunidad" | "referencia"> | undefined): Pick<Trabajo, "descripcion" | "lugar"> {
+  return {
+    descripcion: c.titulo.replace(/\s*\(ejemplo\)$/i, ""),
+    lugar: [cliente?.comunidad, cliente?.referencia].filter(Boolean).join(" · "),
+  };
+}
+
+/**
+ * Crea un trabajo a partir de una cotización aceptada (puede haber varios por cotización).
+ * Con fecha queda Programado; sin fecha, Pendiente.
+ */
+export async function crearTrabajo(ctx: Contexto, cotizacionId: string, raw: Record<string, unknown>): Promise<Trabajo> {
+  const c = await vigente(ctx.repo, cotizacionId);
+  if (c.estado !== "Aceptada") throw new ErrorNegocio("Solo se crea un trabajo desde una cotización aceptada.");
+  const v = validarTrabajo(raw);
+  if (!v.ok) throw new ErrorNegocio("Revisa los datos marcados.", v.errores as Record<string, string>);
+  const hoy = diaLocal(ctx.ahora?.() ?? new Date());
+  if (v.valor.fecha && v.valor.fecha < hoy) throw new ErrorNegocio("Revisa los datos marcados.", { fecha: "La fecha no puede ser anterior a hoy." });
+  const ahora = ahoraIso(ctx);
+  const t: Trabajo = {
+    id: idTrabajo(await ctx.repo.siguienteNumero("TRB")),
+    cotizacionId: c.id,
+    solicitudCodigo: c.solicitudCodigo,
+    clienteId: c.clienteId,
+    ...v.valor,
+    estado: v.valor.fecha ? "Programado" : "Pendiente",
+    creado: ahora,
+    cerrado: "",
+    actualizado: ahora,
+  };
+  await ctx.repo.guardarTrabajo(t, true);
+  const fechaTxt = t.fecha ? ` para el ${t.fecha.split("-").reverse().join("/")}` : "";
+  await ctx.repo.registrar({ fecha: ahora, entidad: "trabajo", id: t.id, accion: `Trabajo creado (${t.estado}${fechaTxt})`, usuario: ctx.usuario });
+  await ctx.repo.registrar({ fecha: ahora, entidad: "cotizacion", id: c.id, accion: `Trabajo ${t.id} creado: ${t.descripcion}`, usuario: ctx.usuario });
+  return t;
+}
+
+/** Corrige los datos de un trabajo abierto. La fecha nueva no puede ser pasada. */
+export async function editarTrabajo(ctx: Contexto, id: string, raw: Record<string, unknown>): Promise<Trabajo> {
+  const t = await trabajoPorId(ctx.repo, id);
+  if (!trabajoAbierto(t)) throw new ErrorNegocio(`Un trabajo ${t.estado.toLowerCase()} ya no se modifica.`);
+  const v = validarTrabajo(raw);
+  if (!v.ok) throw new ErrorNegocio("Revisa los datos marcados.", v.errores as Record<string, string>);
+  const hoy = diaLocal(ctx.ahora?.() ?? new Date());
+  if (v.valor.fecha !== t.fecha && v.valor.fecha && v.valor.fecha < hoy) {
+    throw new ErrorNegocio("Revisa los datos marcados.", { fecha: "La fecha no puede ser anterior a hoy." });
+  }
+  if (!v.valor.fecha && t.estado !== "Pendiente") {
+    throw new ErrorNegocio("Revisa los datos marcados.", { fecha: `Un trabajo ${t.estado.toLowerCase()} necesita fecha. Para quitarla, vuélvelo a pendiente.` });
+  }
+  const nombres: Record<keyof TrabajoEntrada, string> = { descripcion: "descripción", lugar: "lugar", fecha: "fecha", responsable: "responsable", notas: "notas" };
+  const cambios = (Object.keys(nombres) as (keyof TrabajoEntrada)[]).filter((k) => v.valor[k] !== t[k]).map((k) => nombres[k]);
+  if (!cambios.length) return t;
+  const ahora = ahoraIso(ctx);
+  const n: Trabajo = { ...t, ...v.valor, actualizado: ahora };
+  await ctx.repo.guardarTrabajo(n, false);
+  await ctx.repo.registrar({ fecha: ahora, entidad: "trabajo", id, accion: `Datos actualizados: ${cambios.join(", ")}`, usuario: ctx.usuario });
+  return n;
+}
+
+/**
+ * Mueve un trabajo de estado.
+ * - Programado pide fecha (de hoy en adelante).
+ * - Volver a Pendiente quita la fecha.
+ * - Cancelado pide el motivo, que queda en las notas.
+ * - Terminado puede agendar un seguimiento de postventa (lo decide el dueño).
+ */
+export async function cambiarEstadoTrabajo(
+  ctx: Contexto,
+  id: string,
+  to: unknown,
+  opciones: { fecha?: unknown; motivo?: unknown; postventa?: boolean } = {},
+): Promise<{ trabajo: Trabajo; seguimiento?: Seguimiento }> {
+  const t = await trabajoPorId(ctx.repo, id);
+  if (!incluido(TRABAJO_ESTADOS, to) || !TRABAJO_TRANSICIONES[t.estado].includes(to)) {
+    throw new ErrorNegocio(`No se puede pasar de ${t.estado} a ${String(to)}.`);
+  }
+  const ahoraD = ctx.ahora?.() ?? new Date();
+  const ahora = ahoraD.toISOString();
+  const hoy = diaLocal(ahoraD);
+  const n: Trabajo = { ...t, estado: to, actualizado: ahora };
+  let detalle = "";
+  if (to === "Programado") {
+    const fecha = esDia(opciones.fecha) ? opciones.fecha : t.fecha;
+    if (!fecha || fecha < hoy) throw new ErrorNegocio("Elige el día del trabajo, de hoy en adelante.", { fecha: "Elige el día del trabajo, de hoy en adelante." });
+    n.fecha = fecha;
+    detalle = ` para el ${fecha.split("-").reverse().join("/")}`;
+  }
+  if (to === "Pendiente") {
+    n.fecha = "";
+    n.cerrado = "";
+  }
+  if (to === "Cancelado") {
+    const motivo = limpiar(opciones.motivo, 300);
+    if (motivo.length < 3) throw new ErrorNegocio("Anota por qué se cancela.", { motivo: "Anota por qué se cancela." });
+    n.notas = limpiar(`${t.notas ? `${t.notas}\n` : ""}Cancelado: ${motivo}`, LIMITES.notas, true);
+    n.cerrado = ahora;
+    detalle = ` (${motivo})`;
+  }
+  if (to === "Terminado") n.cerrado = ahora;
+  await ctx.repo.guardarTrabajo(n, false);
+  await ctx.repo.registrar({ fecha: ahora, entidad: "trabajo", id, accion: `Estado: ${t.estado} → ${to}${detalle}`, usuario: ctx.usuario });
+
+  let seguimiento: Seguimiento | undefined;
+  if (to === "Terminado" && opciones.postventa) {
+    seguimiento = await crearSeguimiento(
+      ctx,
+      {
+        sobre: t.cotizacionId,
+        fecha: sumarDias(hoy, DIAS_POSTVENTA),
+        motivo: "Postventa",
+        medio: "WhatsApp",
+        detalle: `¿Todo bien con el trabajo ${t.id} (${t.descripcion})?`.slice(0, 300),
+      },
+      "Sugerido",
+    );
+  }
+  return { trabajo: n, seguimiento };
+}
+
+/** Tablero de trabajos: columnas por estado y lo que toca esta semana. */
+export function tableroTrabajos(trabajos: Trabajo[], ahora: Date) {
+  const hoy = diaLocal(ahora);
+  const finSemana = sumarDias(hoy, 6);
+  const orden = (a: Trabajo, b: Trabajo) => (a.fecha || "9999").localeCompare(b.fecha || "9999") || a.id.localeCompare(b.id);
+  const columnas = Object.fromEntries(
+    TRABAJO_ESTADOS.map((e) => [
+      e,
+      trabajos.filter((t) => t.estado === e).sort(e === "Terminado" || e === "Cancelado" ? (a, b) => b.cerrado.localeCompare(a.cerrado) : orden),
+    ]),
+  ) as Record<TrabajoEstado, Trabajo[]>;
+  return {
+    hoy,
+    columnas,
+    semana: trabajos.filter((t) => (t.estado === "Programado" || t.estado === "En curso") && t.fecha && t.fecha <= finSemana).sort(orden),
+    atrasados: trabajos.filter((t) => t.estado === "Programado" && t.fecha && t.fecha < hoy).sort(orden),
+    sinProgramar: columnas.Pendiente.length,
+  };
+}
+
+// --- Indicadores -------------------------------------------------------------------
+
+export const PERIODOS = [
+  { dias: 7, nombre: "Últimos 7 días" },
+  { dias: 30, nombre: "Últimos 30 días" },
+  { dias: 90, nombre: "Últimos 90 días" },
+  { dias: 365, nombre: "Últimos 12 meses" },
+] as const;
+
+export type Fila = { etiqueta: string; n: number };
+
+export type DatosPanel = {
+  clientes: Cliente[];
+  solicitudes: Solicitud[];
+  cotizaciones: Cotizacion[];
+  seguimientos: Seguimiento[];
+  trabajos: Trabajo[];
+};
+
+const contar = (valores: string[]): Fila[] => {
+  const m = new Map<string, number>();
+  for (const v of valores) m.set(v, (m.get(v) ?? 0) + 1);
+  return [...m.entries()].map(([etiqueta, n]) => ({ etiqueta, n })).sort((a, b) => b.n - a.n || a.etiqueta.localeCompare(b.etiqueta));
+};
+
+const mediana = (xs: number[]): number | null => {
+  if (!xs.length) return null;
+  const o = [...xs].sort((a, b) => a - b);
+  const m = Math.floor(o.length / 2);
+  return o.length % 2 ? o[m] : (o[m - 1] + o[m]) / 2;
+};
+
+/** Fuente de una solicitud web ("facebook / social / …" → "Facebook"); fuera de la web, el canal. */
+export function origenDe(s: Pick<Solicitud, "canal" | "origenWeb">): string {
+  if (s.canal !== "Web") return s.canal;
+  const f = s.origenWeb.split("/")[0].trim().toLowerCase();
+  const nombres: Record<string, string> = { facebook: "Facebook", google: "Google", qr: "Código QR", whatsapp: "WhatsApp (estados)", instagram: "Instagram" };
+  return f ? (nombres[f] ?? f.charAt(0).toUpperCase() + f.slice(1)) : "Web (directo)";
+}
+
+/**
+ * Indicadores del panel para un período que termina hoy (días de Ecuador).
+ * Lo "del período" se cuenta por la fecha del hecho (recibida, enviada, respondida, cerrado);
+ * lo "de ahora" (sin responder, abiertas, vencidos) no depende del período.
+ */
+export function indicadores(d: DatosPanel, dias: number, ahora: Date) {
+  const hoy = diaLocal(ahora);
+  const desde = sumarDias(hoy, -(dias - 1));
+  const desdeAnterior = sumarDias(desde, -dias);
+  const dia = (iso: string) => (iso ? diaLocal(new Date(iso)) : "");
+  const enPeriodo = (iso: string) => {
+    const x = dia(iso);
+    return !!x && x >= desde && x <= hoy;
+  };
+  const cots = vigentes(d.cotizaciones);
+  const suma = (cs: Cotizacion[]) => cs.reduce((a, c) => a + c.total, 0);
+
+  const sols = d.solicitudes.filter((s) => enPeriodo(s.recibida));
+  const anteriores = d.solicitudes.filter((s) => {
+    const x = dia(s.recibida);
+    return !!x && x >= desdeAnterior && x < desde;
+  });
+  const conRespuesta = sols.filter((s) => s.primeraRespuesta).map((s) => (Date.parse(s.primeraRespuesta) - Date.parse(s.recibida)) / 36e5);
+  const enviadas = cots.filter((c) => enPeriodo(c.enviada));
+  const aceptadas = cots.filter((c) => c.estado === "Aceptada" && enPeriodo(c.respondida));
+  const rechazadas = cots.filter((c) => c.estado === "Rechazada" && enPeriodo(c.respondida));
+  const abiertas = cots.filter((c) => ESTADOS_ESPERANDO.includes(c.estado));
+  const segAbiertos = d.seguimientos.filter(seguimientoAbierto);
+  const codigosCotizados = new Set(cots.filter((c) => c.enviada).map((c) => c.solicitudCodigo));
+  const perdidas = d.solicitudes.filter((s) => s.estado === "Perdida" && enPeriodo(s.actualizado));
+
+  return {
+    periodo: { dias, desde, hasta: hoy },
+    solicitudes: { n: sols.length, anterior: anteriores.length },
+    sinResponder: d.solicitudes.filter((s) => s.estado === "Nueva").length,
+    /** Mediana de horas entre que llega una solicitud y la primera respuesta registrada. */
+    horasRespuesta: mediana(conRespuesta.filter((h) => h >= 0)),
+    seguimientos: { vencidos: segAbiertos.filter((s) => s.fecha < hoy).length, hoy: segAbiertos.filter((s) => s.fecha === hoy).length },
+    abiertas: { n: abiertas.length, monto: suma(abiertas) },
+    enviadas: { n: enviadas.length, monto: suma(enviadas) },
+    aceptadas: { n: aceptadas.length, monto: suma(aceptadas) },
+    /** Aceptadas sobre las que el cliente respondió (aceptadas + rechazadas) en el período; null si ninguna. */
+    tasaAceptacion: aceptadas.length + rechazadas.length ? Math.round((aceptadas.length / (aceptadas.length + rechazadas.length)) * 100) : null,
+    trabajos: {
+      pendientes: d.trabajos.filter((t) => t.estado === "Pendiente").length,
+      programados: d.trabajos.filter((t) => t.estado === "Programado").length,
+      enCurso: d.trabajos.filter((t) => t.estado === "En curso").length,
+      terminados: d.trabajos.filter((t) => t.estado === "Terminado" && enPeriodo(t.cerrado)).length,
+    },
+    embudo: [
+      { etiqueta: "Solicitudes recibidas", n: sols.length },
+      { etiqueta: "Con cotización enviada", n: sols.filter((s) => codigosCotizados.has(s.codigo)).length },
+      { etiqueta: "Ganadas", n: sols.filter((s) => s.estado === "Ganada").length },
+    ] as Fila[],
+    porOrigen: contar(sols.map(origenDe)),
+    porTipo: contar(sols.map((s) => s.tipo)),
+    porCanal: contar(sols.map((s) => s.canal)),
+    /** Por qué no se vendió: solicitudes perdidas y cotizaciones rechazadas en el período. */
+    motivos: contar([...perdidas.map((s) => s.motivoCierre || "Sin motivo"), ...rechazadas.map((c) => c.motivoRechazo || "Sin motivo")]),
+  };
+}
+
+export type Indicadores = ReturnType<typeof indicadores>;
+
+// --- Exportación CSV ------------------------------------------------------------------
+
+export const EXPORTABLES = ["clientes", "solicitudes", "cotizaciones", "items", "seguimientos", "trabajos"] as const;
+export type Exportable = (typeof EXPORTABLES)[number];
+
+/** Celda CSV: comillas cuando hace falta y apóstrofo delante de =, +, -, @ para que Excel no lo tome como fórmula. */
+function celda(v: string | number): string {
+  let s = String(v);
+  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+  return /[",\n\r;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
+/** CSV con BOM (para que Excel respete las tildes) y separador coma. */
+export function aCsv(filas: (string | number)[][]): string {
+  return "\uFEFF" + filas.map((f) => f.map(celda).join(",")).join("\r\n") + "\r\n";
+}
+
+const fechaHoraLocal = (iso: string) => {
+  if (!iso) return "";
+  const p = Object.fromEntries(
+    new Intl.DateTimeFormat("en-CA", { timeZone: ZONA, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+      .formatToParts(new Date(iso))
+      .map((x) => [x.type, x.value]),
+  );
+  return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}`;
+};
+const usd = (cent: number) => (cent / 100).toFixed(2);
+
+/** Filas (con encabezado) de una entidad, en hora de Ecuador y montos en dólares con punto decimal. */
+export function filasExportacion(entidad: Exportable, d: DatosPanel): (string | number)[][] {
+  const nombre = new Map(d.clientes.map((c) => [c.id, c.nombre]));
+  switch (entidad) {
+    case "clientes":
+      return [
+        ["Código", "Nombre", "Teléfono", "Comunidad", "Referencia", "Tipo", "RUC/Cédula", "Correo", "Origen", "Consentimiento", "Estado", "Notas", "Creado"],
+        ...d.clientes.map((c) => [c.id, c.nombre, c.telefono, c.comunidad, c.referencia, c.tipo, c.rucCedula, c.correo, c.origen, fechaHoraLocal(c.consentimiento), c.estado, c.notas, fechaHoraLocal(c.creado)]),
+      ];
+    case "solicitudes":
+      return [
+        ["Código", "Cliente", "Nombre", "Tipo", "Canal", "Origen", "Descripción", "Prioridad", "Estado", "Motivo de cierre", "Recibida", "Primera respuesta"],
+        ...d.solicitudes.map((s) => [s.codigo, s.clienteId, nombre.get(s.clienteId) ?? "", s.tipo, s.canal, origenDe(s), s.descripcion, s.prioridad, s.estado, s.motivoCierre, fechaHoraLocal(s.recibida), fechaHoraLocal(s.primeraRespuesta)]),
+      ];
+    case "cotizaciones":
+      return [
+        ["Código", "Versión", "Vigente", "Solicitud", "Cliente", "Nombre", "Título", "Estado", "Motivo de rechazo", "Subtotal (USD)", "Descuento (USD)", "IVA %", "IVA (USD)", "Total (USD)", "Validez (días)", "Creada", "Enviada", "Respondida"],
+        ...d.cotizaciones.map((c) => [c.id, c.version, c.reemplazada ? "No" : "Sí", c.solicitudCodigo, c.clienteId, nombre.get(c.clienteId) ?? "", c.titulo, c.estado, c.motivoRechazo, usd(c.subtotal), usd(c.descuento), c.ivaPct, usd(c.iva), usd(c.total), c.validezDias, fechaHoraLocal(c.creada), fechaHoraLocal(c.enviada), fechaHoraLocal(c.respondida)]),
+      ];
+    case "items":
+      return [
+        ["Cotización", "Versión", "N.º", "Tipo", "Descripción", "Marca", "Cantidad", "Unidad", "Precio unitario (USD)", "Total (USD)"],
+        ...d.cotizaciones.flatMap((c) => c.items.map((i) => [c.id, c.version, i.orden, i.tipo, i.descripcion, i.marca, i.cantidad, i.unidad, usd(i.precioUnit), usd(i.total)])),
+      ];
+    case "seguimientos":
+      return [
+        ["Código", "Sobre", "Cliente", "Nombre", "Fecha", "Motivo", "Detalle", "Medio", "Estado", "Resultado", "Origen", "Creado", "Cerrado"],
+        ...d.seguimientos.map((s) => [s.id, s.sobre, s.clienteId, nombre.get(s.clienteId) ?? "", s.fecha, s.motivo, s.detalle, s.medio, s.estado, s.resultado, s.origen, fechaHoraLocal(s.creado), fechaHoraLocal(s.cerrado)]),
+      ];
+    case "trabajos":
+      return [
+        ["Código", "Cotización", "Solicitud", "Cliente", "Nombre", "Descripción", "Lugar", "Fecha", "Responsable", "Estado", "Notas", "Creado", "Cerrado"],
+        ...d.trabajos.map((t) => [t.id, t.cotizacionId, t.solicitudCodigo, t.clienteId, nombre.get(t.clienteId) ?? "", t.descripcion, t.lugar, t.fecha, t.responsable, t.estado, t.notas, fechaHoraLocal(t.creado), fechaHoraLocal(t.cerrado)]),
+      ];
+  }
 }

@@ -7,7 +7,7 @@
  * Solo `import type` (ver domain.ts): los totales se calculan aquí con la misma
  * regla (centavos, redondeo de la mitad hacia arriba) y las pruebas lo verifican.
  */
-import type { Cliente, Cotizacion, Evento, ItemCotizacion, Seguimiento, Solicitud } from "../domain";
+import type { Cliente, Cotizacion, Evento, ItemCotizacion, Seguimiento, Solicitud, Trabajo } from "../domain";
 import type { Datos } from "./memory";
 
 export function datosDemo(ahora = new Date()): Datos {
@@ -187,6 +187,32 @@ export function datosDemo(ahora = new Date()): Datos {
       actualizado: dia(-35, 16),
     }),
   ];
+  // --- Trabajos de ejemplo -------------------------------------------------------
+  const trb = (n: number, c: Cotizacion, descripcion: string, lugar: string, estado: Trabajo["estado"], fecha: number | null, creado: number, extra: Partial<Trabajo> = {}): Trabajo => ({
+    id: `TRB-${String(n).padStart(4, "0")}`,
+    cotizacionId: c.id,
+    solicitudCodigo: c.solicitudCodigo,
+    clienteId: c.clienteId,
+    descripcion,
+    lugar,
+    fecha: fecha === null ? "" : diaLocal(fecha),
+    responsable: "",
+    estado,
+    notas: "",
+    creado: dia(creado, 9),
+    cerrado: estado === "Terminado" && fecha !== null ? dia(fecha, 17) : "",
+    actualizado: dia(creado, 9),
+    ...extra,
+  });
+  const trabajos = [
+    trb(1, cotizaciones[0], "Kit solar aislado para vivienda", "Comunidad Río Verde", "Terminado", -30, -34),
+    trb(2, cotizaciones[1], "Cambio de iluminación de 8 aulas a LED", "Sector La Y", "En curso", -1, -18, { responsable: "Equipo WASI" }),
+    trb(3, cotizaciones[1], "Luminarias del pasillo principal", "Sector La Y", "Pendiente", null, -18, { notas: "La escuela confirma cuándo pueden cerrar el pasillo." }),
+    trb(4, cotizaciones[0], "Punto de luz exterior", "Comunidad Río Verde", "Programado", 4, -6),
+  ];
+  historial.push(
+    ...trabajos.map((t) => ({ fecha: t.creado, entidad: "trabajo" as const, id: t.id, accion: "Trabajo creado", usuario: "dueño" })),
+  );
   historial.push(
     ...cotizaciones.map((c) => ({ fecha: c.creada, entidad: "cotizacion" as const, id: c.id, accion: "Cotización creada (borrador)", usuario: "dueño" })),
   );
@@ -197,7 +223,8 @@ export function datosDemo(ahora = new Date()): Datos {
     historial,
     cotizaciones,
     seguimientos,
+    trabajos,
     config: {},
-    contadores: { CLI: 8, SEG: 5, [`COT${anio}`]: 5 },
+    contadores: { CLI: 8, SEG: 5, TRB: 4, [`COT${anio}`]: 5 },
   };
 }

@@ -3,21 +3,27 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { usePathname } from "next/navigation";
-import { CalendarClock, FileText, House, Inbox, Plus, Users } from "lucide-react";
+import { BarChart3, CalendarClock, FileText, House, Inbox, Menu, Plus, Users, Wrench } from "lucide-react";
 
 /**
  * Navegación del panel: lateral en escritorio, barra inferior en el celular.
- * Solo están las secciones construidas; trabajos y reportes se suman en la Fase 5.
+ * En el celular caben cinco: lo diario va a la vista y el resto queda en "Más".
  */
 const SECCIONES = [
   { href: "/panel", texto: "Hoy", Icono: House },
   { href: "/panel/solicitudes", texto: "Solicitudes", Icono: Inbox },
   { href: "/panel/cotizaciones", texto: "Cotizaciones", Icono: FileText },
   { href: "/panel/agenda", texto: "Agenda", Icono: CalendarClock },
+  { href: "/panel/trabajos", texto: "Trabajos", Icono: Wrench },
   { href: "/panel/clientes", texto: "Clientes", Icono: Users },
+  { href: "/panel/indicadores", texto: "Indicadores", Icono: BarChart3 },
 ] as const;
 
-const activa = (path: string, href: string) => (href === "/panel" ? path === "/panel" : path.startsWith(href));
+const EN_MAS = ["/panel/trabajos", "/panel/clientes", "/panel/indicadores", "/panel/mas"];
+const INFERIOR = [...SECCIONES.slice(0, 4), { href: "/panel/mas", texto: "Más", Icono: Menu }] as const;
+
+const activa = (path: string, href: string) =>
+  href === "/panel" ? path === "/panel" : href === "/panel/mas" ? EN_MAS.some((h) => path.startsWith(h)) : path.startsWith(href);
 
 function Lateral({ path }: { path: string }) {
   return (
@@ -43,7 +49,7 @@ function Inferior({ path }: { path: string }) {
       aria-label="Secciones del panel"
       className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] print:hidden lg:hidden"
     >
-      {SECCIONES.map(({ href, texto, Icono }) => (
+      {INFERIOR.map(({ href, texto, Icono }) => (
         <Link
           key={href}
           href={href}
@@ -55,7 +61,7 @@ function Inferior({ path }: { path: string }) {
         </Link>
       ))}
       {/* Botón fijo "Nueva solicitud" encima de la barra (no se muestra en el propio formulario). */}
-      {path !== "/panel/solicitudes/nueva" && !path.startsWith("/panel/cotizaciones/") && (
+      {path !== "/panel/solicitudes/nueva" && !path.startsWith("/panel/cotizaciones/") && !path.startsWith("/panel/trabajos/") && (
         <Link
           href="/panel/solicitudes/nueva"
           aria-label="Nueva solicitud"

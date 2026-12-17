@@ -4,8 +4,9 @@ ElectroFlow es el panel del dueño dentro del mismo sitio, en `/panel`. Sirve pa
 registrar cada pedido, saber a quién falta responder y no perder clientes.
 No reemplaza a WhatsApp: ordena lo que entra por WhatsApp, el local, el teléfono y la web.
 
-Estado: **Fase 4 lista** (clientes, solicitudes, cotizaciones, seguimientos y
-"Sigue tu pedido"). Trabajos y tablero de indicadores llegan en la Fase 5, reportes en la 6.
+Estado: **Fase 5 lista** (clientes, solicitudes, cotizaciones, seguimientos, trabajos,
+indicadores con exportación CSV y "Sigue tu pedido"). La Fase 6 suma la lista de precios
+guardados, una prueba de uso real cronometrada, pruebas completas y la guía del dueño.
 
 ## Qué hace hoy
 
@@ -21,6 +22,12 @@ Estado: **Fase 4 lista** (clientes, solicitudes, cotizaciones, seguimientos y
 | Cotización | `/panel/cotizaciones/COT-2026-001` | Detalle, versiones (`?v=1`), estado, enviar por WhatsApp, seguimientos, historial. |
 | Imprimir | `/panel/cotizaciones/COT-2026-001/imprimir` | Hoja A4 para imprimir o guardar como PDF desde el navegador. |
 | Agenda | `/panel/agenda` | Seguimientos vencidos, de hoy y próximos; marcar hecho, posponer o cancelar. |
+| Trabajos | `/panel/trabajos` | Atrasados, esta semana y tablero Por programar / Programados / En curso; luego terminados y cancelados. |
+| Nuevo trabajo | `/panel/trabajos/nuevo?cotizacion=COT-2026-001` | Solo desde una cotización aceptada; trae descripción y lugar sugeridos. |
+| Trabajo | `/panel/trabajos/TRB-0001` | Programar, empezar, terminar (con postventa), cancelar con motivo, editar datos, historial. |
+| Indicadores | `/panel/indicadores?d=30` | Números del período (7, 30, 90 o 365 días), embudo, origen, tipo de pedido, motivos de pérdida; imprimible. |
+| Exportar | `/panel/exportar/{tabla}` | CSV de clientes, solicitudes, cotizaciones, ítems, seguimientos o trabajos. |
+| Más (celular) | `/panel/mas` | En la barra inferior del celular: Trabajos, Clientes, Indicadores, ver la web, salir. |
 | Ingreso | `/panel/ingresar` | Contraseña del dueño. |
 | Sigue tu pedido (público) | `/pedido` | El cliente ve el avance con su código y los últimos 4 dígitos de su teléfono. |
 
@@ -94,6 +101,40 @@ Reglas principales (todas en `src/lib/electroflow/domain.ts`, con pruebas):
 - 5 consultas sin coincidencia en 15 minutos bloquean esa IP por 15 minutos.
 - Enlaces: pie de página y el aviso que aparece al enviar una solicitud (`/pedido?c=WASI-XXXXX`).
 
+### Trabajos (Fase 5)
+
+- Un trabajo es lo que hay que hacer después de que el cliente acepta (`TRB-0001`): qué se
+  hace, dónde, qué día y quién va. Una cotización aceptada puede tener varios trabajos
+  (por ejemplo, instalación en dos etapas).
+- Estados: **Pendiente** (sin fecha) → **Programado** (con día) → **En curso** → **Terminado**.
+  También **Cancelado**, que pide motivo y se puede reabrir. "Volver a pendiente" quita la fecha.
+  Programar o reprogramar pide un día de hoy en adelante.
+- Al terminar, una casilla (marcada por defecto) agenda un seguimiento **Postventa** a los
+  30 días ("¿Todo bien con el trabajo…?"). Se puede desmarcar.
+- El panel **no decide nada técnico**: no sugiere materiales, diagnósticos ni procedimientos.
+  Solo ordena fechas y responsables; el trabajo lo define el personal calificado.
+- En "Hoy" aparecen los trabajos de la semana y los atrasados (programados para un día que ya pasó).
+- En "Sigue tu pedido" el cliente ve "Por programar", "Programado para el …", "Estamos
+  trabajando en tu pedido" o "Terminado", sin responsable ni notas.
+
+### Indicadores y exportación (Fase 5)
+
+- Período: últimos 7, 30, 90 o 365 días (días de Ecuador). Las solicitudes se comparan con
+  el período anterior de igual largo. "En juego ahora", seguimientos atrasados y trabajos
+  abiertos muestran el momento actual, no dependen del período.
+- Definiciones:
+  - **Primera respuesta**: mediana de horas entre que llega la solicitud y la primera respuesta registrada.
+  - **Cotizado / Aceptado**: cotizaciones enviadas y aceptadas en el período, con su monto.
+  - **Tasa de aceptación**: aceptadas ÷ (aceptadas + rechazadas) respondidas en el período; "sin datos" si no hay cierres.
+  - **De la solicitud a la venta**: recibidas → con cotización enviada → ganadas.
+  - **De dónde llegan**: canal, y para la web el origen del enlace (Facebook, Google, código QR…).
+  - **Por qué no se vendió**: motivo de solicitudes perdidas y de cotizaciones rechazadas.
+- **Imprimir** usa la impresión del navegador (sirve para guardar como PDF).
+- **CSV**: separado por comas, con BOM para que Excel respete tildes, fechas locales y montos
+  en dólares. Las celdas que empiezan con `= + - @` llevan un apóstrofo delante para que la
+  hoja de cálculo no las ejecute como fórmula. El CSV incluye **todos** los datos (no solo el
+  período) y contiene datos personales: no compartirlo. Sin sesión, la descarga se rechaza.
+
 ## Cómo está armado
 
 ```
@@ -104,7 +145,7 @@ src/components/panel/        formularios y piezas de la interfaz del panel
 src/lib/electroflow/
   domain.ts                  reglas del negocio (sin dependencias, probado con npm test)
   store/memory.ts            datos en memoria (modo demostración y pruebas)
-  store/demo.ts              8 clientes y 9 solicitudes ficticias
+  store/demo.ts              datos ficticios: clientes, solicitudes, cotizaciones, trabajos
   store/sheets.ts            Google Sheets por medio de Apps Script
   auth/                      contraseña (scrypt), sesión firmada (HMAC), límite de intentos
   server.ts                  elige el modo, entrega el repositorio y maneja la sesión
@@ -140,7 +181,7 @@ Nada de esto tiene costo. Se hace con el dueño y su cuenta de Google.
 1. **Planilla.** Seguir el encabezado de `integrations/google-sheets/Code.gs`
    (hoja nueva, pegar el script, propiedad `SECRET`, ejecutar `instalar`, implementar
    como aplicación web). Las pestañas Clientes, Solicitudes, Cotizaciones, Ítems,
-   Seguimientos, Historial y Config se crean solas la primera vez que el sitio se conecta.
+   Seguimientos, Trabajos, Historial y Config se crean solas la primera vez que el sitio se conecta.
    En Config se pueden cambiar `iva_pct`, `validez_dias`, `dias_seguimiento` y
    `condiciones` (texto por defecto de las cotizaciones). Los montos se ven en dólares.
 2. **Contraseña del dueño.** En la carpeta del proyecto:
@@ -197,6 +238,10 @@ Para probar en la computadora sin Google: `npm run dev` y abrir
   con una imitación (`tests/electroflow-sheets.test.mjs`). Hay que probarlo al instalar.
 - La vista previa estática (`scripts/build-preview.mjs`) no incluye el panel, porque
   necesita servidor; ahí "Sigue tu pedido" muestra un avance de ejemplo marcado como tal. Para mostrarlo se usa `next start` con `ELECTROFLOW_DEMO=1`.
+- Los indicadores se calculan leyendo toda la planilla en cada carga (1 a 3 segundos con
+  Google Sheets). Con miles de filas convendrá una base de datos.
+- Los trabajos tienen día, no hora. En el celular, Trabajos, Clientes e Indicadores están
+  bajo "Más" (un toque extra) para que la barra inferior siga siendo cómoda.
 - Alojamiento: el plan gratuito de Vercel no permite uso comercial. Está por decidir.
 
 ## Verificación

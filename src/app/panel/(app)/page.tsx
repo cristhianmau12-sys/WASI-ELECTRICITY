@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Plus } from "lucide-react";
-import { ESTADOS_ESPERANDO, agenda, diaLocal, pasoLaValidez, resumenHoy, vigentes } from "@/lib/electroflow/domain";
+import { ESTADOS_ESPERANDO, agenda, diaLocal, pasoLaValidez, resumenHoy, tableroTrabajos, vigentes } from "@/lib/electroflow/domain";
 import { exigirSesion, repositorio } from "@/lib/electroflow/server";
 import { fDiaLargo, horaLocal } from "@/lib/electroflow/formato";
 import { Aviso, Cargando, Encabezado, Enlace, Tarjeta, Vacio } from "@/components/panel/ui";
-import { FilaCotizacion, FilaSolicitud } from "@/components/panel/Filas";
+import { FilaCotizacion, FilaSolicitud, FilaTrabajo } from "@/components/panel/Filas";
 import { FilaSeguimiento } from "@/components/panel/Seguimientos";
 
 export const metadata: Metadata = { title: "Hoy" };
@@ -22,11 +22,12 @@ export default function HoyPage() {
 async function Hoy() {
   await exigirSesion();
   const repo = repositorio();
-  const [clientes, solicitudes, todas, seguimientos] = await Promise.all([
+  const [clientes, solicitudes, todas, seguimientos, trabajos] = await Promise.all([
     repo.listarClientes(),
     repo.listarSolicitudes(),
     repo.listarCotizaciones(),
     repo.listarSeguimientos(),
+    repo.listarTrabajos(),
   ]);
   const ahora = new Date();
   const hoy = diaLocal(ahora);
@@ -37,6 +38,7 @@ async function Hoy() {
   const porEnviar = cots.filter((c) => c.estado === "Borrador");
   const vencidas = cots.filter((c) => pasoLaValidez(c, ahora));
   const esperando = cots.filter((c) => ESTADOS_ESPERANDO.includes(c.estado));
+  const tb = tableroTrabajos(trabajos, ahora);
   const porId = new Map(clientes.map((c) => [c.id, c]));
   const h = horaLocal(ahora);
   const kpis = [
@@ -49,7 +51,13 @@ async function Hoy() {
       tono: ag.vencidos.length ? "text-wasi-deep" : "",
     },
     { texto: "Cotizaciones", valor: esperando.length, nota: "esperando respuesta", href: "/panel/cotizaciones", tono: "" },
-    { texto: "Solicitudes abiertas", valor: r.abiertas, nota: `${r.semana} recibidas en 7 días`, href: "/panel/solicitudes", tono: "" },
+    {
+      texto: "Trabajos esta semana",
+      valor: tb.semana.length,
+      nota: tb.atrasados.length ? `${tb.atrasados.length} atrasados` : `${tb.sinProgramar} por programar`,
+      href: "/panel/trabajos",
+      tono: tb.atrasados.length ? "text-wasi-deep" : "",
+    },
   ];
   return (
     <>
@@ -137,6 +145,24 @@ async function Hoy() {
             </ul>
           ) : (
             <Vacio>No hay visitas agendadas.</Vacio>
+          )}
+        </Tarjeta>
+        <Tarjeta titulo="Trabajos de esta semana" extra={tb.semana.length}>
+          {tb.semana.length ? (
+            <ul>
+              {tb.semana.map((t) => (
+                <FilaTrabajo key={t.id} t={t} cliente={porId.get(t.clienteId)} hoy={hoy} />
+              ))}
+            </ul>
+          ) : (
+            <Vacio>
+              Nada programado en los próximos 7 días.{" "}
+              {tb.sinProgramar > 0 && (
+                <Link href="/panel/trabajos" className="font-semibold text-casa underline-offset-2 hover:underline">
+                  {tb.sinProgramar === 1 ? "Hay 1 por programar" : `Hay ${tb.sinProgramar} por programar`}
+                </Link>
+              )}
+            </Vacio>
           )}
         </Tarjeta>
       </div>

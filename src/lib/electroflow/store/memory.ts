@@ -5,7 +5,7 @@
  *
  * Solo `import type`: las pruebas lo cargan con Node sin compilar.
  */
-import type { Cliente, Config, Cotizacion, Evento, Repositorio, Seguimiento, Solicitud } from "../domain";
+import type { Cliente, Config, Cotizacion, Evento, Repositorio, Seguimiento, Solicitud, Trabajo } from "../domain";
 
 export type Datos = {
   clientes: Cliente[];
@@ -13,6 +13,7 @@ export type Datos = {
   historial: Evento[];
   cotizaciones: Cotizacion[];
   seguimientos: Seguimiento[];
+  trabajos: Trabajo[];
   config: Partial<Config>;
   contadores: Record<string, number>;
 };
@@ -24,6 +25,7 @@ export function repositorioEnMemoria(inicial?: Partial<Datos>): Repositorio & { 
     historial: structuredClone(inicial?.historial ?? []),
     cotizaciones: structuredClone(inicial?.cotizaciones ?? []),
     seguimientos: structuredClone(inicial?.seguimientos ?? []),
+    trabajos: structuredClone(inicial?.trabajos ?? []),
     config: { ...(inicial?.config ?? {}) },
     contadores: { ...(inicial?.contadores ?? {}) },
   };
@@ -52,7 +54,9 @@ export function repositorioEnMemoria(inicial?: Partial<Datos>): Repositorio & { 
           ? datos.clientes.map((c) => c.id)
           : prefijo === "SEG"
             ? datos.seguimientos.map((s) => s.id)
-            : datos.cotizaciones.filter((c) => c.id.startsWith(`COT-${prefijo.slice(3)}-`)).map((c) => c.id);
+            : prefijo === "TRB"
+              ? datos.trabajos.map((t) => t.id)
+              : datos.cotizaciones.filter((c) => c.id.startsWith(`COT-${prefijo.slice(3)}-`)).map((c) => c.id);
       const usado = Math.max(datos.contadores[prefijo] ?? 0, ...existentes.map((id) => Number(id.split("-").pop()) || 0));
       datos.contadores[prefijo] = usado + 1;
       return usado + 1;
@@ -78,6 +82,12 @@ export function repositorioEnMemoria(inicial?: Partial<Datos>): Repositorio & { 
     },
     async guardarSeguimiento(s, nuevo) {
       reemplazar(datos.seguimientos, datos.seguimientos.findIndex((x) => x.id === s.id), s, nuevo, s.id);
+    },
+    async listarTrabajos() {
+      return structuredClone(datos.trabajos);
+    },
+    async guardarTrabajo(t, nuevo) {
+      reemplazar(datos.trabajos, datos.trabajos.findIndex((x) => x.id === t.id), t, nuevo, t.id);
     },
     async leerConfig() {
       return { ...datos.config };

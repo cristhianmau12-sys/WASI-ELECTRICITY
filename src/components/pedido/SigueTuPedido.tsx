@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
-import { CalendarCheck, Check, CircleAlert, Search } from "lucide-react";
+import { CalendarCheck, Check, CircleAlert, Search, Wrench } from "lucide-react";
 import { waLink } from "@/lib/whatsapp";
 import { fDia } from "@/lib/electroflow/formato";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
@@ -21,6 +21,7 @@ const EJEMPLO: PedidoPublico = {
   cerrado: false,
   visita: false,
   cotizacion: { id: "COT-2026-004", version: 2, estado: "Enviada", venceEl: "2026-12-26" },
+  trabajo: null,
 };
 
 type Estado =
@@ -234,6 +235,20 @@ function Avance({ pedido, ejemplo }: { pedido: PedidoPublico; ejemplo?: boolean 
                 : cot.estado === "Aceptada"
                   ? "Gracias por confirmar. Te avisamos por WhatsApp los siguientes pasos."
                   : "Si quieres revisarla de nuevo, escríbenos por WhatsApp."}
+          </p>
+        </div>
+      )}
+      {pedido.trabajo && !pedido.cerrado && (
+        <div className="mt-4 flex gap-2 rounded-xl bg-casa-tint p-4">
+          <Wrench className="mt-0.5 size-5 shrink-0 text-casa" aria-hidden />
+          <p>
+            {pedido.trabajo.estado === "Terminado"
+              ? "El trabajo está terminado. Si algo no quedó bien, escríbenos."
+              : pedido.trabajo.estado === "En curso"
+                ? "Estamos trabajando en tu pedido."
+                : pedido.trabajo.estado === "Programado" && pedido.trabajo.fecha
+                  ? `El trabajo está programado para el ${fDia(pedido.trabajo.fecha)}. Si necesitas cambiar el día, escríbenos.`
+                  : "Estamos por programar el trabajo. Te confirmamos el día por WhatsApp."}
           </p>
         </div>
       )}
