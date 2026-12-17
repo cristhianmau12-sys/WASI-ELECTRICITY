@@ -1,6 +1,11 @@
 # CLAUDE.md: contexto del proyecto WASI
 
-Este archivo da el contexto mínimo para que cualquier asistente (Claude, Cursor, Copilot u otro) trabaje en esta repo sin preguntar lo que ya se decidió. `AGENTS.md` apunta acá. Detalle técnico en `README.md`, `docs/sistema-captacion.md` y `docs/electroflow.md`.
+Este archivo da el contexto mínimo para que cualquier asistente (Claude, Cursor, Copilot u otro) trabaje en esta repo sin preguntar lo que ya se decidió. `AGENTS.md` apunta acá. Historial de cambios en `docs/BITACORA.md`. Detalle técnico en `README.md`, `docs/sistema-captacion.md` y `docs/electroflow.md`.
+
+> **REGLA OBLIGATORIA PARA TODO AGENTE DE IA (Claude, Codex, Cursor, Copilot u otro):**
+> 1. Cada cambio que hagas se anota en [`docs/BITACORA.md`](docs/BITACORA.md), en el mismo commit o PR: fecha, agente/herramienta, rama/PR, qué cambió, archivos tocados, por qué, y pendientes o riesgos. Sin excepciones, por chico que sea.
+> 2. Si el cambio afecta el contexto (convenciones, estructura, estado de PRs, plan), actualizá también `CLAUDE.md`.
+> 3. Antes de empezar, leé las últimas entradas de la bitácora para saber qué hicieron los otros agentes.
 
 ## Qué es
 
@@ -84,7 +89,7 @@ tests/                  pruebas node --test
 
 ## Estado actual (diciembre 2026)
 
-Cadena de PRs abiertos, ninguno fusionado. Orden de integración: 1 → 2 → 3 → 4 → 5.
+Cadena de PRs abiertos, ninguno fusionado. Orden de integración: por número, 1 → 2 → 3 → …
 
 | PR | Rama | Contenido |
 |---|---|---|
@@ -93,8 +98,9 @@ Cadena de PRs abiertos, ninguno fusionado. Orden de integración: 1 → 2 → 3 
 | 3 | `claude/project-thread-tj4nqz` | Sistema de captación |
 | 4 | `claude/project-thread-izuxra` | Rediseño visual premium (colores del logo real) |
 | 5 | `claude/project-thread-vayyf9` | ElectroFlow fases 3 a 5 |
+| 6 | `claude/project-thread-82hjdj` | Contexto para agentes (`CLAUDE.md`, `AGENTS.md`, `docs/BITACORA.md`) |
 
-Cada PR se apoya en el anterior. Trabajo nuevo va sobre la rama del PR 5 salvo que se indique otra cosa. Hosting y dominio sin decidir (Vercel Hobby no permite uso comercial). Google Sheets, GA4 y el píxel aún no están conectados: necesitan las cuentas del dueño.
+Cada PR se apoya en el anterior. Trabajo nuevo va sobre la rama del PR más reciente salvo que se indique otra cosa. Hosting y dominio sin decidir (Vercel Hobby no permite uso comercial). Google Sheets, GA4 y el píxel aún no están conectados: necesitan las cuentas del dueño.
 
 ## Plan pendiente
 
@@ -107,7 +113,7 @@ Cada PR se apoya en el anterior. Trabajo nuevo va sobre la rama del PR 5 salvo q
 
 - Entender la arquitectura y el código antes de editar. No romper lo que funciona.
 - Verificar cada cambio: `npm run build` y `npm test` antes de darlo por bueno; probar en celular.
-- Documentar los cambios (README o `docs/`).
+- Documentar los cambios (README o `docs/`) y **anotarlos siempre en `docs/BITACORA.md`**.
 - Cambios prolijos y acotados a lo pedido; no agregar funciones que no aporten valor.
 - **Preguntar antes** de acciones destructivas, de tocar credenciales o servicios externos y de cualquier despliegue a producción.
 - Trabajar en ramas y abrir PR; no empujar a `main`.
