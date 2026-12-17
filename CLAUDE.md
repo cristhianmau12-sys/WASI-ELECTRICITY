@@ -99,6 +99,7 @@ Cadena de PRs abiertos, ninguno fusionado. Orden de integración: por número, 1
 | 4 | `claude/project-thread-izuxra` | Rediseño visual premium (colores del logo real) |
 | 5 | `claude/project-thread-vayyf9` | ElectroFlow fases 3 a 5 |
 | 6 | `claude/project-thread-82hjdj` | Contexto para agentes (`CLAUDE.md`, `AGENTS.md`, `docs/BITACORA.md`) |
+| 7 | `claude/project-thread-avzyxf` | Catálogo: 11 productos vistos en Facebook (sin precios) |
 
 Cada PR se apoya en el anterior. Trabajo nuevo va sobre la rama del PR más reciente salvo que se indique otra cosa. Hosting y dominio sin decidir (Vercel Hobby no permite uso comercial). Google Sheets, GA4 y el píxel aún no están conectados: necesitan las cuentas del dueño.
 
