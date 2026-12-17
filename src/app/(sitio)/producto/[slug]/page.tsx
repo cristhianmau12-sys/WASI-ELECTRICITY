@@ -30,7 +30,10 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
   const p = getProduct(slug);
   if (!p) notFound();
   const cat = getCategory(p.category)!;
-  const related = products.filter((x) => x.slug !== p.slug).slice(0, 3);
+  const related = products
+    .filter((x) => x.slug !== p.slug)
+    .sort((a, b) => Number(b.category === p.category) - Number(a.category === p.category))
+    .slice(0, 3);
 
   const jsonLd = {
     "@context": "https://schema.org",
