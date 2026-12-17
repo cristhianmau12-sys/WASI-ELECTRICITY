@@ -7,14 +7,15 @@ import path from "node:path";
 const root = process.cwd();
 // La exportación estática no admite rutas de servidor ni archivos de metadatos
 // dinámicos: se apartan fuera de src/app mientras compila y se devuelven al final.
-const aside = ["src/app/robots.ts", "src/app/sitemap.ts", "src/app/manifest.ts", "src/app/api"];
+// El panel ElectroFlow (y su proxy) necesita servidor: no entra en la vista previa del sitio.
+const aside = ["src/app/robots.ts", "src/app/sitemap.ts", "src/app/manifest.ts", "src/app/api", "src/app/panel", "src/components/panel", "src/proxy.ts"];
 const parked = path.join(root, ".preview-aside");
 fs.rmSync(parked, { recursive: true, force: true });
 fs.mkdirSync(parked);
 const park = (f) => path.join(parked, f.replaceAll("/", "__"));
 for (const f of aside) fs.renameSync(f, park(f));
 try {
-  execSync("npx next build", { stdio: "inherit", env: { ...process.env, PREVIEW_EXPORT: "1" } });
+  execSync("npx next build", { stdio: "inherit", env: { ...process.env, PREVIEW_EXPORT: "1", NEXT_PUBLIC_VISTA_PREVIA: "1" } });
 } finally {
   for (const f of aside) fs.renameSync(park(f), f);
   fs.rmSync(parked, { recursive: true, force: true });
@@ -29,7 +30,7 @@ const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e
 
 // Script que corre antes que Next: calcula la raíz del sitio y convierte la navegación interna en cargas de página relativas.
 const boot = (depth) => `<script>(function(){var d=${depth};var parts=location.pathname.replace(/[^/]*$/,"").split("/").filter(Boolean);var base="/"+parts.slice(0,parts.length-d).join("/");if(base!=="/")base+="/";document.write('<base href="'+base+'">');
-window.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a||a.target==="_blank"||e.metaKey||e.ctrlKey||e.shiftKey)return;var h=a.getAttribute("href");if(!h||h.charAt(0)!=="/"||h.indexOf("//")===0)return;e.preventDefault();e.stopPropagation();var u=h.split("#");var r=u[0].slice(1);if(r&&r.charAt(r.length-1)!=="/")r+="/";location.href=base+r+"index.html"+(u[1]?"#"+u[1]:"");},true);})();</script>`;
+window.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a||a.target==="_blank"||a.hasAttribute("data-acceso-dueno")||e.metaKey||e.ctrlKey||e.shiftKey)return;var h=a.getAttribute("href");if(!h||h.charAt(0)!=="/"||h.indexOf("//")===0)return;e.preventDefault();e.stopPropagation();var u=h.split("#");var r=u[0].slice(1);if(r&&r.charAt(r.length-1)!=="/")r+="/";location.href=base+r+"index.html"+(u[1]?"#"+u[1]:"");},true);})();</script>`;
 
 for (const file of walk(dest)) {
   if (!file.endsWith(".html")) continue;

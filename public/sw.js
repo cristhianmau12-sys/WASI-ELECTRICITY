@@ -8,8 +8,9 @@
 //   porque cambian con cada publicación y una copia vieja rompería la navegación.
 // - Archivos con huella en el nombre (/_next/static/) e imágenes: caché primero.
 // - Todo lo demás: red primero, con copia de respaldo.
+// - /panel (ElectroFlow) y /api/: nunca pasan por la caché.
 // Subir VERSION al cambiar este archivo para descartar las cachés anteriores.
-const VERSION = "v2";
+const VERSION = "v3";
 const PAGES = `wasi-pages-${VERSION}`;
 const ASSETS = `wasi-assets-${VERSION}`;
 const CORE = ["/", "/catalogo", "/herramientas", "/energia-solar", "/contacto"];
@@ -69,6 +70,8 @@ self.addEventListener("fetch", (e) => {
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
   if (isRsc(req, url)) return;
+  // El panel privado y las API nunca se guardan: datos personales y siempre al día.
+  if (url.pathname.startsWith("/panel") || url.pathname.startsWith("/api/")) return;
 
   if (req.mode === "navigate") {
     const key = pageKey(url);

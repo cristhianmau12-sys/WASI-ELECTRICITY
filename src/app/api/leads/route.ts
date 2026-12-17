@@ -1,13 +1,17 @@
-import { parseLead, sheetSafe, KIND_LABEL, type Lead } from "@/lib/leads/core";
+import { parseLead, KIND_LABEL } from "@/lib/leads/core";
+import { registrarLeadWeb } from "@/lib/electroflow/domain";
+import { avisarSolicitudWeb, modo, repositorio } from "@/lib/electroflow/server";
 
 /**
  * Registro de solicitudes.
  *
- * Recibe la solicitud desde LeadGate, la valida y la reenvía al Apps Script
- * de Google Sheets del negocio (integrations/google-sheets/Code.gs).
- * La URL del Apps Script y su clave viven solo en el servidor:
+ * Recibe la solicitud desde LeadGate, la valida y la registra en ElectroFlow:
+ * vincula o crea el cliente y agrega la solicitud con su mismo código WASI-XXXXX
+ * (src/lib/electroflow/domain.ts, registrarLeadWeb). Con la hoja del negocio
+ * configurada se guarda en Google Sheets (integrations/google-sheets/Code.gs):
  *   LEADS_WEBHOOK_URL     URL /exec del Apps Script publicado
  *   LEADS_WEBHOOK_SECRET  la misma clave guardada en el Apps Script
+ * En modo demostración se guarda en memoria (ver src/lib/electroflow/server.ts).
  *
  * Controles contra spam: tamaño máximo, campo trampa, formato de código,
  * origen del navegador y límite de solicitudes por IP.
@@ -52,39 +56,25 @@ export async function POST(req: Request) {
   const lead = parseLead(body);
   if (!lead) return json(400, { ok: false });
 
-  const url = process.env.LEADS_WEBHOOK_URL;
-  const secret = process.env.LEADS_WEBHOOK_SECRET;
-  if (!url || !secret) return json(503, { ok: false, configured: false });
+  if (modo() === "sin-configurar") return json(503, { ok: false, configured: false });
 
   try {
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ secret, row: toRow(lead) }),
-      redirect: "follow",
-      signal: AbortSignal.timeout(8000),
-    });
-    if (!res.ok) throw new Error(`Apps Script ${res.status}`);
+    const { solicitud, cliente, duplicada } = await registrarLeadWeb({ repo: repositorio(), usuario: "web" }, lead);
+    if (!duplicada) {
+      // El aviso no debe impedir el registro: si falla, queda en el registro del servidor.
+      await avisarSolicitudWeb({
+        code: solicitud.codigo,
+        kind: KIND_LABEL[lead.kind],
+        name: cliente.nombre,
+        community: cliente.comunidad,
+        phone: lead.phone,
+        message: lead.message,
+        source: solicitud.origenWeb,
+      }).catch((e) => console.error("[leads] aviso no enviado", lead.code, e instanceof Error ? e.message : e));
+    }
     return json(202, { ok: true, code: lead.code });
   } catch (e) {
     console.error("[leads] no se pudo registrar", lead.code, e instanceof Error ? e.message : e);
     return json(502, { ok: false });
   }
-}
-
-/** Fila tal como la escribe el Apps Script (mismo orden que HEADERS en Code.gs). */
-function toRow(l: Lead) {
-  const o = l.origin;
-  return {
-    receivedAt: new Date().toISOString(),
-    code: l.code,
-    kind: KIND_LABEL[l.kind],
-    name: sheetSafe(l.name),
-    community: sheetSafe(l.community),
-    phone: sheetSafe(l.phone),
-    message: sheetSafe(l.message),
-    source: sheetSafe([...new Set([o.source, o.medium, o.campaign].filter(Boolean))].join(" / ")),
-    landing: sheetSafe(o.landing),
-    page: sheetSafe(l.page),
-  };
 }

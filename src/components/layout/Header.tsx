@@ -73,7 +73,7 @@ export function Header() {
       >
         Saltar al contenido
       </a>
-      <header className="fixed inset-x-0 top-0 z-[66]">
+      <header className="fixed inset-x-0 top-[var(--dueno-h,0px)] z-[66]">
         {/* Franja de confianza (escritorio): se pliega al hacer scroll */}
         <div
           className={cn(

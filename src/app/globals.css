@@ -200,3 +200,12 @@
 @keyframes slide {
   to { background-position: 28px 0; }
 }
+
+/* Modo dueño (src/components/layout/OwnerBar.tsx): la barra ocupa la franja superior
+   y empuja la cabecera fija y el contenido. Sin la barra, nada cambia. */
+html[data-dueno] {
+  --dueno-h: 2.25rem;
+}
+html[data-dueno] body {
+  padding-top: var(--dueno-h);
+}

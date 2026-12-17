@@ -7,7 +7,8 @@ Sitio comercial de **WASI Electricidad** (Shushufindi, Sucumbíos, Ecuador): cat
 - Next.js 16 (App Router, páginas estáticas) + React 19 + TypeScript
 - Tailwind CSS 4
 - GSAP + ScrollTrigger para las secuencias de scroll, Lenis para el desplazamiento suave
-- Sistema de captación: cada consulta por WhatsApp lleva un código WASI y se registra en Google Sheets mediante `/api/leads`. Ver [docs/sistema-captacion.md](docs/sistema-captacion.md)
+- Sistema de captación: cada consulta por WhatsApp lleva un código WASI y se registra mediante `/api/leads`. Ver [docs/sistema-captacion.md](docs/sistema-captacion.md)
+- ElectroFlow: panel privado del dueño en `/panel` (clientes, solicitudes, cotizaciones, seguimientos, trabajos e indicadores con exportación CSV, con Google Sheets como almacenamiento) y la página pública `/pedido` ("Sigue tu pedido"). Ver [docs/electroflow.md](docs/electroflow.md)
 
 ## Desarrollo
 
@@ -16,9 +17,10 @@ npm install
 npm run dev      # http://localhost:3000
 npm run build    # compilación de producción
 npm start
-npm test         # pruebas del núcleo de captación
+npm test         # pruebas de captación y de ElectroFlow
+npm run panel:clave              # genera la contraseña del panel /panel
 npm run qr -- https://dominio    # QR por canal en ./qr
-node scripts/build-preview.mjs   # vista previa estática en ./preview, servible desde cualquier ruta
+node scripts/build-preview.mjs   # vista previa estática en ./preview (sin el panel, que necesita servidor)
 ```
 
 ## Dónde se editan los contenidos
@@ -28,7 +30,7 @@ node scripts/build-preview.mjs   # vista previa estática en ./preview, servible
 | `src/data/business.ts` | Nombre, dirección, teléfono, WhatsApp, correo, horario, dominio |
 | `src/data/catalog.ts` | Categorías y productos (fotos, especificaciones, precio opcional) |
 | `src/data/services.ts` | Servicios |
-| `src/app/marcas/page.tsx` | Marcas confirmadas |
+| `src/app/(sitio)/marcas/page.tsx` | Marcas confirmadas |
 
 Para agregar la foto real de un producto, guárdala en `public/productos/` y pon la ruta en el campo `image` del producto. Si no hay foto, se muestra una ilustración.
 
@@ -63,7 +65,7 @@ Nada de esto se inventó. Hasta que se confirme, el sitio usa estas soluciones:
 
 ## Verificación
 
-No hay pruebas automatizadas todavía. Antes de publicar: `npm run build` y `npx tsc --noEmit` sin errores. Si se vuelve a probar con `next start` después de `build-preview.mjs`, ejecutar `npm run build` otra vez (la vista previa deja una compilación de exportación estática).
+Antes de publicar: `npm test`, `npx tsc --noEmit` y `npm run build` sin errores. Si se vuelve a probar con `next start` después de `build-preview.mjs`, ejecutar `npm run build` otra vez (la vista previa deja una compilación de exportación estática).
 
 ## Publicación
 

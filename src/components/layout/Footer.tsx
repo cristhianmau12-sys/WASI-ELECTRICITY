@@ -133,6 +133,12 @@ export function Footer() {
             <Link href="/privacidad" className="underline-offset-4 hover:text-white hover:underline">
               Aviso de privacidad
             </Link>
+            <Link href="/pedido" className="underline-offset-4 hover:text-white hover:underline">
+              Sigue tu pedido
+            </Link>
+            <a href="/panel/ingresar" data-acceso-dueno="" rel="nofollow" className="underline-offset-4 hover:text-white hover:underline">
+              Acceso del dueño
+            </a>
             <span>Por tu seguridad, las instalaciones eléctricas deben realizarlas personas calificadas.</span>
           </p>
         </div>
