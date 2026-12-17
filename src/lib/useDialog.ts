@@ -1,7 +1,24 @@
 "use client";
 
 import { useEffect, type RefObject } from "react";
-import { lockScroll } from "./scrollLock";
+
+let locks = 0;
+let previousOverflow = "";
+
+// Los diálogos nativos ya gestionan el foco y Escape. Comparten el bloqueo con los paneles.
+export function useScrollLock(open: boolean) {
+  useEffect(() => {
+    if (!open) return;
+    const style = document.documentElement.style;
+    if (locks++ === 0) {
+      previousOverflow = style.overflow;
+      style.overflow = "hidden";
+    }
+    return () => {
+      if (--locks === 0) style.overflow = previousOverflow;
+    };
+  }, [open]);
+}
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -17,12 +34,12 @@ export function useDialog(
   onClose: () => void,
   initialFocus?: RefObject<HTMLElement | null>,
 ) {
+  useScrollLock(open);
   useEffect(() => {
     if (!open) return;
     const root = ref.current;
     if (!root) return;
     const opener = document.activeElement as HTMLElement | null;
-    const unlock = lockScroll();
 
     // El panel pasa de `invisible` a visible en este mismo cuadro: se enfoca en el siguiente.
     const raf = requestAnimationFrame(() => {
@@ -58,7 +75,6 @@ export function useDialog(
     return () => {
       cancelAnimationFrame(raf);
       document.removeEventListener("keydown", onKey);
-      unlock();
       if (opener && opener.isConnected && opener !== document.body) opener.focus({ preventScroll: true });
     };
   }, [open, ref, onClose, initialFocus]);

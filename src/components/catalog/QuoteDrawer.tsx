@@ -33,7 +33,6 @@ export function QuoteDrawer() {
         role="dialog"
         aria-modal="true"
         aria-label="Lista de cotización"
-        data-lenis-prevent
         className={`absolute inset-y-0 right-0 flex w-full max-w-md flex-col bg-paper shadow-2xl transition-transform duration-500 ease-[var(--ease-out-expo)] ${open ? "translate-x-0" : "translate-x-full"}`}
       >
         <header className="flex items-center justify-between border-b border-ink/10 px-6 py-5">

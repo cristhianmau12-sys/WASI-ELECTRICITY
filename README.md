@@ -6,7 +6,7 @@ Sitio comercial de **WASI Electricidad** (Shushufindi, Sucumbíos, Ecuador): cat
 
 - Next.js 16 (App Router, páginas estáticas) + React 19 + TypeScript
 - Tailwind CSS 4
-- GSAP + ScrollTrigger para las secuencias de scroll, Lenis para el desplazamiento suave
+- GSAP + ScrollTrigger para las secuencias de scroll con desplazamiento nativo
 - Sistema de captación: cada consulta por WhatsApp lleva un código WASI y se registra mediante `/api/leads`. Ver [docs/sistema-captacion.md](docs/sistema-captacion.md)
 - ElectroFlow: panel privado del dueño en `/panel` (clientes, solicitudes, cotizaciones, seguimientos, trabajos e indicadores con exportación CSV, con Google Sheets como almacenamiento) y la página pública `/pedido` ("Sigue tu pedido"). Ver [docs/electroflow.md](docs/electroflow.md)
 
@@ -60,7 +60,7 @@ Nada de esto se inventó. Hasta que se confirme, el sitio usa estas soluciones:
 - **Vista previa al compartir**: cada página arma su título, descripción e imagen con `withSeo()` (`src/lib/seo.ts`). La imagen es `public/og-wasi.jpg` (foto real del local, 1200×630).
 - **Datos estructurados**: negocio (`layout.tsx`), producto y migas de pan (`producto/[slug]`), preguntas frecuentes (`Faq.tsx`). Se serializan con `jsonLdString()`.
 - **Service worker** (`public/sw.js`): al cambiarlo, subir `VERSION` para descartar la caché anterior. No guarda los datos de navegación interna de Next (RSC).
-- **Paneles modales**: usar `useDialog()` (`src/lib/useDialog.ts`) para foco, Escape y bloqueo de scroll (también detiene Lenis).
+- **Paneles modales**: usar `useDialog()` (`src/lib/useDialog.ts`) para foco, Escape y bloqueo de scroll.
 - Miniaturas de categoría: `public/img/cat-*-160.webp` (160×160).
 
 ## Verificación

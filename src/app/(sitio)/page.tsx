@@ -1,42 +1,33 @@
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import { Hero } from "@/components/home/Hero";
 import { Categories } from "@/components/home/Categories";
 import { Featured } from "@/components/home/Featured";
+import { SolarHouse } from "@/components/home/SolarHouse";
 import { HowToBuy } from "@/components/home/HowToBuy";
-import { ToolsTeaser } from "@/components/home/ToolsTeaser";
-import { SolarIntro } from "@/components/home/SolarIntro";
-import { SolarSequence } from "@/components/home/SolarSequence";
-import { ServicesStack } from "@/components/home/ServicesStack";
-import { WhyWasi } from "@/components/home/WhyWasi";
-import { Curtain } from "@/components/motion/Curtain";
-import { Faq } from "@/components/ui/Faq";
-import { buyingFaq } from "@/data/faq";
-import { Reviews } from "@/components/ui/Reviews";
+import { services } from "@/data/services";
 
-/**
- * Inicio, en orden de compra: qué vendemos (categorías, destacados), energía solar
- * como capítulo protagonista, servicios, por qué WASI y cómo comprar, dudas.
- * El llamado final a cotizar vive en el footer.
- */
 export default function Home() {
   return (
     <>
       <Hero />
       <Categories />
-      <Curtain from="ink">
-        <Featured />
-      </Curtain>
-      <Curtain from="paper" lift={false}>
-        <SolarIntro />
-        <SolarSequence />
-      </Curtain>
-      <Curtain from="ink">
-        <ServicesStack />
-        <WhyWasi />
-        <HowToBuy />
-        <ToolsTeaser />
-        <Faq items={buyingFaq} title={<>Compra <span className="text-wasi">con seguridad.</span></>} />
-        <Reviews />
-      </Curtain>
+      <Featured />
+      <SolarHouse />
+      <HowToBuy />
+      <section className="mx-auto max-w-7xl px-5 pb-14 sm:px-8">
+        <h2 className="home-title">Servicios</h2>
+        <div className="mt-6 grid gap-4 md:grid-cols-3">
+          {services.map(({ slug, name, summary }) => (
+            <Link key={slug} href={`/servicios#${slug}`} className="rounded-2xl bg-white p-6 shadow-rest hover:text-casa">
+              <h3 className="flex justify-between gap-3 font-wide text-xl font-bold">
+                {name}<ArrowUpRight className="size-5 shrink-0 text-wasi-deep" />
+              </h3>
+              <p className="mt-2 text-ink/80">{summary}</p>
+            </Link>
+          ))}
+        </div>
+      </section>
     </>
   );
 }

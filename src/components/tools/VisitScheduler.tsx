@@ -60,7 +60,7 @@ export function VisitScheduler() {
         </div>
         <div>
           <p className="text-sm font-semibold text-white/70">Elige un día</p>
-          <div className="-mx-2 mt-1 flex snap-x scroll-px-2 gap-2 overflow-x-auto px-2 pb-3 pt-2" data-lenis-prevent>
+          <div className="-mx-2 mt-1 flex snap-x scroll-px-2 gap-2 overflow-x-auto px-2 pb-3 pt-2">
             {days.map((x, i) => (
               <button
                 key={x.toISOString()}

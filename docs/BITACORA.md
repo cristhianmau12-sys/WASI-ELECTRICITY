@@ -16,6 +16,13 @@ Las entradas anteriores al 2026-12-17 están resumidas en la tabla de PRs de `CL
 
 ---
 
+## 2026-12-17 · Codex · `codex/portada-wasi` (base PR 7, PR pendiente)
+- Qué cambió: portada de seis bloques con fachada nocturna y acceso directo a WhatsApp y catálogo, categorías visibles por CSS, destacados, casa solar en SVG, compra asesorada y servicios. Scroll nativo, bloqueo compartido de diálogos y acceso a WhatsApp en la cabecera móvil.
+- Archivos: `src/app/(sitio)/page.tsx`, `globals.css`, `layout.tsx` y fuentes locales con licencias. En `src/components/home`, Hero, FacadePhoto, ScrollScene, Categories, Featured, SolarHouse y HowToBuy. En layout, Header, Footer, SiteChrome y WhatsAppFloat. AutoReveal, useDialog, LeadGate, QuoteDrawer, SharedListPrompt, VisitScheduler y package*.json. Se retiraron SmoothScroll y scrollLock. README, CLAUDE y capturas en docs/portada.
+- Por qué: reducir el recorrido y la transferencia, resolver las tarjetas trabadas en celular y mantener la consulta y la lista accesibles. Sin cambios de productos, precios, panel, SEO, CSP o service worker.
+- Verificación: npm test (48/48), npm run build y exportación estática correctos. Chromium a 390 y 1440 px, además de 320 px con movimiento reducido. Sin desborde horizontal. Menú, lista, formulario de WhatsApp y Escape sin enviar datos. Lighthouse móvil 13.9.0 local, tres pasadas por versión con las mismas fuentes locales. LCP mediano 2,06 → 2,12 s (meta < 2,5 s), transferencia mediana 841 740 → 749 258 bytes y accesibilidad 96 → 100.
+- Pendientes / riesgos: validar en celulares reales y en el alojamiento definitivo. Google Fonts bloqueado en este entorno, de ahí los WOFF2 locales. La exportación navegable excluye servidor y panel. Sin despliegue.
+
 ## 2026-12-17 · Claude Code · `claude/project-thread-avzyxf` (PR 7)
 - Qué cambió: 11 productos nuevos en el catálogo tomados de fotos del Facebook del negocio (reflectores LED, panel LED Sylvania 40 W, foco con sensor, tubo LED, reflector solar, controladores e inversores solares, gabinete para medidor, Siemens LOGO!, prensaestopas, escaleras). Categorías Tableros y protecciones, Herramientas y Accesorios pasan a `verified: true`. "También te puede interesar" prioriza la misma categoría.
 - Archivos: `src/data/catalog.ts`, `src/app/(sitio)/producto/[slug]/page.tsx`.
