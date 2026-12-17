@@ -1,3 +1,7 @@
+# AGENTS.md
+
+**Leer primero [`CLAUDE.md`](CLAUDE.md)**: qué es WASI, stack, comandos, estructura, convenciones, reglas de contenido (no inventar datos), estado de los PRs, plan pendiente y forma de trabajo. Vale para cualquier asistente (Claude, Cursor, Copilot, Codex).
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
