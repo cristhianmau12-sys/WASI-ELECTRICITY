@@ -36,8 +36,13 @@ function Barra() {
         const a = (e.target as Element | null)?.closest?.("a[data-acceso-dueno]");
         if (!a) return;
         e.preventDefault();
-        document.cookie = "ef_dueno=1; path=/; SameSite=Lax";
-        location.reload();
+        // En el visor de artefactos las cookies pueden no guardarse: se activa directo,
+        // sin recargar, y se intenta recordar para las páginas siguientes.
+        try {
+          document.cookie = "ef_dueno=1; path=/; SameSite=Lax";
+        } catch {}
+        setResumen({ nuevas: 2, abiertas: 6, visitas: 1 });
+        window.scrollTo({ top: 0, behavior: "smooth" });
       };
       document.addEventListener("click", alClic, true);
       if (esDueno()) setResumen({ nuevas: 2, abiertas: 6, visitas: 1 });
@@ -123,7 +128,7 @@ function Barra() {
             type="button"
             onClick={() => {
               olvidarDueno();
-              location.reload();
+              setResumen(null);
             }}
             className="ml-auto flex items-center gap-1.5 rounded-full px-2.5 py-1 text-white/80 hover:bg-white/10 lg:ml-2"
           >

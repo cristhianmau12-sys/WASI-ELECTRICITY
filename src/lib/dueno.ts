@@ -7,10 +7,17 @@
  */
 export const COOKIE_DUENO = "ef_dueno";
 
+// try/catch: en un iframe aislado (visor de vistas previas) leer o escribir cookies lanza error.
 export function esDueno(): boolean {
-  return typeof document !== "undefined" && document.cookie.split("; ").includes(`${COOKIE_DUENO}=1`);
+  try {
+    return typeof document !== "undefined" && document.cookie.split("; ").includes(`${COOKIE_DUENO}=1`);
+  } catch {
+    return false;
+  }
 }
 
 export function olvidarDueno() {
-  document.cookie = `${COOKIE_DUENO}=; Max-Age=0; path=/; SameSite=Lax`;
+  try {
+    document.cookie = `${COOKIE_DUENO}=; Max-Age=0; path=/; SameSite=Lax`;
+  } catch {}
 }
