@@ -33,7 +33,7 @@ function Lateral({ path }: { path: string }) {
           key={href}
           href={href}
           aria-current={activa(path, href) ? "page" : undefined}
-          className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-[0.95rem] font-medium text-white/75 hover:bg-ink-3 hover:text-white aria-[current=page]:bg-ink-3 aria-[current=page]:text-white aria-[current=page]:shadow-[inset_3px_0_0_var(--color-wasi)]"
+          className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-[0.95rem] font-medium text-white/85 hover:bg-ink-3 hover:text-white aria-[current=page]:bg-casa aria-[current=page]:text-white aria-[current=page]:shadow-[inset_3px_0_0_var(--color-wasi)]"
         >
           <Icono className="size-5" aria-hidden />
           {texto}
@@ -47,29 +47,19 @@ function Inferior({ path }: { path: string }) {
   return (
     <nav
       aria-label="Secciones del panel"
-      className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] print:hidden lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-[1fr_1.35fr_1.6fr_1fr_1fr] border-t border-line bg-white pb-[env(safe-area-inset-bottom)] print:hidden lg:hidden"
     >
       {INFERIOR.map(({ href, texto, Icono }) => (
         <Link
           key={href}
           href={href}
           aria-current={activa(path, href) ? "page" : undefined}
-          className="flex min-h-14 flex-col items-center justify-center gap-0.5 text-[0.68rem] font-semibold text-ink/60 aria-[current=page]:text-wasi-deep"
+          className="flex min-h-16 flex-col items-center justify-center gap-1 text-[0.68rem] font-semibold text-ink/75 aria-[current=page]:text-casa aria-[current=page]:bg-casa-tint aria-[current=page]:shadow-[inset_0_3px_var(--color-casa)]"
         >
           <Icono className="size-5" aria-hidden />
           {texto}
         </Link>
       ))}
-      {/* Botón fijo "Nueva solicitud" encima de la barra (no se muestra en el propio formulario). */}
-      {path !== "/panel/solicitudes/nueva" && !path.startsWith("/panel/cotizaciones/") && !path.startsWith("/panel/trabajos/") && (
-        <Link
-          href="/panel/solicitudes/nueva"
-          aria-label="Nueva solicitud"
-          className="absolute -top-16 right-4 grid size-13 place-items-center rounded-full bg-wasi-deep text-white shadow-float"
-        >
-          <Plus className="size-6" aria-hidden />
-        </Link>
-      )}
     </nav>
   );
 }
@@ -95,5 +85,17 @@ export function PanelNavInferior() {
     <Suspense fallback={<Inferior path="" />}>
       <ConRuta Menu={Inferior} />
     </Suspense>
+  );
+}
+
+// La acción vive en la cabecera para que no tape filas ni controles en pantallas chicas.
+export function NuevaSolicitudMovil() {
+  const path = usePathname();
+  if ((path === "/panel/solicitudes" || path === "/panel/solicitudes/nueva") || path.startsWith("/panel/cotizaciones/") || path.startsWith("/panel/trabajos/")) return null;
+  return (
+    <Link href="/panel/solicitudes/nueva" aria-label="Nueva solicitud"
+      className="inline-flex min-h-11 items-center gap-1 rounded-xl bg-wasi-deep px-3 text-sm font-semibold text-white hover:bg-wasi-deeper">
+      <Plus className="size-4" aria-hidden /> Nueva
+    </Link>
   );
 }

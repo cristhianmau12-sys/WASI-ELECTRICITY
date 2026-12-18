@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Plus } from "lucide-react";
+import { ArrowUpRight, CalendarClock, FileText, Inbox, Plus, Wrench } from "lucide-react";
 import { ESTADOS_ESPERANDO, agenda, diaLocal, pasoLaValidez, resumenHoy, tableroTrabajos, vigentes } from "@/lib/electroflow/domain";
 import { exigirSesion, repositorio } from "@/lib/electroflow/server";
 import { fDiaLargo, horaLocal } from "@/lib/electroflow/formato";
@@ -41,31 +41,34 @@ async function Hoy() {
   const tb = tableroTrabajos(trabajos, ahora);
   const porId = new Map(clientes.map((c) => [c.id, c]));
   const h = horaLocal(ahora);
+  const atrasos = (n: number) => n === 1 ? "1 atrasado" : `${n} atrasados`;
   const kpis = [
-    { texto: "Solicitudes nuevas", valor: r.nuevas.length, nota: "sin responder", href: "/panel/solicitudes?estado=Nueva", tono: "text-wasi-deep" },
     {
-      texto: "Contactar hoy",
-      valor: contactar.length,
-      nota: ag.vencidos.length ? `${ag.vencidos.length} atrasados` : "seguimientos",
-      href: "/panel/agenda",
-      tono: ag.vencidos.length ? "text-wasi-deep" : "",
+      texto: "Solicitudes", valor: r.nuevas.length, nota: "Sin responder",
+      href: "/panel/solicitudes?estado=Nueva", Icono: Inbox, alerta: r.nuevas.length > 0,
     },
-    { texto: "Cotizaciones", valor: esperando.length, nota: "esperando respuesta", href: "/panel/cotizaciones", tono: "" },
     {
-      texto: "Trabajos esta semana",
-      valor: tb.semana.length,
-      nota: tb.atrasados.length ? `${tb.atrasados.length} atrasados` : `${tb.sinProgramar} por programar`,
-      href: "/panel/trabajos",
-      tono: tb.atrasados.length ? "text-wasi-deep" : "",
+      texto: "Contactar hoy", valor: contactar.length,
+      nota: ag.vencidos.length ? atrasos(ag.vencidos.length) : "Seguimientos",
+      href: "/panel/agenda", Icono: CalendarClock, alerta: ag.vencidos.length > 0,
+    },
+    {
+      texto: "Cotizaciones", valor: esperando.length, nota: "En espera",
+      href: "/panel/cotizaciones", Icono: FileText, alerta: false,
+    },
+    {
+      texto: "Trabajos · semana", valor: tb.semana.length,
+      nota: tb.atrasados.length ? atrasos(tb.atrasados.length) : `${tb.sinProgramar} por programar`,
+      href: "/panel/trabajos", Icono: Wrench, alerta: tb.atrasados.length > 0,
     },
   ];
   return (
     <>
       <Encabezado
         titulo={h < 12 ? "Buenos días" : h < 19 ? "Buenas tardes" : "Buenas noches"}
-        bajada={<span className="first-letter:uppercase">{fDiaLargo(ahora)}. Esto es lo que necesita tu atención.</span>}
+        bajada={<span className="block text-sm font-medium first-letter:uppercase">{fDiaLargo(ahora)}</span>}
         acciones={
-          // En el celular, "Nueva" ya está en la barra inferior.
+          // En el celular, "Nueva" ya está en la cabecera.
           <div className="hidden lg:block">
             <Enlace href="/panel/solicitudes/nueva" variante="primario">
               <Plus className="size-4" aria-hidden /> Nueva solicitud
@@ -73,19 +76,26 @@ async function Hoy() {
           </div>
         }
       />
-      <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {kpis.map((k) => (
-          <Link key={k.texto} href={k.href} className="rounded-2xl border border-line bg-white p-4 shadow-rest hover:border-casa">
-            <div className="text-sm text-ink/65">{k.texto}</div>
-            <div className={`mt-1 font-wide text-3xl font-extrabold ${k.tono}`}>{k.valor}</div>
-            <div className="text-[0.8rem] text-ink/60">{k.nota}</div>
+      <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {kpis.map(({ texto, valor, nota, href, Icono, alerta }) => (
+          <Link key={href} href={href}
+            className="group rounded-2xl border border-line bg-white p-3 shadow-rest hover:border-casa xl:p-5">
+            <div className="flex items-center justify-between">
+              <span className={alerta ? "text-wasi-deep" : "text-casa"}><Icono className="size-5" aria-hidden /></span>
+              <ArrowUpRight className="size-4 text-ink/60 group-hover:text-casa" aria-hidden />
+            </div>
+            <div className="mt-2 text-sm font-semibold">{texto}</div>
+            <div className="mt-1 flex flex-wrap items-baseline gap-x-2">
+              <span className="font-wide text-3xl font-extrabold tabular-nums">{valor}</span>
+              <span className={alerta ? "text-xs font-semibold text-wasi-deeper" : "text-xs text-ink/75"}>{nota}</span>
+            </div>
           </Link>
         ))}
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
         <Tarjeta titulo="Contactar hoy" extra={contactar.length} className="lg:col-span-2">
           {contactar.length ? (
-            <ul className="divide-y divide-line">
+            <ul className="grid gap-x-6 divide-y divide-line xl:grid-cols-2 xl:divide-y-0 xl:[&>li:nth-child(n+3)]:border-t xl:[&>li]:border-line">
               {contactar.map((s) => (
                 <FilaSeguimiento key={s.id} s={s} hoy={hoy} cliente={porId.get(s.clienteId)} />
               ))}

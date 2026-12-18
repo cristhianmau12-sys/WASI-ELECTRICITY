@@ -17,7 +17,7 @@ const BTN = {
 export function claseBoton(v: keyof typeof BTN = "normal", chico = false) {
   return cn(
     "inline-flex select-none items-center justify-center gap-2 rounded-xl font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50",
-    chico ? "min-h-10 px-3 text-sm" : "min-h-11 px-4 text-[0.95rem]",
+    chico ? "min-h-11 px-3 text-sm" : "min-h-11 px-4 text-[0.95rem]",
     BTN[v],
   );
 }
@@ -34,9 +34,11 @@ export function Tarjeta({ titulo, extra, children, className }: { titulo?: React
   return (
     <section className={cn("rounded-2xl border border-line bg-white p-4 shadow-rest sm:p-5", className)}>
       {titulo && (
-        <div className="mb-3 flex items-center justify-between gap-3">
+        <div className="mb-1 flex items-center justify-between gap-3 border-b border-line pb-3">
           <h2 className="font-wide text-lg font-bold">{titulo}</h2>
-          {extra && <div className="text-sm text-ink/60">{extra}</div>}
+          {typeof extra === "number" ? (
+            <span className="rounded-lg bg-casa-tint px-2.5 py-1 text-sm font-bold tabular-nums text-casa">{extra}</span>
+          ) : extra && <div className="text-sm text-ink/75">{extra}</div>}
         </div>
       )}
       {children}
@@ -49,7 +51,7 @@ export function Encabezado({ titulo, bajada, acciones }: { titulo: ReactNode; ba
     <header className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div className="min-w-0">
         <h1 className="font-wide text-[1.75rem] font-extrabold leading-tight sm:text-[2rem]">{titulo}</h1>
-        {bajada && <p className="mt-1 text-ink/65">{bajada}</p>}
+        {bajada && <p className="mt-1 text-ink/75">{bajada}</p>}
       </div>
       {acciones && <div className="flex flex-wrap gap-2">{acciones}</div>}
     </header>
@@ -95,7 +97,7 @@ export const Codigo = ({ children }: { children: ReactNode }) => (
 );
 
 export function Vacio({ children }: { children: ReactNode }) {
-  return <p className="px-1 py-6 text-center text-ink/60">{children}</p>;
+  return <p className="px-1 py-6 text-center text-ink/75">{children}</p>;
 }
 
 export function Cargando({ filas = 4 }: { filas?: number }) {
@@ -109,7 +111,7 @@ export function Cargando({ filas = 4 }: { filas?: number }) {
 }
 
 export const campoBase =
-  "min-h-11 w-full rounded-xl border border-line bg-white px-3 py-2 text-base text-ink outline-none transition-colors focus:border-casa aria-[invalid=true]:border-[#b42318]";
+  "min-h-11 w-full rounded-xl border border-line bg-white px-3 py-2 text-base text-ink transition-colors focus:border-casa focus-visible:ring-2 focus-visible:ring-casa/30 aria-[invalid=true]:border-[#b42318]";
 
 export function Campo({
   etiqueta,
@@ -128,10 +130,10 @@ export function Campo({
     <label className="grid gap-1.5 text-sm font-semibold">
       <span>
         {etiqueta}
-        {opcional && <span className="font-normal text-ink/65"> (opcional)</span>}
+        {opcional && <span className="font-normal text-ink/75"> (opcional)</span>}
       </span>
       {children}
-      {ayuda && !error && <span className="text-[0.8rem] font-normal text-ink/60">{ayuda}</span>}
+      {ayuda && !error && <span className="text-[0.8rem] font-normal text-ink/75">{ayuda}</span>}
       {error && <span className="text-[0.8rem] font-medium text-[#b42318]">{error}</span>}
     </label>
   );

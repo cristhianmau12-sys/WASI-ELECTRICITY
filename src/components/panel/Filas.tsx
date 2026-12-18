@@ -7,14 +7,14 @@ import { ChipEstado, Codigo } from "./ui";
 export function FilaSolicitud({ s, c }: { s: Solicitud; c?: Cliente }) {
   return (
     <li className="border-t border-line first:border-t-0">
-      <Link href={`/panel/solicitudes/${s.codigo}`} className="flex items-center gap-3 rounded-lg px-1 py-3 hover:bg-paper">
-        <div className="min-w-0 flex-1">
-          <div className="truncate font-semibold">{c?.nombre ?? s.clienteId}</div>
-          <div className="truncate text-sm text-ink/65">
+      <Link href={`/panel/solicitudes/${s.codigo}`} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg px-1 py-3 hover:bg-paper">
+        <div className="min-w-0 flex-[1_1_10rem]">
+          <div className="font-semibold [overflow-wrap:anywhere]">{c?.nombre ?? s.clienteId}</div>
+          <div className="text-sm text-ink/75 [overflow-wrap:anywhere]">
             {s.tipo} · {c?.comunidad}
           </div>
         </div>
-        <div className="shrink-0 text-right">
+        <div className="flex flex-wrap items-center gap-x-2 text-right sm:block">
           <ChipEstado estado={s.estado} />
           <div className="mt-1 text-xs text-ink/60">
             {fRelativa(s.recibida)} · <Codigo>{s.codigo}</Codigo>
@@ -28,10 +28,10 @@ export function FilaSolicitud({ s, c }: { s: Solicitud; c?: Cliente }) {
 export function FilaCliente({ c, n }: { c: Cliente; n: number }) {
   return (
     <li className="border-t border-line first:border-t-0">
-      <Link href={`/panel/clientes/${c.id}`} className="flex items-center gap-3 rounded-lg px-1 py-3 hover:bg-paper">
-        <div className="min-w-0 flex-1">
-          <div className="truncate font-semibold">{c.nombre}</div>
-          <div className="truncate text-sm text-ink/65">
+      <Link href={`/panel/clientes/${c.id}`} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg px-1 py-3 hover:bg-paper">
+        <div className="min-w-0 flex-[1_1_10rem]">
+          <div className="font-semibold [overflow-wrap:anywhere]">{c.nombre}</div>
+          <div className="text-sm text-ink/75 [overflow-wrap:anywhere]">
             {c.comunidad} · {c.tipo}
           </div>
         </div>
@@ -49,14 +49,14 @@ export function FilaCliente({ c, n }: { c: Cliente; n: number }) {
 export function FilaCotizacion({ c, cliente, vencio }: { c: Cotizacion; cliente?: Cliente; vencio?: boolean }) {
   return (
     <li className="border-t border-line first:border-t-0">
-      <Link href={`/panel/cotizaciones/${c.id}`} className="flex items-center gap-3 rounded-lg px-1 py-3 hover:bg-paper">
-        <div className="min-w-0 flex-1">
-          <div className="truncate font-semibold">{c.titulo}</div>
-          <div className="truncate text-sm text-ink/65">
+      <Link href={`/panel/cotizaciones/${c.id}`} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg px-1 py-3 hover:bg-paper">
+        <div className="min-w-0 flex-[1_1_10rem]">
+          <div className="font-semibold [overflow-wrap:anywhere]">{c.titulo}</div>
+          <div className="text-sm text-ink/75 [overflow-wrap:anywhere]">
             {cliente?.nombre ?? c.clienteId} · <span className="tabular-nums">{fDinero(c.total)}</span>
           </div>
         </div>
-        <div className="shrink-0 text-right">
+        <div className="flex flex-wrap items-center gap-x-2 text-right sm:block">
           <ChipEstado estado={c.estado} />
           <div className="mt-1 text-xs text-ink/60">
             {vencio && <span className="font-semibold text-[#8a5200]">Pasó la validez · </span>}
@@ -94,14 +94,14 @@ export function FilaTrabajo({ t, cliente, hoy, enColumna }: { t: Trabajo; client
           <div className="mt-0.5 text-xs text-ink/60">{meta}</div>
         </Link>
       ) : (
-        <Link href={`/panel/trabajos/${t.id}`} className="flex items-center gap-3 rounded-lg px-1 py-3 hover:bg-paper">
-          <div className="min-w-0 flex-1">
-            <div className="truncate font-semibold">{t.descripcion}</div>
-            <div className="truncate text-sm text-ink/65">
+        <Link href={`/panel/trabajos/${t.id}`} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg px-1 py-3 hover:bg-paper">
+          <div className="min-w-0 flex-[1_1_10rem]">
+            <div className="font-semibold [overflow-wrap:anywhere]">{t.descripcion}</div>
+            <div className="text-sm text-ink/75 [overflow-wrap:anywhere]">
               {cliente?.nombre ?? t.clienteId} · {t.lugar}
             </div>
           </div>
-          <div className="shrink-0 text-right">
+          <div className="flex flex-wrap items-center gap-x-2 text-right sm:block">
             <ChipEstado estado={t.estado} />
             <div className="mt-1 text-xs text-ink/60">{meta}</div>
           </div>
