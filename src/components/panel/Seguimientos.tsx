@@ -96,15 +96,15 @@ export function FilaSeguimiento({
   const vencido = abierto && s.fecha < hoy;
   const enlace = s.sobre.startsWith("COT-") ? `/panel/cotizaciones/${s.sobre}` : s.sobre.startsWith("WASI-") ? `/panel/solicitudes/${s.sobre}` : `/panel/clientes/${s.sobre}`;
   return (
-    <li className="grid gap-2 py-3">
-      <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
-        <div className="min-w-0">
+    <li className="@container grid content-start gap-3 py-4">
+      <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+        <div className="min-w-0 flex-[1_1_12rem] [overflow-wrap:anywhere]">
           <p className="font-semibold">
             {s.motivo}
-            {cliente && <span className="font-normal text-ink/70"> · {cliente.nombre}</span>}
+            {cliente && <span className="block text-sm font-medium text-casa">{cliente.nombre}</span>}
           </p>
-          {s.detalle && <p className="text-sm text-ink/70">{s.detalle}</p>}
-          <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[0.8rem] text-ink/60">
+          {s.detalle && <p className="mt-1 text-sm text-ink/75">{s.detalle}</p>}
+          <p className="mt-2 flex flex-wrap items-center gap-x-2 text-[0.8rem] text-ink/75">
             <span className={cn(vencido && "font-semibold text-[#b42318]")}>
               {abierto ? `${fDiaRelativo(s.fecha, hoy)}${vencido ? " (vencido)" : ""}` : fDia(s.fecha)}
             </span>
@@ -158,12 +158,12 @@ export function FilaSeguimiento({
                 href={`https://wa.me/${cliente.telefono}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-10 items-center rounded-xl bg-whatsapp px-3 text-sm font-semibold text-ink hover:brightness-105"
+                className="inline-flex min-h-11 items-center rounded-xl bg-whatsapp px-3 text-sm font-semibold text-ink hover:brightness-105"
               >
                 WhatsApp
               </a>
             )}
-            <Boton name="accion" value="Cancelado" variante="suave" chico disabled={guardando}>
+            <Boton className="@lg:ml-auto" name="accion" value="Cancelado" variante="suave" chico disabled={guardando}>
               Cancelar seguimiento
             </Boton>
           </form>

@@ -16,6 +16,13 @@ Las entradas anteriores al 2026-12-17 están resumidas en la tabla de PRs de `CL
 
 ---
 
+## 2026-12-18 · Codex · `codex/diseno-wasi` (base PR 8)
+- Qué cambió: ajusté la portada y el encuadre, los accesos al catálogo y WhatsApp y la iluminación progresiva de la casa. Organicé los indicadores y seguimientos del día, las filas, contadores, controles y navegación del panel. En móvil, Nueva solicitud pasa del botón flotante a la cabecera. La lista de solicitudes conserva su propia acción.
+- Archivos: Hero, Categories, ScrollScene y SolarHouse en src/components/home. Layout e inicio de src/app/panel/(app), PanelNav, Filas, Seguimientos y ui de src/components/panel. Guía docs/imagenes-wasi.md y capturas en docs/diseno.
+- Por qué: evitar que el botón flotante cubra estados, corregir el desborde a 320 px y hacer legibles las prioridades del día y el recorrido de la energía.
+- Verificación: 48 pruebas y compilación correctas. Chromium en 320, 390, 768, 1024 y 1440 px sin desborde horizontal en inicio, Hoy y Solicitudes. Movimiento reducido, apertura de Nueva solicitud, regreso a Hoy y cancelación de Posponer.
+- Pendientes / riesgos: verificar en dispositivos físicos. Las imágenes de Gemini llegaron como referencias visuales sin archivos accesibles al proyecto. El destello está dibujado en SVG. Las funciones de productos y reportes siguen en sus respectivas ramas. Sin cambios de dominio ni despliegue.
+
 ## 2026-12-17 · Codex · `codex/portada-wasi` (base PR 7, PR pendiente)
 - Qué cambió: portada de seis bloques con fachada nocturna y acceso directo a WhatsApp y catálogo, categorías visibles por CSS, destacados, casa solar en SVG, compra asesorada y servicios. Scroll nativo, bloqueo compartido de diálogos y acceso a WhatsApp en la cabecera móvil.
 - Archivos: `src/app/(sitio)/page.tsx`, `globals.css`, `layout.tsx` y fuentes locales con licencias. En `src/components/home`, Hero, FacadePhoto, ScrollScene, Categories, Featured, SolarHouse y HowToBuy. En layout, Header, Footer, SiteChrome y WhatsAppFloat. AutoReveal, useDialog, LeadGate, QuoteDrawer, SharedListPrompt, VisitScheduler y package*.json. Se retiraron SmoothScroll y scrollLock. README, CLAUDE y capturas en docs/portada.

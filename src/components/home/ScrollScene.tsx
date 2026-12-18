@@ -23,9 +23,9 @@ export function ScrollScene({ scene, className, children }: Props) {
           const timeline = gsap.timeline({
             defaults: { ease: "none" },
             scrollTrigger: {
-              trigger, scrub: true,
+              trigger: hero ? trigger : find("svg")[0], scrub: true,
               start: hero ? "top top" : "top 90%",
-              end: hero ? "bottom bottom" : "center 50%",
+              end: hero ? "bottom bottom" : "center 54%",
             },
           });
           if (hero) {
@@ -34,7 +34,8 @@ export function ScrollScene({ scene, className, children }: Props) {
           } else {
             timeline.from(find("[data-sun]"), { y: 35, opacity: 0.2 })
               .from(find("[data-panel]"), { opacity: 0 })
-              .from(find("[data-power]"), { x: -115, opacity: 0 })
+              .from(find("[data-charge]"), { scaleX: 0, transformOrigin: "left center" })
+              .from(find("[data-power]"), { x: -112, opacity: 0 }, "<")
               .from(find("[data-lights]"), { opacity: 0 });
           }
         });
