@@ -1,13 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Inter, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { business } from "@/data/business";
 import { ogImage } from "@/lib/seo";
 
-const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"], axes: ["wdth"], display: "swap" });
-const jakarta = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin"], display: "swap" });
-const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
-const mono = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"], display: "swap" });
+const archivo = localFont({ preload: false, src: "./fonts/archivo.woff2", variable: "--font-archivo", weight: "100 900", display: "swap" });
+const jakarta = localFont({ src: "./fonts/plus-jakarta-sans.woff2", variable: "--font-jakarta", weight: "200 800", display: "swap" });
+const inter = localFont({ preload: false, src: "./fonts/inter.woff2", variable: "--font-inter", weight: "100 900", display: "swap" });
+const mono = localFont({ preload: false, src: "./fonts/jetbrains-mono.woff2", variable: "--font-jetbrains", weight: "100 800", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(business.siteUrl),

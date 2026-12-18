@@ -22,7 +22,7 @@ Concepto creativo: "La energía llega a casa" (*wasi* significa casa en kichwa).
 ## Stack
 
 - Next.js 16 (App Router, páginas estáticas, Cache Components), React 19, TypeScript.
-- Tailwind CSS 4. GSAP + ScrollTrigger para animaciones de scroll, Lenis para scroll suave (está previsto quitar Lenis, ver "Plan pendiente").
+- Tailwind CSS 4. GSAP + ScrollTrigger para animaciones de scroll con desplazamiento nativo. Las fuentes latinas se sirven con next/font/local desde src/app/fonts, con licencias incluidas.
 - `lucide-react` para íconos. No agregar dependencias sin una razón clara.
 - Node 22. Pruebas con `node --test` (sin framework).
 - **Next 16 tiene cambios incompatibles con versiones anteriores**: antes de escribir código de Next, leer la guía en `node_modules/next/dist/docs/` (ver bloque de `AGENTS.md`).
@@ -67,13 +67,14 @@ tests/                  pruebas node --test
 - **Autenticación del panel**: un solo dueño. Hash `scrypt:N:r:p:salt:hash` separado por `:` (el cargador de `.env` de Next rompe los `$`). Cookie firmada con HMAC; `proxy.ts` más verificación en cada acción de servidor. `exigirSesion` llama a `await connection()`.
 - **Modo dueño en el sitio público**: cookie no-httpOnly `ef_dueno` como pista; la barra (`components/layout/OwnerBar.tsx`) solo aparece si `/panel/resumen` lo confirma. Las páginas públicas siguen estáticas.
 - **CSP en `next.config.ts`** (sin nonce). Cualquier servicio externo (GA4, píxel de Meta, Apps Script) necesita su dominio en la CSP o queda bloqueado.
-- **Modales**: usar siempre `src/lib/useDialog.ts` (foco, Escape, bloqueo de scroll que también detiene Lenis).
+- **Modales**: usar siempre `src/lib/useDialog.ts` (foco, Escape, bloqueo de scroll compartido mediante useScrollLock).
 - **SEO**: envolver la metadata de cada página con `withSeo()` (`src/lib/seo.ts`); JSON-LD con `jsonLdString()`.
 - **Service worker**: subir `VERSION` en `public/sw.js` al cambiarlo; nunca cachear respuestas RSC (`_rsc`).
 - **`window.open(url, "_blank", "noopener")` siempre devuelve null**: no usar esa opción; poner `w.opener = null`.
 - **Vista previa estática**: `build-preview.mjs` aparta `src/app/panel`, `src/components/panel` y `src/proxy.ts`. Después de correrlo, volver a hacer `npm run build` antes de `next start`. Antes de re-probar con `next start`, matar el servidor anterior (`pkill -f next-server`) o sirve chunks viejos.
 - **Contraste**: blanco sobre el naranja de marca no pasa AA; los botones usan el naranja oscuro (`wasi-deep`).
-- Bug conocido sin arreglar: en el inicio, `Categories.tsx` (`gsap.from([data-cat])`) queda trabado en `y:50` en celular y tapa la nota "Catálogo en ampliación".
+- Portada en seis bloques en `src/app/(sitio)/page.tsx`. Hero con la fachada nocturna real, categorías, destacados, casa solar, compra con asesoría y servicios. El contacto cierra en Footer.
+- `ScrollScene.tsx` carga GSAP al aproximarse al bloque. La foto y los enlaces se renderizan visibles. Categorías solo usa CSS progresivo. Con movimiento reducido, foto fija y casa encendida. Verificar 390 y 1440 px y LCP móvil menor de 2,5 s.
 
 ## Reglas de diseño y contenido
 
@@ -105,10 +106,9 @@ Cada PR se apoya en el anterior. Trabajo nuevo va sobre la rama del PR más reci
 
 ## Plan pendiente
 
-1. **Acortar y aligerar el inicio** (aprobado, en pausa): de 12 a 6 bloques con 2 momentos "WOW": entrada al local con zoom sobre el letrero y "la casa que se enciende" (bloque solar en SVG). Quitar Lenis, hero visible al instante (sin fundido desde opacidad 0), animar solo `transform`/`opacity`, carga diferida bajo el pliegue, WebP/AVIF. Meta: LCP < 2,5 s (hoy ~4 s). Arreglar el bug de `Categories.tsx`.
-2. **ElectroFlow fase 6** (esperando aprobación): lista de precios guardados para cotizar rápido, prueba cronometrada de uso real, sección "Productos" en el panel (alimenta web y cotizaciones), gestión simple de administradores/moderadores (sin sistema de roles complejo), pruebas y guía para el dueño.
-3. **Más adelante**: cuentas de clientes y personal, insignias de fidelidad basadas en compras reales (necesita base de datos real, verificación de correo y cumplimiento de la LOPDP de Ecuador).
-4. **Plantilla reutilizable**: convertir sitio + captación + ElectroFlow en un producto configurable (marca, colores, WhatsApp, catálogo, vocabulario por rubro) para otros negocios pequeños, una vez que WASI tenga resultados.
+1. **ElectroFlow fase 6** (esperando aprobación): lista de precios guardados para cotizar rápido, prueba cronometrada de uso real, sección "Productos" en el panel (alimenta web y cotizaciones), gestión simple de administradores/moderadores (sin sistema de roles complejo), pruebas y guía para el dueño.
+2. **Más adelante**: cuentas de clientes y personal, insignias de fidelidad basadas en compras reales (necesita base de datos real, verificación de correo y cumplimiento de la LOPDP de Ecuador).
+3. **Plantilla reutilizable**: convertir sitio + captación + ElectroFlow en un producto configurable (marca, colores, WhatsApp, catálogo, vocabulario por rubro) para otros negocios pequeños, una vez que WASI tenga resultados.
 
 ## Forma de trabajo
 

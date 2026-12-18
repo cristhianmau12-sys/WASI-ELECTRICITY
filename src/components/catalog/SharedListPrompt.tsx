@@ -25,7 +25,7 @@ export function SharedListPrompt() {
             {shared.length} {shared.length === 1 ? "producto" : "productos"} · {total} unidades
           </p>
         </div>
-        <ul className="max-h-56 divide-y divide-ink/10 overflow-y-auto px-6" data-lenis-prevent>
+        <ul className="max-h-56 divide-y divide-ink/10 overflow-y-auto px-6">
           {shared.map((i, n) => (
             <li key={`${i.slug}-${n}`} className="flex justify-between gap-3 py-3 text-sm">
               <span>{i.name}</span>

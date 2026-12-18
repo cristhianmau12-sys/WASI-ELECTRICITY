@@ -29,7 +29,7 @@ export function Footer() {
               href={waLink(`Hola ${business.name}, quisiera una cotización.`)}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-12 items-center gap-2 rounded-full bg-whatsapp px-6 font-semibold text-ink transition hover:brightness-105 active:scale-[0.98]"
+              className="inline-flex min-h-12 items-center gap-2 rounded-full bg-wasi-deep px-6 font-semibold text-white hover:bg-wasi-deeper active:scale-[0.98]"
             >
               <WhatsAppIcon className="size-5" />
               Cotizar por WhatsApp

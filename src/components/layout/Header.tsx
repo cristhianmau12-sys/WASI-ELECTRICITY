@@ -11,7 +11,7 @@ import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 import { business, mapsLink } from "@/data/business";
 import { nav, navMore, navPrimary } from "@/data/nav";
 import { cn } from "@/lib/cn";
-import { lockScroll } from "@/lib/scrollLock";
+import { useScrollLock } from "@/lib/useDialog";
 
 const WA_GENERAL = `Hola ${business.name}, quisiera hacer una consulta.`;
 
@@ -35,14 +35,13 @@ export function Header() {
     setMore(false);
   }, [pathname]);
 
+  useScrollLock(menu);
   useEffect(() => {
     if (!menu) return;
-    const unlock = lockScroll();
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenu(false);
     document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("keydown", onKey);
-      unlock();
     };
   }, [menu]);
 
@@ -73,14 +72,9 @@ export function Header() {
       >
         Saltar al contenido
       </a>
-      <header className="fixed inset-x-0 top-[var(--dueno-h,0px)] z-[66]">
+      <header className={cn("fixed inset-x-0 top-[var(--dueno-h,0px)] z-[66] transition-transform duration-300", solid && "lg:-translate-y-[37px]")}>
         {/* Franja de confianza (escritorio): se pliega al hacer scroll */}
-        <div
-          className={cn(
-            "hidden overflow-hidden border-b border-white/10 bg-ink text-[0.8rem] text-white/70 transition-[max-height,opacity] duration-500 ease-[var(--ease-out-expo)] lg:block",
-            solid ? "max-h-0 opacity-0" : "max-h-10 opacity-100",
-          )}
-        >
+        <div inert={solid} className="hidden border-b border-white/10 bg-ink text-[0.8rem] text-white/70 lg:block">
           <div className="mx-auto flex h-9 max-w-7xl items-center justify-between gap-6 px-8">
             <a href={mapsLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 hover:text-white">
               <MapPin className="size-3.5 text-wasi" />
@@ -101,14 +95,14 @@ export function Header() {
 
         <div
           className={cn(
-            "transition-[background-color,box-shadow,padding] duration-500",
+            "py-2.5",
             solid
-              ? "bg-ink/95 py-2.5 shadow-[0_1px_0_rgba(255,255,255,0.07),0_10px_30px_-20px_rgba(0,0,0,0.6)] backdrop-blur-xl backdrop-saturate-150"
-              : "bg-gradient-to-b from-ink/60 to-transparent py-4",
+              ? "bg-ink/95 shadow-[0_1px_0_rgba(255,255,255,0.07),0_10px_30px_-20px_rgba(0,0,0,0.6)] backdrop-blur-xl backdrop-saturate-150"
+              : "bg-gradient-to-b from-ink/60 to-transparent",
           )}
         >
-          <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
-            <Link href="/" className="shrink-0 rounded-md">
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-1 px-3 sm:gap-4 sm:px-8">
+            <Link href="/" className="shrink-0 rounded-md max-[360px]:origin-left max-[360px]:scale-90 max-[360px]:-mr-4">
               <Logo tone="light" />
               <span className="sr-only">, ir al inicio</span>
             </Link>
@@ -166,10 +160,10 @@ export function Header() {
               </ul>
             </nav>
 
-            <div className="flex items-center gap-1.5 sm:gap-2">
+            <div className="flex items-center gap-0 sm:gap-2">
               <button
                 onClick={() => setOpen(true)}
-                className="relative inline-flex h-11 items-center gap-2 rounded-full px-3 text-sm font-medium text-white transition-colors hover:bg-white/10"
+                className="relative inline-flex h-11 items-center gap-2 rounded-full px-2 sm:px-3 text-sm font-medium text-white transition-colors hover:bg-white/10"
                 aria-label={`Abrir mi lista de pedido, ${count} productos`}
               >
                 <ClipboardList className="size-5" />
@@ -184,10 +178,10 @@ export function Header() {
                 href={waLink(WA_GENERAL)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hidden min-h-11 items-center gap-2 rounded-full bg-wasi-deep px-5 text-sm font-semibold text-white shadow-cta transition-colors hover:bg-wasi-deeper active:scale-[0.98] sm:inline-flex"
+                className="inline-flex min-h-11 min-w-11 justify-center items-center gap-2 rounded-full bg-wasi-deep sm:px-5 text-sm font-semibold text-white shadow-cta transition-colors hover:bg-wasi-deeper active:scale-[0.98]"
               >
                 <WhatsAppIcon className="size-4" />
-                Escríbenos
+                <span className="max-sm:sr-only">Escríbenos</span>
               </a>
               <button
                 onClick={() => setMenu((m) => !m)}

@@ -8,7 +8,6 @@ import { QuoteDrawer } from "@/components/catalog/QuoteDrawer";
 import { QuoteBar } from "@/components/catalog/QuoteBar";
 import { RegisterSW } from "@/components/tools/RegisterSW";
 import { SharedListPrompt } from "@/components/catalog/SharedListPrompt";
-import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { AutoReveal } from "@/components/motion/AutoReveal";
 import { jsonLdString } from "@/lib/seo";
 import { LeadGate } from "@/components/leads/LeadGate";
@@ -54,7 +53,6 @@ export function SiteChrome({ children }: { children: ReactNode }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLd) }} />
       <LeadGate>
         <QuoteProvider>
-          <SmoothScroll />
           <AutoReveal />
           <OwnerBar />
           <Header />
