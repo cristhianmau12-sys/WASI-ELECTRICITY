@@ -45,7 +45,7 @@ async function Hoja({ params, searchParams }: PageProps<"/panel/cotizaciones/[id
         <BotonImprimir />
       </div>
       {c.estado === "Borrador" && (
-        <p className="mb-3 rounded-xl bg-[#fdf0d5] px-4 py-2 text-sm text-[#6b4000] print:hidden">Es un borrador: revísalo antes de mandarlo.</p>
+        <p className="mb-3 rounded-xl bg-[#fdf0d5] px-4 py-2 text-sm text-[#6b4000]">Es un borrador: revísalo antes de mandarlo.</p>
       )}
       <article className="rounded-2xl border border-line bg-white p-6 shadow-rest sm:p-10 print:rounded-none print:border-0 print:p-0 print:shadow-none">
         <header className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-casa pb-5">

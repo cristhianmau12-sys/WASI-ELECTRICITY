@@ -125,6 +125,7 @@ export type Producto = {
   specs: { clave: string; valor: string }[];
   unidad?: Unidad;
   precioCentavos?: number;
+  ivaPct?: number;
   foto: string;
   visible: boolean;
   destacado: boolean;
@@ -683,7 +684,7 @@ export function validarCotizacion(raw: Record<string, unknown>, config: Config):
   const descuento = String(raw.descuento ?? "").trim() ? aCentavos(raw.descuento) : 0;
   if (descuento === null) e.descuento = "Revisa el descuento.";
   const ivaTxt = String(raw.ivaPct ?? "").trim().replace(",", ".");
-  const ivaPct = ivaTxt === "" ? config.ivaPct : /^\d{1,2}(\.\d{1,2})?$/.test(ivaTxt) ? Number(ivaTxt) : NaN;
+  const ivaPct = ivaTxt === "" ? config.ivaPct : /^\d{1,3}(\.\d{1,2})?$/.test(ivaTxt) ? Number(ivaTxt) : NaN;
   if (!Number.isFinite(ivaPct) || ivaPct > 100) e.ivaPct = "Revisa el IVA (por ejemplo, 15).";
   const valTxt = String(raw.validezDias ?? "").trim();
   const validezDias = valTxt === "" ? config.validezDias : /^\d{1,2}$/.test(valTxt) ? Number(valTxt) : NaN;
@@ -1591,6 +1592,10 @@ export function validarProducto(raw: Record<string, unknown>, categorias: readon
   const precioCentavos = precio && /^\d{1,9}([.,]\d{1,2})?$/.test(precio) ? aCentavos(precio) : null;
   if (precio && precioCentavos === null) e.precio = "Ingresa un monto en USD con hasta dos decimales, sin separador de miles.";
 
+  const impuesto = String(raw.ivaPct ?? "").trim().replace(",", ".");
+  if (impuesto && (!/^\d{1,3}(\.\d{1,2})?$/.test(impuesto) || Number(impuesto) > 100)) {
+    e.ivaPct = "Usa un porcentaje de 0 a 100 con hasta dos decimales.";
+  }
   const specs: Producto["specs"] = [];
   if (!Array.isArray(raw.specs) || raw.specs.length > LIMITES_PRODUCTO.specs) {
     e.specs = "Agrega hasta 30 especificaciones.";
@@ -1612,6 +1617,7 @@ export function validarProducto(raw: Record<string, unknown>, categorias: readon
     valor: {
       nombre, slug, categoria, marca, descripcion, specs, foto,
       unidad: incluido(UNIDADES, raw.unidad) ? raw.unidad : "u",
+      ...(impuesto ? { ivaPct: Number(impuesto) } : {}),
       ...(precioCentavos === null ? {} : { precioCentavos }),
       visible: raw.visible === true,
       destacado: raw.destacado === true,

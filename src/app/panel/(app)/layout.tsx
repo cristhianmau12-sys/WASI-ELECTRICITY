@@ -70,7 +70,7 @@ async function AvisoDemo() {
   await connection();
   if (modo() !== "demo") return null;
   return (
-    <p className="bg-casa-tint px-2 py-1.5 text-center text-xs text-casa print:hidden">
+    <p className="bg-casa-tint px-2 py-1.5 text-center text-xs text-casa">
       <strong>Demo</strong> · Datos ficticios que se borran al reiniciar.
     </p>
   );

@@ -5,7 +5,7 @@ import { cookies, headers } from "next/headers";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { randomBytes } from "node:crypto";
-import { aCentavos, configEfectiva, consultarPedido, type Config, type PedidoPublico, type Producto, type Repositorio } from "./domain";
+import { mensajeCotizacion, type Cliente, type Cotizacion, aCentavos, configEfectiva, consultarPedido, type Config, type PedidoPublico, type Producto, type Repositorio } from "./domain";
 import { repositorioEnMemoria } from "./store/memory";
 import { datosDemo } from "./store/demo";
 import { llamadaAppsScript, repositorioSheets } from "./store/sheets";
@@ -65,7 +65,9 @@ function productosDemo(): Producto[] {
     return {
       id: p.slug,
       slug: p.slug,
-      nombre: p.name,
+      nombre: p.slug === "focos-led-sylvania" ? p.name + " (ejemplo)" : p.name,
+      unidad: "u",
+      ...(p.slug === "focos-led-sylvania" ? { precioCentavos: 125 } : {}),
       categoria: p.category,
       marca: p.brand ?? "",
       descripcion: p.description,
@@ -181,4 +183,12 @@ export async function consultarPedidoPublico(codigo: unknown, digitos: unknown):
     return { ok: false, motivo: "no-encontrado" };
   }
   return { ok: true, pedido };
+}
+
+export async function enlaceCotizacion(c: Cotizacion, cliente: Cliente) {
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host");
+  const protocolo = h.get("x-forwarded-proto") === "http" ? "http" : "https";
+  const url = host ? `${protocolo}://${host}/pedido?c=${encodeURIComponent(c.solicitudCodigo)}` : undefined;
+  return `https://wa.me/${cliente.telefono}?text=${encodeURIComponent(mensajeCotizacion(c, cliente, business.name, url))}`;
 }

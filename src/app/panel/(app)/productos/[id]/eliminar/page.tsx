@@ -21,7 +21,7 @@ async function Contenido({ params }: Pick<PageProps<"/panel/productos/[id]/elimi
     <div className="max-w-xl">
       <Encabezado titulo="Eliminar producto" />
       <Tarjeta>
-        <p className="mb-4">¿Quieres eliminar <strong>{producto.nombre}</strong> del panel? Si solo quieres ocultarlo, vuelve a editarlo y desmarca «Visible».</p>
+        <p className="mb-4">¿Quieres eliminar <strong>{producto.nombre}</strong> del panel? Las cotizaciones guardadas conservarán sus importes. Para ocultarlo sin borrar, usa Ocultar en Productos.</p>
         <ConfirmarEliminarProducto id={id} />
       </Tarjeta>
     </div>

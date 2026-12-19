@@ -21,7 +21,7 @@ import {
   registrarSolicitud,
   resolverSeguimiento,
 } from "@/lib/electroflow/domain";
-import { exigirSesion, ingresar, repositorio, salir } from "@/lib/electroflow/server";
+import { enlaceCotizacion, exigirSesion, ingresar, repositorio, salir } from "@/lib/electroflow/server";
 
 /**
  * Acciones del panel. Cada una verifica la sesión en el servidor antes de tocar
@@ -129,6 +129,11 @@ export async function guardarCotizacionAccion(_: Estado, fd: FormData): Promise<
   try {
     const c = id ? await editarCotizacion(ctx, id, raw) : await crearCotizacion(ctx, String(fd.get("solicitud") ?? ""), raw);
     destino = `/panel/cotizaciones/${c.id}?guardada=${c.version}`;
+    if (fd.get("destino") === "whatsapp") {
+      // Una falla preparando el enlace no debe provocar que se cree otro borrador.
+      const cliente = await ctx.repo.listarClientes().then(cs => cs.find(x => x.id === c.clienteId)).catch(() => undefined);
+      if (cliente?.telefono) destino = await enlaceCotizacion(c, cliente).catch(() => destino);
+    }
   } catch (e) {
     return fallo(e, valores);
   }
@@ -256,6 +261,7 @@ export async function guardarItemComoProducto(datos: {
   unidad: string;
   precio: string;
   categoria: string;
+  ivaPct: string;
 }) {
   await exigirSesion();
   try {
@@ -265,6 +271,7 @@ export async function guardarItemComoProducto(datos: {
       marca: datos.marca,
       unidad: datos.unidad,
       precio: datos.precio,
+      ivaPct: datos.ivaPct,
       categoria: datos.categoria,
       specs: [],
       visible: true,
@@ -294,4 +301,15 @@ export async function consultarPanel(consulta: string) {
       Trabajos: trabajos.filter(t => t.estado !== "Terminado" && t.estado !== "Cancelado").length,
     },
   };
+}
+
+export async function visibilidadProducto(id: string, visible: boolean) {
+  await exigirSesion();
+  if (typeof visible !== "boolean" || typeof id !== "string") return false;
+  const repo = repositorio();
+  const ficha = (await repo.listarProductos()).find(p => p.id === id);
+  if (!ficha) return false;
+  const ok = await repo.guardarProducto({ ...ficha, visible }, false);
+  if (ok) refresh();
+  return ok;
 }

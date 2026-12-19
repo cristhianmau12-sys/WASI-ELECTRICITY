@@ -47,6 +47,7 @@ async function Contenido({ searchParams }: Pick<PageProps<"/panel/cotizaciones/n
           <EditorCotizacion
             productos={await repositorio().listarProductos()}
             categorias={categories.map(({ slug, name }) => ({ slug, name }))}
+            whatsapp={!!c?.telefono}
             solicitud={s.codigo}
             volver={`/panel/solicitudes/${s.codigo}`}
             inicial={{ titulo: "", items: [], descuento: "", ivaPct: String(cfg.ivaPct), validezDias: String(cfg.validezDias), condiciones: cfg.condiciones }}

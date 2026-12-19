@@ -10,9 +10,10 @@ import { Aviso, Boton, Campo, campoBase, Enlace } from "./ui";
 
 const campos = [
   { name: "nombre", etiqueta: "Nombre", max: LIMITES_PRODUCTO.nombre },
-  { name: "slug", etiqueta: "Slug", max: LIMITES_PRODUCTO.slug, ayuda: "Identificador para la URL. Déjalo vacío para generarlo a partir del nombre." },
-  { name: "marca", etiqueta: "Marca", max: LIMITES_PRODUCTO.marca },
-  { name: "precio", etiqueta: "Precio (USD)", max: 12, ayuda: "Hasta dos decimales, con coma o punto." },
+  { name: "slug", etiqueta: "Identificador web", max: LIMITES_PRODUCTO.slug, ayuda: "Identificador para la URL. Déjalo vacío para generarlo a partir del nombre." },
+  { name: "marca", etiqueta: "Marca confirmada por el dueño", max: LIMITES_PRODUCTO.marca },
+  { name: "precio", etiqueta: "Precio sin IVA (USD)", max: 12, ayuda: "Hasta dos decimales, con coma o punto." },
+  { name: "ivaPct", etiqueta: "IVA (%)", max: 6, ayuda: "En blanco usa el IVA general de la cotización." },
   { name: "foto", etiqueta: "URL de la foto", max: LIMITES_PRODUCTO.foto },
 ] as const;
 
@@ -33,6 +34,7 @@ export function FormProducto({ producto, categorias }: { producto?: Producto; ca
     descripcion: producto?.descripcion ?? "",
     specs: producto?.specs.map(({ clave, valor }) => `${clave}: ${valor}`).join("\n") ?? "",
     precio: producto?.precioCentavos === undefined ? "" : (producto.precioCentavos / 100).toFixed(2),
+    ivaPct: String(producto?.ivaPct ?? ""),
     foto: producto?.foto ?? "",
   });
   const [marcados, setMarcados] = useState({
@@ -60,7 +62,7 @@ export function FormProducto({ producto, categorias }: { producto?: Producto; ca
             <Campo key={campo.name} etiqueta={campo.etiqueta} opcional={campo.name !== "nombre"}
               ayuda={"ayuda" in campo ? campo.ayuda : undefined} error={estado?.errores?.[campo.name]}>
               <input {...input(campo.name)} maxLength={campo.max} required={campo.name === "nombre"}
-                type={campo.name === "foto" ? "url" : "text"} inputMode={campo.name === "precio" ? "decimal" : undefined} />
+                type={campo.name === "foto" ? "url" : "text"} inputMode={["precio","ivaPct"].includes(campo.name) ? "decimal" : undefined} />
             </Campo>
           ))}
           <Campo etiqueta="Unidad de venta" error={estado?.errores?.unidad}>

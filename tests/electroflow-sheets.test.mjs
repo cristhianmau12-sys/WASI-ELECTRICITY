@@ -110,6 +110,7 @@ test("Sheets: Productos conserva centavos, especificaciones, flags y slug único
   const raw = {
     nombre: "=Prueba de tabla",
     slug: "fixture",
+    ivaPct: "0",
     unidad: "rollo",
     categoria: "iluminacion",
     specs: [{ clave: "Campo", valor: "Texto: con dos puntos" }],

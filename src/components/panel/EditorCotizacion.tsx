@@ -28,6 +28,7 @@ const filaVacia = (): FilaEditor => ({ tipo: "Producto", descripcion: "", marca:
  * nunca se confía en lo que manda el navegador.
  */
 export function EditorCotizacion({
+  whatsapp = false,
   productos,
   categorias,
   solicitud,
@@ -36,6 +37,7 @@ export function EditorCotizacion({
   inicial,
   volver,
 }: {
+  whatsapp?: boolean;
   productos: Producto[];
   categorias: { slug: string; name: string }[];
   solicitud?: string;
@@ -48,7 +50,10 @@ export function EditorCotizacion({
   const [res, accion, guardando] = useAccion(guardarCotizacionAccion, null);
   const [consulta, setConsulta] = useState("");
   const [nuevos, setNuevos] = useState<Producto[]>([]);
-  const sugerencias = sugerirProductos([...productos, ...nuevos], consulta);
+  const disponibles = [...productos, ...nuevos];
+  const sugerencias = consulta.trim() ? sugerirProductos(disponibles, consulta)
+    : disponibles.filter(p => p.visible && p.precioCentavos !== undefined).slice(0, 4);
+  const [conflicto, avisar] = useState("");
   const [titulo, setTitulo] = useState(inicial.titulo);
   const [filas, setFilas] = useState<(FilaEditor & { k: number; deCatalogo?: boolean })[]>(() =>
     (inicial.items.length ? inicial.items : [filaVacia()]).map((f, k) => ({ ...f, k })),
@@ -65,6 +70,14 @@ export function EditorCotizacion({
   const libre = filas.findIndex((f) => f.tipo === "Producto" && !f.descripcion && !f.marca && !f.precio && f.cantidad === "1" && f.unidad === "u");
   const lleno = filas.length >= 60 && libre < 0;
   function incluir(producto: Producto) {
+    const vacia = filas.length === 1 && libre === 0;
+    if (producto.ivaPct !== undefined && !vacia && producto.ivaPct !== Number(ivaPct.replace(",", "."))) {
+      avisar("Este producto usa otro IVA. Prepara una cotización separada o revisa el porcentaje general.");
+      return;
+    }
+    avisar("");
+    if (!titulo.trim()) setTitulo(producto.nombre);
+    if (vacia && producto.ivaPct !== undefined) setIvaPct(String(producto.ivaPct));
     setFilas((actuales) => {
       const item = { ...itemDeProducto(producto), deCatalogo: true };
       if (libre >= 0) return actuales.map((f, i) => i === libre ? { ...item, k: f.k } : f);
@@ -94,7 +107,7 @@ export function EditorCotizacion({
       {aviso && <Aviso>{aviso}</Aviso>}
 
       <section className="grid gap-4 rounded-2xl border border-line bg-white p-4 shadow-rest sm:p-5">
-        <Campo etiqueta="Título de la cotización" error={e.titulo} ayuda="Lo que el cliente va a leer primero. Por ejemplo: «Sistema solar aislado 1,2 kWp».">
+        <Campo etiqueta="Título de la cotización" error={e.titulo} ayuda="Si lo dejas vacío se completa con el primer producto.">
           <input name="titulo" value={titulo} onChange={(ev) => setTitulo(ev.target.value)} maxLength={120} aria-invalid={!!e.titulo} className={campoBase} />
         </Campo>
       </section>
@@ -112,8 +125,9 @@ export function EditorCotizacion({
               onChange={(ev) => setConsulta(ev.target.value)}
               onKeyDown={(ev) => { if (ev.key === "Enter") ev.preventDefault(); }} />
           </Campo>
+          {conflicto && <Aviso tono="alerta">{conflicto}</Aviso>}
           {lleno && <Aviso>Máximo 60 ítems por cotización.</Aviso>}
-          {!lleno && consulta.trim() && (
+          {!lleno && (consulta.trim() || sugerencias.length > 0) && (
             <div className="mt-2 max-h-64 overflow-y-auto rounded-xl border border-line">
               {!sugerencias.length && <p role="status" className="p-3 text-sm">Sin coincidencias. Puedes escribir el ítem abajo.</p>}
               {sugerencias.map((p) => (
@@ -124,7 +138,7 @@ export function EditorCotizacion({
                     {p.nombre}
                     <span className="block text-sm font-normal text-ink/65">{[p.marca, p.porConfirmar && "Por confirmar"].filter(Boolean).join(" · ")}</span>
                   </span>
-                  <span className="text-sm">{p.precioCentavos === undefined ? "Sin precio" : fDinero(p.precioCentavos)} / {p.unidad || "u"}</span>
+                  <span className="text-sm">{p.precioCentavos === undefined ? "Sin precio" : fDinero(p.precioCentavos)} / {p.unidad || "u"} · IVA {p.ivaPct ?? ivaPct}%</span>
                 </button>
               ))}
             </div>
@@ -222,7 +236,7 @@ export function EditorCotizacion({
                   </button>
                 </div>
                 {f.tipo === "Producto" && !f.deCatalogo && f.descripcion.trim() && (
-                  <GuardarItem fila={f} categorias={categorias} alGuardar={(p) => setNuevos((lista) => [...lista, p])} />
+                  <GuardarItem ivaPct={ivaPct} fila={f} categorias={categorias} alGuardar={(p) => setNuevos((lista) => [...lista, p])} />
                 )}
               </li>
             );
@@ -274,6 +288,7 @@ export function EditorCotizacion({
         <Boton variante="primario" disabled={guardando}>
           {guardando ? "Guardando…" : "Guardar borrador"}
         </Boton>
+        {whatsapp && <Boton disabled={guardando} name="destino" value="whatsapp" className="bg-ef-ok-bg text-ef-ok">Guardar y abrir WhatsApp</Boton>}
         <Link href={volver} className={claseBoton("suave")}>
           Cancelar
         </Link>
@@ -303,7 +318,8 @@ function Linea({ texto, valor }: { texto: string; valor: string }) {
   );
 }
 
-function GuardarItem({ fila, categorias, alGuardar }: {
+function GuardarItem({ fila, categorias, alGuardar, ivaPct }: {
+  ivaPct: string;
   fila: FilaEditor;
   categorias: { slug: string; name: string }[];
   alGuardar: (p: Producto) => void;
@@ -311,13 +327,15 @@ function GuardarItem({ fila, categorias, alGuardar }: {
   const [abierto, setAbierto] = useState(false);
   const [categoria, setCategoria] = useState("");
   const [error, setError] = useState("");
+  const [confirmada, confirmar] = useState(false);
   const [guardado, setGuardado] = useState("");
   const [pendiente, iniciar] = useTransition();
 
   function guardar() {
     setError("");
     iniciar(async () => {
-      const resultado = await guardarItemComoProducto({ ...fila, categoria });
+      const resultado = await guardarItemComoProducto({ ...fila, marca: confirmada ? fila.marca : "", categoria, ivaPct }).catch(() => null);
+      if (!resultado) { setError("Comprueba si se guardó antes de reintentar."); return; }
       if (resultado.producto) {
         alGuardar(resultado.producto);
         setGuardado(resultado.producto.nombre);
@@ -337,6 +355,10 @@ function GuardarItem({ fila, categorias, alGuardar }: {
               {categorias.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
             </select>
           </Campo>
+          {fila.marca && <label className="flex min-h-11 items-center gap-2 text-sm">
+            <input type="checkbox" checked={confirmada} onChange={e => confirmar(e.target.checked)} />
+            Confirmo la marca {fila.marca} para la lista de precios
+          </label>}
           {error && <Aviso tono="error">{error}</Aviso>}
           <div className="flex flex-wrap gap-2">
             <Boton type="button" disabled={!categoria || pendiente} onClick={guardar}>{pendiente ? "Guardando…" : "Guardar producto"}</Boton>

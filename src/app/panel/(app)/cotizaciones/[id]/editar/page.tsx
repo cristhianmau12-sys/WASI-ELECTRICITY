@@ -21,20 +21,21 @@ export default function EditarCotizacionPage(props: PageProps<"/panel/cotizacion
   );
 }
 
-async function Contenido({ params }: PageProps<"/panel/cotizaciones/[id]/editar">) {
+async function Contenido({ params, searchParams }: PageProps<"/panel/cotizaciones/[id]/editar">) {
   await exigirSesion();
   const id = decodeURIComponent((await params).id);
   const c = vigentes((await repositorio().listarCotizaciones()).filter((x) => x.id === id))[0];
   if (!c) notFound();
   const volver = `/panel/cotizaciones/${id}`;
-  const editable = c.estado === "Borrador" || ESTADOS_CON_VERSION.includes(c.estado);
+  const duplicar = (await searchParams).duplicar === "1";
+  const editable = duplicar || c.estado === "Borrador" || ESTADOS_CON_VERSION.includes(c.estado);
   return (
     <div className="mx-auto max-w-6xl">
       <Link href={volver} className="mb-3 inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-casa">
         <ArrowLeft className="size-4" aria-hidden /> Volver a la cotización
       </Link>
       <Encabezado
-        titulo={c.estado === "Borrador" ? "Editar borrador" : `Nueva versión (v${c.version + 1})`}
+        titulo={duplicar ? "Duplicar cotización" : c.estado === "Borrador" ? "Editar borrador" : `Nueva versión (v${c.version + 1})`}
         bajada={
           <>
             <Codigo>{c.id}</Codigo> · solicitud <Codigo>{c.solicitudCodigo}</Codigo>
@@ -45,10 +46,11 @@ async function Contenido({ params }: PageProps<"/panel/cotizaciones/[id]/editar"
         <EditorCotizacion
           productos={await repositorio().listarProductos()}
           categorias={categories.map(({ slug, name }) => ({ slug, name }))}
-          id={c.id}
+          id={duplicar ? undefined : c.id}
+          solicitud={duplicar ? c.solicitudCodigo : undefined}
           volver={volver}
           aviso={
-            c.estado === "Borrador"
+            duplicar ? "Se guardará con un código nuevo para el mismo pedido." : c.estado === "Borrador"
               ? undefined
               : `Esta cotización ya se envió. Al guardar se crea la versión ${c.version + 1} en borrador; la versión ${c.version} queda como registro de lo que vio el cliente.`
           }

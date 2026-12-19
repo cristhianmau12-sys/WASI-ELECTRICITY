@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
-import { headers } from "next/headers";
+
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ArrowLeft, Pencil, Printer, Wrench } from "lucide-react";
@@ -10,13 +10,13 @@ import {
   ESTADOS_CON_VERSION,
   diaLocal,
   fDinero,
-  mensajeCotizacion,
+
   pasoLaValidez,
   seguimientoAbierto,
   telefonoLegible,
   venceEl,
 } from "@/lib/electroflow/domain";
-import { business } from "@/data/business";
+import { enlaceCotizacion } from "@/lib/electroflow/server";
 import { config, exigirSesion, repositorio } from "@/lib/electroflow/server";
 import { fDia, fFechaHora } from "@/lib/electroflow/formato";
 import { Aviso, Cargando, ChipEstado, Codigo, Enlace, Tarjeta } from "@/components/panel/ui";
@@ -71,11 +71,7 @@ async function Detalle({ params, searchParams }: PageProps<"/panel/cotizaciones/
   const trabajos = trabajosTodos.filter((t) => t.cotizacionId === id);
   const editable = esVigente && (c.estado === "Borrador" || ESTADOS_CON_VERSION.includes(c.estado));
   const guardada = Number(sp.guardada);
-  // El enlace a "Sigue tu pedido" usa la dirección real donde corre el panel (el dominio definitivo está pendiente).
-  const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host");
-  const origen = host ? `${h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https")}://${host}` : "";
-  const mensaje = cliente ? mensajeCotizacion(c, cliente, business.name, origen ? `${origen}/pedido` : undefined) : "";
+  const enlace = cliente?.telefono ? await enlaceCotizacion(c, cliente) : "";
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
@@ -112,6 +108,7 @@ async function Detalle({ params, searchParams }: PageProps<"/panel/cotizaciones/
             </div>
           )}
           <div className="mt-4 flex flex-wrap gap-2 border-t border-line pt-4">
+            {esVigente && <Enlace href={`/panel/cotizaciones/${id}/editar?duplicar=1`} chico>Duplicar</Enlace>}
             {editable && (
               <Enlace href={`/panel/cotizaciones/${id}/editar`} chico variante={c.estado === "Borrador" ? "primario" : "normal"}>
                 <Pencil className="size-4" aria-hidden /> {c.estado === "Borrador" ? "Editar borrador" : `Crear versión ${c.version + 1}`}
@@ -122,7 +119,7 @@ async function Detalle({ params, searchParams }: PageProps<"/panel/cotizaciones/
             </Enlace>
             {esVigente && cliente?.telefono && c.items.length > 0 && (
               <a
-                href={`https://wa.me/${cliente.telefono}?text=${encodeURIComponent(mensaje)}`}
+                href={enlace}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex min-h-10 items-center rounded-xl bg-whatsapp px-3 text-sm font-semibold text-ink hover:brightness-105"

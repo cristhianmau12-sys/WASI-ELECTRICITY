@@ -21,9 +21,10 @@ type Col<T> = { campo: keyof T & string; titulo: string; fecha?: true; dinero?: 
 /** Fila de cotización en la hoja: los ítems van en su propia pestaña. */
 type FilaCotizacion = Omit<Cotizacion, "items"> & { clave: string };
 type FilaItem = ItemCotizacion & { clave: string };
-type FilaProducto = Omit<Producto, "specs" | "precioCentavos" | "visible" | "destacado" | "porConfirmar"> & {
+type FilaProducto = Omit<Producto, "ivaPct" | "specs" | "precioCentavos" | "visible" | "destacado" | "porConfirmar"> & {
   specs: string;
   precioCentavos: string;
+  ivaPct: string;
   visible: string;
   destacado: string;
   porConfirmar: string;
@@ -138,6 +139,7 @@ export const ESQUEMA = {
     { campo: "visible", titulo: "Visible", lista: ["Sí", "No"] },
     { campo: "destacado", titulo: "Destacado", lista: ["Sí", "No"] },
     { campo: "porConfirmar", titulo: "Por confirmar", lista: ["Sí", "No"] },
+    { campo: "ivaPct", titulo: "IVA producto (%)" },
   ] satisfies Col<FilaProducto>[],
   Historial: [
     { campo: "fecha", titulo: "Fecha", fecha: true },
@@ -221,12 +223,13 @@ function specsDeFila(texto: string): Producto["specs"] {
 const booleanoEnHoja = (valor: boolean) => (valor ? "Sí" : "No");
 
 function productoDeFila(fila: Record<string, unknown>): Producto {
-  const { specs, precioCentavos, visible, destacado, porConfirmar, ...datos } = deFila<FilaProducto>(ESQUEMA.Productos, fila);
+  const { specs, precioCentavos, ivaPct, visible, destacado, porConfirmar, ...datos } = deFila<FilaProducto>(ESQUEMA.Productos, fila);
   const precio = Number(precioCentavos);
   return {
     ...datos,
     unidad: datos.unidad || "u",
     specs: specsDeFila(specs),
+    ...(ivaPct && Number.isFinite(Number(ivaPct)) ? { ivaPct: Number(ivaPct) } : {}),
     ...(/^\d+$/.test(precioCentavos) && Number.isSafeInteger(precio) ? { precioCentavos: precio } : {}),
     visible: visible === "Sí",
     destacado: destacado === "Sí",
@@ -355,10 +358,11 @@ export function repositorioSheets(llamar: Llamada, cacheMs = 5000): Repositorio 
     async guardarProducto(p, nuevo) {
       const actuales = await this.listarProductos();
       if (actuales.some(f => f.slug === p.slug && f.id !== p.id)) return false;
-      const { specs, precioCentavos, visible, destacado, porConfirmar, ...datos } = p;
+      const { specs, precioCentavos, ivaPct, visible, destacado, porConfirmar, ...datos } = p;
       const row = aFila(ESQUEMA.Productos, {
         ...datos,
         specs: JSON.stringify(specs),
+        ivaPct: String(ivaPct ?? ""),
         precioCentavos: String(precioCentavos ?? ""),
         visible: booleanoEnHoja(visible),
         destacado: booleanoEnHoja(destacado),

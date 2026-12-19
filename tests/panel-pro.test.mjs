@@ -20,3 +20,15 @@ test("teléfonos de mostrador en Ecuador",()=>{
   assert.equal(telefonoPanel(""),"");
   for(const n of ["098abc0000101","099123","1234567890","09900001012"])assert.equal(telefonoPanel(n),null);
 });
+
+import { validarProducto, calcularTotales, itemDeProducto } from "../src/lib/electroflow/domain.ts";
+test("precios internos usan centavos, unidad y una tasa configurable",()=>{
+  const ficha=ivaPct=>validarProducto({nombre:"Prueba",precio:"1,25",unidad:"m",categoria:"fixture",specs:[],ivaPct},["fixture"]);
+  const p=ficha("12,5").valor;
+  assert.equal(p.precioCentavos,125);
+  assert.equal(itemDeProducto(p).unidad,"m");
+  assert.equal(calcularTotales([{cantidad:2,precioUnit:p.precioCentavos}],0,p.ivaPct).total,281);
+  assert.equal(ficha("0").valor.ivaPct,0);
+  assert.equal(ficha("").valor.ivaPct,undefined);
+  for (const tasa of ["100.01","-1","0,001","xx"]) assert.equal(ficha(tasa).ok,false);
+});

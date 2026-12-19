@@ -16,6 +16,12 @@ Las entradas anteriores al 2026-12-17 están resumidas en la tabla de PRs de `CL
 
 ---
 
+## 2026-12-19 · Codex · `codex/panel-pro` (base PR 11) · Cotizaciones y precios
+- Qué cambió: Agregué IVA opcional, precios rápidos, duplicación, guardado con apertura de WhatsApp y visibilidad reversible en Productos.
+- Archivos: page.tsx, layout.tsx, acciones.ts, EditorCotizacion.tsx, FormProducto.tsx, Visibilidad.tsx, domain.ts, server.ts, sheets.ts, electroflow-sheets.test.mjs, panel-pro.test.mjs.
+- Por qué: Evitar transcripción de precios y mantener los originales.
+- Pendientes / riesgos: Una tasa por cotización. La ficha de demo usa un importe de ejemplo.
+
 ## 2026-12-19 · Codex · `codex/panel-pro` (base PR 11) · Solicitudes y clientes
 - Qué cambió: Anticipé el reconocimiento de clientes por teléfono, validé formatos ecuatorianos solo en el panel y organicé las fichas en columnas adaptables.
 - Archivos: page.tsx, acciones.ts, Filas.tsx, FormSolicitud.tsx, domain.ts, panel-pro.test.mjs.
