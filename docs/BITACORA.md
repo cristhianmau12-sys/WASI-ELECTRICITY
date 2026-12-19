@@ -16,6 +16,12 @@ Las entradas anteriores al 2026-12-17 están resumidas en la tabla de PRs de `CL
 
 ---
 
+## 2026-12-19 · Claude Code · `claude/project-thread-2kjh5j` (base PR 9)
+- Qué cambió: imágenes WOW generadas con Nano Banana a partir de fotos reales, optimizadas en WebP (1920 y 960 px), con capas recortadas con transparencia y una guía de uso.
+- Archivos: `public/img/wow/*` (34 archivos, unos 2 MB), `docs/wow/IMAGENES.md`.
+- Por qué: material para el rediseño del hero y los efectos de scroll que hará Codex (rama `codex/wow-wasi`, que debe partir de esta rama).
+- Pendientes / riesgos: aún no se usan en el código. El interior del local es redibujado por IA: oscurecerlo o desenfocarlo. Los productos son genéricos con etiqueta "Ejemplo". No hay toma "todo apagado" (se simula con CSS).
+
 ## 2026-12-18 · Codex · `codex/diseno-wasi` (base PR 8)
 - Qué cambió: ajusté la portada y el encuadre, los accesos al catálogo y WhatsApp y la iluminación progresiva de la casa. Organicé los indicadores y seguimientos del día, las filas, contadores, controles y navegación del panel. En móvil, Nueva solicitud pasa del botón flotante a la cabecera. La lista de solicitudes conserva su propia acción.
 - Archivos: Hero, Categories, ScrollScene y SolarHouse en src/components/home. Layout e inicio de src/app/panel/(app), PanelNav, Filas, Seguimientos y ui de src/components/panel. Guía docs/imagenes-wasi.md y capturas en docs/diseno.
