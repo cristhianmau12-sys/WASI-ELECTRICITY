@@ -16,6 +16,12 @@ Las entradas anteriores al 2026-12-17 están resumidas en la tabla de PRs de `CL
 
 ---
 
+## 2026-12-19 · Codex · `codex/panel-pro` (base PR 11) · Hoy y acciones directas
+- Qué cambió: Puse las solicitudes y la agenda en paralelo, separé cotizaciones por revisar y agregué accesos rápidos por fila.
+- Archivos: page.tsx, Filas.tsx.
+- Por qué: Reducir los saltos a fichas para las tareas del día.
+- Pendientes / riesgos: Validar el flujo en la demo final.
+
 ## 2026-12-19 · Codex · `codex/panel-pro` (base PR 11) · Sistema de diseño y búsqueda global
 - Qué cambió: Añadí tokens y componentes, hoja de búsqueda accesible con Ctrl K, contadores, carga y recuperación de formularios.
 - Archivos: docs/panel-pro/, layout.tsx, loading.tsx, acciones.ts, page.tsx, panel.css, AccionesCotizacion.tsx, Buscador.tsx, CambiarEstado.tsx, ConfirmarEliminarProducto.tsx, EditorCotizacion.tsx, FormCliente.tsx, FormIngreso.tsx, FormProducto.tsx, FormSolicitud.tsx, PanelNav.tsx, Seguimientos.tsx, Trabajos.tsx, ui.tsx, useAccion.ts, domain.ts, panel-pro.test.mjs.

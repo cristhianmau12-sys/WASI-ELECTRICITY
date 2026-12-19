@@ -2,7 +2,15 @@ import Link from "next/link";
 import type { Cliente, Cotizacion, Solicitud, Trabajo } from "@/lib/electroflow/domain";
 import { fDinero, telefonoLegible } from "@/lib/electroflow/domain";
 import { fDiaRelativo, fRelativa } from "@/lib/electroflow/formato";
-import { ChipEstado, Codigo } from "./ui";
+import { Enlace, ChipEstado, Codigo } from "./ui";
+
+export function Contacto({ cliente }: { cliente?: Cliente }) {
+  if (!cliente?.telefono) return null;
+  return <a href={`https://wa.me/${cliente.telefono}`} target="_blank" rel="noopener noreferrer"
+    aria-label={`WhatsApp de ${cliente.nombre}`} className="inline-flex min-h-11 items-center rounded-xl bg-ef-ok-bg px-3 text-sm font-semibold text-ef-ok hover:underline">
+    WhatsApp
+  </a>;
+}
 
 export function FilaSolicitud({ s, c }: { s: Solicitud; c?: Cliente }) {
   return (
@@ -21,6 +29,11 @@ export function FilaSolicitud({ s, c }: { s: Solicitud; c?: Cliente }) {
           </div>
         </div>
       </Link>
+      <div className="flex flex-wrap gap-2 pb-3">
+        <Contacto cliente={c} />
+        {s.estado !== "Descartada" && s.estado !== "Perdida" &&
+          <Enlace href={`/panel/cotizaciones/nueva?solicitud=${s.codigo}`} chico>Cotizar</Enlace>}
+      </div>
     </li>
   );
 }
@@ -65,6 +78,10 @@ export function FilaCotizacion({ c, cliente, vencio }: { c: Cotizacion; cliente?
           </div>
         </div>
       </Link>
+      <div className="flex flex-wrap gap-2 pb-3">
+        {c.estado === "Borrador" && <Enlace href={`/panel/cotizaciones/${c.id}/editar`} chico>Editar</Enlace>}
+        <Contacto cliente={cliente} />
+      </div>
     </li>
   );
 }
@@ -107,6 +124,10 @@ export function FilaTrabajo({ t, cliente, hoy, enColumna }: { t: Trabajo; client
           </div>
         </Link>
       )}
+      {!cerrado && <div className="flex flex-wrap gap-2 pb-3">
+        <Contacto cliente={cliente} />
+        <Enlace href={`/panel/trabajos/${t.id}`} chico>Gestionar</Enlace>
+      </div>}
     </li>
   );
 }
