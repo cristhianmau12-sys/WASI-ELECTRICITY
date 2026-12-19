@@ -167,7 +167,7 @@ export function AccionesTrabajo({ id, estado, pasos, fecha, hoy }: { id: string;
           <input type="hidden" name="id" value={id} />
           <input type="hidden" name="estado" value="Cancelado" />
           <Campo etiqueta="Por qué se cancela" error={e.motivo}>
-            <input name="motivo" maxLength={300} required aria-invalid={!!e.motivo} className={campoBase} />
+            <input name="motivo" defaultValue={res?.valores?.motivo} maxLength={300} required aria-invalid={!!e.motivo} className={campoBase} />
           </Campo>
           <div className="flex flex-wrap gap-2">
             <Boton variante="primario" chico disabled={enviando}>

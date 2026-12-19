@@ -16,6 +16,12 @@ Las entradas anteriores al 2026-12-17 están resumidas en la tabla de PRs de `CL
 
 ---
 
+## 2026-12-19 · Codex · `codex/panel-pro` (base PR 11) · Agenda y trabajos
+- Qué cambió: Prioricé el cliente en agenda, precargué fecha y motivo editables y agrupé la semana en el tablero de dos columnas.
+- Archivos: page.tsx, Seguimientos.tsx, Trabajos.tsx.
+- Por qué: Reducir toques y evitar duplicar los trabajos en la vista inicial.
+- Pendientes / riesgos: Validar el flujo en la demo final.
+
 ## 2026-12-19 · Codex · `codex/panel-pro` (base PR 11) · Cotizaciones y precios
 - Qué cambió: Agregué IVA opcional, precios rápidos, duplicación, guardado con apertura de WhatsApp y visibilidad reversible en Productos.
 - Archivos: page.tsx, layout.tsx, acciones.ts, EditorCotizacion.tsx, FormProducto.tsx, Visibilidad.tsx, domain.ts, server.ts, sheets.ts, electroflow-sheets.test.mjs, panel-pro.test.mjs.

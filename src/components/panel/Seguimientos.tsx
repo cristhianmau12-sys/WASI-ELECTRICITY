@@ -40,7 +40,7 @@ export function NuevoSeguimiento({ sobre, hoy, motivo, abierto = false }: { sobr
       {res?.error && <Aviso tono="error">{res.error}</Aviso>}
       <div className="grid gap-3 sm:grid-cols-2">
         <Campo etiqueta="Fecha" error={e.fecha}>
-          <input type="date" name="fecha" min={hoy} defaultValue={res?.valores?.fecha} required aria-invalid={!!e.fecha} className={campoBase} />
+          <input type="date" name="fecha" min={hoy} defaultValue={res?.valores?.fecha || hoy} required aria-invalid={!!e.fecha} className={campoBase} />
         </Campo>
         <Campo etiqueta="Medio" error={e.medio}>
           <select name="medio" defaultValue={res?.valores?.medio ?? "WhatsApp"} className={campoBase}>
@@ -51,7 +51,7 @@ export function NuevoSeguimiento({ sobre, hoy, motivo, abierto = false }: { sobr
         </Campo>
       </div>
       <Campo etiqueta="Motivo" error={e.motivo}>
-        <select name="motivo" defaultValue={res?.valores?.motivo ?? motivo ?? ""} required aria-invalid={!!e.motivo} className={campoBase}>
+        <select name="motivo" defaultValue={res?.valores?.motivo ?? motivo ?? (sobre.startsWith("COT-") ? "Confirmar cotización" : "Pedir datos faltantes")} required aria-invalid={!!e.motivo} className={campoBase}>
           <option value="" disabled>
             Elige un motivo
           </option>
@@ -102,8 +102,8 @@ export function FilaSeguimiento({
       <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
         <div className="min-w-0 flex-[1_1_12rem] [overflow-wrap:anywhere]">
           <p className="font-semibold">
-            {s.motivo}
-            {cliente && <span className="block text-sm font-medium text-casa">{cliente.nombre}</span>}
+            {cliente?.nombre ?? s.sobre}
+            <span className="block text-sm font-medium text-casa">{s.motivo}</span>
           </p>
           {s.detalle && <p className="mt-1 text-sm text-ink/75">{s.detalle}</p>}
           <p className="mt-2 flex flex-wrap items-center gap-x-2 text-[0.8rem] text-ink/75">
@@ -130,11 +130,11 @@ export function FilaSeguimiento({
             <input type="hidden" name="accion" value={modo} />
             {modo === "Hecho" ? (
               <Campo etiqueta="¿Qué respondió el cliente?" error={res?.errores?.resultado}>
-                <textarea name="resultado" rows={2} maxLength={500} required className={campoBase} />
+                <textarea name="resultado" defaultValue={res?.valores?.resultado} rows={2} maxLength={500} required className={campoBase} />
               </Campo>
             ) : (
               <Campo etiqueta="Nueva fecha" error={res?.errores?.fecha}>
-                <input type="date" name="fecha" min={hoy} required className={cn(campoBase, "max-w-52")} />
+                <input type="date" name="fecha" min={hoy} defaultValue={res?.valores?.fecha} required className={cn(campoBase, "max-w-52")} />
               </Campo>
             )}
             <div className="flex flex-wrap gap-2">
@@ -160,7 +160,7 @@ export function FilaSeguimiento({
                 href={`https://wa.me/${cliente.telefono}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center rounded-xl bg-whatsapp px-3 text-sm font-semibold text-ink hover:brightness-105"
+                className="inline-flex min-h-11 items-center rounded-xl bg-ef-ok-bg px-3 text-sm font-semibold text-ef-ok hover:brightness-105"
               >
                 WhatsApp
               </a>
