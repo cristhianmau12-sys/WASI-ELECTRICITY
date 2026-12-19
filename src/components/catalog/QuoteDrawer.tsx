@@ -33,11 +33,11 @@ export function QuoteDrawer() {
         role="dialog"
         aria-modal="true"
         aria-label="Lista de cotización"
-        className={`absolute inset-y-0 right-0 flex w-full max-w-md flex-col bg-paper shadow-2xl transition-transform duration-500 ease-[var(--ease-out-expo)] ${open ? "translate-x-0" : "translate-x-full"}`}
+        className={`absolute inset-y-0 right-0 flex w-full max-w-md flex-col overflow-y-auto bg-paper shadow-2xl transition-transform duration-500 ease-[var(--ease-out-expo)] ${open ? "translate-x-0" : "translate-x-full"}`}
       >
-        <header className="flex items-center justify-between border-b border-ink/10 px-6 py-5">
+        <header className="sticky top-0 z-10 flex shrink-0 items-center bg-paper justify-between border-b border-ink/10 px-6 py-5">
           <div>
-            <p className="font-mono text-xs uppercase tracking-widest text-wasi">Sin pagos, sin compromiso</p>
+            <p className="font-mono text-xs uppercase tracking-widest text-wasi-deep">Sin pagos, sin compromiso</p>
             <h2 className="font-wide text-xl font-extrabold">Tu lista de pedido</h2>
           </div>
           <button
@@ -89,14 +89,14 @@ export function QuoteDrawer() {
           </div>
         ) : (
           <>
-            <ul className="flex-1 divide-y divide-ink/10 overflow-y-auto px-6">
+            <ul className="min-h-36 flex-1 divide-y divide-ink/10 overflow-y-auto [@media(max-height:820px)]:flex-none [@media(max-height:820px)]:overflow-visible px-6">
               {items.map((i) => (
-                <li key={i.slug} className="flex items-center gap-3 py-4">
-                  <p className="flex-1 font-medium leading-snug">{i.name}</p>
+                <li key={i.slug} className="flex items-center gap-3 py-4 max-[390px]:flex-wrap">
+                  <p className="flex-1 font-medium leading-snug max-[390px]:basis-full [overflow-wrap:anywhere]">{i.name}</p>
                   <div className="flex items-center rounded-full border border-ink/15">
                     <button
                       onClick={() => setQty(i.slug, i.qty - 1)}
-                      className="grid size-10 place-items-center"
+                      className="grid size-11 shrink-0 place-items-center"
                       aria-label={`Quitar una unidad de ${i.name}`}
                     >
                       <Minus className="size-4" />
@@ -106,7 +106,7 @@ export function QuoteDrawer() {
                     </span>
                     <button
                       onClick={() => setQty(i.slug, i.qty + 1)}
-                      className="grid size-10 place-items-center"
+                      className="grid size-11 shrink-0 place-items-center"
                       aria-label={`Agregar una unidad de ${i.name}`}
                     >
                       <Plus className="size-4" />
@@ -114,7 +114,7 @@ export function QuoteDrawer() {
                   </div>
                   <button
                     onClick={() => remove(i.slug)}
-                    className="grid size-10 place-items-center rounded-full text-ink/65 hover:bg-ink/5 hover:text-wasi-deep"
+                    className="grid size-11 shrink-0 place-items-center rounded-full text-ink/65 hover:bg-ink/5 hover:text-wasi-deep"
                     aria-label={`Eliminar ${i.name}`}
                   >
                     <Trash2 className="size-4" />
@@ -122,7 +122,7 @@ export function QuoteDrawer() {
                 </li>
               ))}
             </ul>
-            <footer className="space-y-3 border-t border-ink/10 p-6">
+            <footer className="shrink-0 space-y-3 border-t border-ink/10 p-6">
               <fieldset>
                 <legend className="text-sm font-medium">¿Cómo lo recibes?</legend>
                 <div className="mt-2 grid grid-cols-2 gap-2">
@@ -135,7 +135,7 @@ export function QuoteDrawer() {
                       type="button"
                       onClick={() => setDelivery({ ...delivery, mode: v })}
                       aria-pressed={delivery.mode === v}
-                      className={`rounded-xl border px-3 py-2.5 text-sm font-semibold transition ${delivery.mode === v ? "border-ink bg-ink text-white" : "border-ink/15 bg-white"}`}
+                      className={`min-h-11 rounded-xl border px-3 py-2.5 text-sm font-semibold transition ${delivery.mode === v ? "border-ink bg-ink text-white" : "border-ink/15 bg-white"}`}
                     >
                       {l}
                     </button>
@@ -178,7 +178,7 @@ export function QuoteDrawer() {
               </a>
               <ShareList />
               <ResponsePromise className="justify-center text-xs" />
-              <button onClick={clear} className="w-full py-2 text-sm text-ink/60 hover:text-ink">
+              <button onClick={clear} className="min-h-11 w-full py-2 text-sm text-ink/60 hover:text-ink">
                 Vaciar lista
               </button>
             </footer>

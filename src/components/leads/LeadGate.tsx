@@ -183,7 +183,7 @@ export function LeadGate({ children }: { children: React.ReactNode }) {
               target="_blank"
               rel="noopener noreferrer"
               data-lead="off"
-              className={`mt-3 inline-flex min-h-10 items-center gap-2 rounded-full bg-whatsapp px-4 font-semibold text-ink ${done.opened ? "text-xs" : "text-sm"}`}
+              className={`mt-3 inline-flex min-h-11 items-center gap-2 rounded-full bg-whatsapp px-4 font-semibold text-ink ${done.opened ? "text-xs" : "text-sm"}`}
             >
               <WhatsAppIcon className="size-4" />
               {done.opened ? "¿No se abrió? Abrir WhatsApp" : "Abrir WhatsApp"}
@@ -194,13 +194,13 @@ export function LeadGate({ children }: { children: React.ReactNode }) {
                   forgetProfile();
                   setDone(null);
                 }}
-                className="mt-2 block text-xs font-semibold text-wasi-glow underline underline-offset-4"
+                className="mt-2 block min-h-11 text-xs font-semibold text-wasi-glow underline underline-offset-4"
               >
                 ¿No eres {done.name}? Cambiar mis datos
               </button>
             )}
           </div>
-          <button onClick={() => setDone(null)} aria-label="Cerrar aviso" className="grid size-8 place-items-center rounded-full hover:bg-white/10">
+          <button onClick={() => setDone(null)} aria-label="Cerrar aviso" className="grid size-11 shrink-0 place-items-center rounded-full hover:bg-white/10">
             <X className="size-4" />
           </button>
         </div>
@@ -292,7 +292,7 @@ function LeadDialog({
             type="button"
             onClick={() => ref.current?.close()}
             aria-label="Cerrar"
-            className="grid size-10 shrink-0 place-items-center rounded-full hover:bg-ink/5"
+            className="grid size-11 shrink-0 place-items-center rounded-full hover:bg-ink/5"
           >
             <X className="size-5" />
           </button>
@@ -406,7 +406,7 @@ function LeadDialog({
         <button
           type="button"
           onClick={onSkip}
-          className="mt-3 w-full py-2 text-center text-sm text-ink/60 underline-offset-4 hover:text-ink hover:underline"
+          className="mt-3 min-h-11 w-full py-2 text-center text-sm text-ink/60 underline-offset-4 hover:text-ink hover:underline"
         >
           Prefiero escribir sin dejar mis datos
         </button>

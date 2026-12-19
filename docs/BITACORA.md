@@ -16,6 +16,13 @@ Las entradas anteriores al 2026-12-17 están resumidas en la tabla de PRs de `CL
 
 ---
 
+## 2026-12-19 · Codex · `codex/wow-wasi` (PR 10 sobre PR 9)
+- Qué cambió: la fachada se ilumina, el circuito SVG conecta las categorías con destacados, la casa solar y el contacto. El panel carga el inversor y las habitaciones se encienden por turnos. Se sumaron transiciones progresivas, respuesta al toque, controles de 44 px y desplazamiento en la lista para pantallas bajas.
+- Archivos: page, template y energy.css de (sitio), globals.css, Hero, ScrollScene, Current, Categories, Featured, SolarHouse, Header, Footer, QuoteDrawer y LeadGate (solo presentación). CLAUDE.md, guion, pruebas y seis capturas en docs/wow.
+- Por qué: acompañar la compra sin ocultar las acciones ni bloquear el desplazamiento. A 320 px el pie de la lista tapaba los controles de cantidad.
+- Verificación: npm test (48), npm run build y Chromium a 320, 390, 768, 1024 y 1440 px con y sin movimiento. Lighthouse móvil, medianas de tres pasadas de PR 9 a PR 10: LCP 2121 → 2195 ms, CLS 0 → 0.0000, INP de laboratorio 145 → 150 ms. [Método y resultados](wow/VERIFICACION.md).
+- Pendientes / riesgos: validar con tráfico y teléfonos reales. Se mantuvo la foto nocturna frontal porque la toma de esquina del inventario es de IA. Pedir una foto real con ambos letreros al dueño y confirmar los datos comerciales pendientes. Sin despliegue.
+
 ## 2026-12-18 · Codex · `codex/diseno-wasi` (base PR 8)
 - Qué cambió: ajusté la portada y el encuadre, los accesos al catálogo y WhatsApp y la iluminación progresiva de la casa. Organicé los indicadores y seguimientos del día, las filas, contadores, controles y navegación del panel. En móvil, Nueva solicitud pasa del botón flotante a la cabecera. La lista de solicitudes conserva su propia acción.
 - Archivos: Hero, Categories, ScrollScene y SolarHouse en src/components/home. Layout e inicio de src/app/panel/(app), PanelNav, Filas, Seguimientos y ui de src/components/panel. Guía docs/imagenes-wasi.md y capturas en docs/diseno.

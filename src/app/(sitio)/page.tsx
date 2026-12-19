@@ -1,3 +1,5 @@
+import { Current } from "@/components/home/Current";
+import "./energy.css";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { Hero } from "@/components/home/Hero";
@@ -9,7 +11,7 @@ import { services } from "@/data/services";
 
 export default function Home() {
   return (
-    <>
+    <div className="relative">
       <Hero />
       <Categories />
       <Featured />
@@ -28,6 +30,7 @@ export default function Home() {
           ))}
         </div>
       </section>
-    </>
+      <Current />
+    </div>
   );
 }
