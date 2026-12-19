@@ -2,6 +2,7 @@
 
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
+import { categories } from "@/data/catalog";
 import {
   ErrorNegocio,
   actualizarCliente,
@@ -11,6 +12,7 @@ import {
   cambiarEstadoTrabajo,
   crearCotizacion,
   crearTrabajo,
+  guardarProducto,
   editarTrabajo,
   crearSeguimiento,
   editarCotizacion,
@@ -204,4 +206,67 @@ export async function estadoTrabajoAccion(_: Estado, fd: FormData): Promise<Esta
   }
   refresh();
   return {};
+}
+
+// --- Productos --------------------------------------------------------------
+
+export async function guardarProductoAccion(id: string | null, _: Estado, fd: FormData): Promise<Estado> {
+  await exigirSesion();
+  const valores = comoTexto(fd);
+  const specs = (valores.specs ?? "").split(/\r?\n/).filter((linea) => linea.trim()).map((linea) => {
+    const i = linea.indexOf(":");
+    return i < 0 ? { clave: linea, valor: "" } : { clave: linea.slice(0, i), valor: linea.slice(i + 1) };
+  });
+  try {
+    await guardarProducto(repositorio(), id, {
+      ...valores,
+      specs,
+      visible: fd.get("visible") === "on",
+      destacado: fd.get("destacado") === "on",
+      porConfirmar: fd.get("porConfirmar") === "on",
+    }, categories.map((c) => c.slug));
+  } catch (e) {
+    return fallo(e);
+  }
+  redirect("/panel/productos?resultado=guardado");
+}
+
+export async function eliminarProductoAccion(id: string, _: Estado, fd: FormData): Promise<Estado> {
+  await exigirSesion();
+  if (fd.get("confirmar") !== "si") return { error: "Confirma que quieres eliminar el producto." };
+  try {
+    await repositorio().eliminarProducto(id);
+  } catch (e) {
+    console.error("[panel] eliminar producto", e instanceof Error ? e.message : e);
+    return { error: "No se pudo eliminar el producto. Revisa la conexión e intenta de nuevo." };
+  }
+  redirect("/panel/productos?resultado=eliminado");
+}
+
+export async function guardarItemComoProducto(datos: {
+  descripcion: string;
+  marca: string;
+  unidad: string;
+  precio: string;
+  categoria: string;
+}) {
+  await exigirSesion();
+  try {
+    if (typeof datos.precio !== "string") return { error: "Revisa el precio unitario." };
+    const producto = await guardarProducto(repositorio(), null, {
+      nombre: datos.descripcion,
+      marca: datos.marca,
+      unidad: datos.unidad,
+      precio: datos.precio,
+      categoria: datos.categoria,
+      specs: [],
+      visible: true,
+      porConfirmar: true,
+    }, categories.map((c) => c.slug));
+    return { producto };
+  } catch (e) {
+    const estado = fallo(e);
+    if (estado?.errores?.slug) return { error: "Revisa el nombre. Debe generar un slug válido y distinto de los guardados." };
+    return { error: Object.values(estado?.errores ?? {})[0] ?? estado?.error ?? "No se pudo guardar." };
+  }
 }

@@ -10,7 +10,7 @@
 import type { Cliente, Cotizacion, Evento, ItemCotizacion, Seguimiento, Solicitud, Trabajo } from "../domain";
 import type { Datos } from "./memory";
 
-export function datosDemo(ahora = new Date()): Datos {
+export function datosDemo(ahora = new Date()): Omit<Datos, "productos"> {
   const dia = (n: number, h = 10) => {
     const d = new Date(ahora);
     d.setDate(d.getDate() + n);

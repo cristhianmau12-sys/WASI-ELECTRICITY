@@ -5,7 +5,7 @@
  *
  * Solo `import type`: las pruebas lo cargan con Node sin compilar.
  */
-import type { Cliente, Config, Cotizacion, Evento, Repositorio, Seguimiento, Solicitud, Trabajo } from "../domain";
+import type { Cliente, Config, Cotizacion, Evento, Producto, Repositorio, Seguimiento, Solicitud, Trabajo } from "../domain";
 
 export type Datos = {
   clientes: Cliente[];
@@ -14,6 +14,7 @@ export type Datos = {
   cotizaciones: Cotizacion[];
   seguimientos: Seguimiento[];
   trabajos: Trabajo[];
+  productos: Producto[];
   config: Partial<Config>;
   contadores: Record<string, number>;
 };
@@ -26,6 +27,7 @@ export function repositorioEnMemoria(inicial?: Partial<Datos>): Repositorio & { 
     cotizaciones: structuredClone(inicial?.cotizaciones ?? []),
     seguimientos: structuredClone(inicial?.seguimientos ?? []),
     trabajos: structuredClone(inicial?.trabajos ?? []),
+    productos: structuredClone(inicial?.productos ?? []),
     config: { ...(inicial?.config ?? {}) },
     contadores: { ...(inicial?.contadores ?? {}) },
   };
@@ -88,6 +90,18 @@ export function repositorioEnMemoria(inicial?: Partial<Datos>): Repositorio & { 
     },
     async guardarTrabajo(t, nuevo) {
       reemplazar(datos.trabajos, datos.trabajos.findIndex((x) => x.id === t.id), t, nuevo, t.id);
+    },
+    async listarProductos() {
+      return structuredClone(datos.productos);
+    },
+    async guardarProducto(p, nuevo) {
+      if (datos.productos.some((x) => x.slug === p.slug && x.id !== p.id)) return false;
+      reemplazar(datos.productos, datos.productos.findIndex((x) => x.id === p.id), p, nuevo, p.id);
+      return true;
+    },
+    async eliminarProducto(id) {
+      const i = datos.productos.findIndex((p) => p.id === id);
+      if (i >= 0) datos.productos.splice(i, 1);
     },
     async leerConfig() {
       return { ...datos.config };

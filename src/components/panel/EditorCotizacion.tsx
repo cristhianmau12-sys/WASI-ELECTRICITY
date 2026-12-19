@@ -1,10 +1,10 @@
 "use client";
 
-import { useActionState, useId, useState } from "react";
+import { useActionState, useId, useState, useTransition } from "react";
 import Link from "next/link";
 import { Plus, Trash2 } from "lucide-react";
-import { ITEM_TIPOS, UNIDADES, aCentavos, aCentesimas, calcularTotales, fDinero } from "@/lib/electroflow/domain";
-import { guardarCotizacionAccion, type Estado } from "@/app/panel/acciones";
+import { ITEM_TIPOS, UNIDADES, itemDeProducto, sugerirProductos, type Producto, aCentavos, aCentesimas, calcularTotales, fDinero } from "@/lib/electroflow/domain";
+import { guardarCotizacionAccion, guardarItemComoProducto, type Estado } from "@/app/panel/acciones";
 import { Aviso, Boton, Campo, campoBase, claseBoton } from "./ui";
 import { cn } from "@/lib/cn";
 
@@ -26,12 +26,16 @@ const filaVacia = (): FilaEditor => ({ tipo: "Producto", descripcion: "", marca:
  * nunca se confía en lo que manda el navegador.
  */
 export function EditorCotizacion({
+  productos,
+  categorias,
   solicitud,
   id,
   aviso,
   inicial,
   volver,
 }: {
+  productos: Producto[];
+  categorias: { slug: string; name: string }[];
   solicitud?: string;
   id?: string;
   /** Texto sobre lo que pasará al guardar (por ejemplo, que se crea la versión 2). */
@@ -40,8 +44,11 @@ export function EditorCotizacion({
   volver: string;
 }) {
   const [res, accion, guardando] = useActionState<Estado, FormData>(guardarCotizacionAccion, null);
+  const [consulta, setConsulta] = useState("");
+  const [nuevos, setNuevos] = useState<Producto[]>([]);
+  const sugerencias = sugerirProductos([...productos, ...nuevos], consulta);
   const [titulo, setTitulo] = useState(inicial.titulo);
-  const [filas, setFilas] = useState<(FilaEditor & { k: number })[]>(() =>
+  const [filas, setFilas] = useState<(FilaEditor & { k: number; deCatalogo?: boolean })[]>(() =>
     (inicial.items.length ? inicial.items : [filaVacia()]).map((f, k) => ({ ...f, k })),
   );
   const [descuento, setDescuento] = useState(inicial.descuento);
@@ -53,6 +60,17 @@ export function EditorCotizacion({
 
   const cambiar = (k: number, campo: keyof FilaEditor, v: string) => setFilas((fs) => fs.map((f) => (f.k === k ? { ...f, [campo]: v } : f)));
   const agregar = () => setFilas((fs) => [...fs, { ...filaVacia(), k: Math.max(-1, ...fs.map((f) => f.k)) + 1 }]);
+  const libre = filas.findIndex((f) => f.tipo === "Producto" && !f.descripcion && !f.marca && !f.precio && f.cantidad === "1" && f.unidad === "u");
+  const lleno = filas.length >= 60 && libre < 0;
+  function incluir(producto: Producto) {
+    setFilas((actuales) => {
+      const item = { ...itemDeProducto(producto), deCatalogo: true };
+      if (libre >= 0) return actuales.map((f, i) => i === libre ? { ...item, k: f.k } : f);
+      if (actuales.length >= 60) return actuales;
+      return [...actuales, { ...item, k: Math.max(...actuales.map((f) => f.k)) + 1 }];
+    });
+    setConsulta("");
+  }
   const quitar = (k: number) => setFilas((fs) => (fs.length > 1 ? fs.filter((f) => f.k !== k) : [{ ...filaVacia(), k: k + 1 }]));
 
   // Vista previa de los montos (el servidor recalcula).
@@ -85,6 +103,30 @@ export function EditorCotizacion({
             Ítems
           </h2>
           <span className="text-sm text-ink/60">Precios en dólares, sin IVA</span>
+        </div>
+        <div className="mb-4">
+          <Campo etiqueta="Buscar productos guardados">
+            <input type="search" disabled={lleno} value={consulta} placeholder="Nombre, marca o slug" className={campoBase}
+              onChange={(ev) => setConsulta(ev.target.value)}
+              onKeyDown={(ev) => { if (ev.key === "Enter") ev.preventDefault(); }} />
+          </Campo>
+          {lleno && <Aviso>Máximo 60 ítems por cotización.</Aviso>}
+          {!lleno && consulta.trim() && (
+            <div className="mt-2 max-h-64 overflow-y-auto rounded-xl border border-line">
+              {!sugerencias.length && <p role="status" className="p-3 text-sm">Sin coincidencias. Puedes escribir el ítem abajo.</p>}
+              {sugerencias.map((p) => (
+                <button type="button" key={p.id} onClick={() => incluir(p)}
+                  className="flex min-h-11 w-full items-center gap-3 border-b border-line p-3 text-left last:border-0 hover:bg-casa-tint">
+                  <Plus aria-hidden className="size-4 shrink-0 text-casa" />
+                  <span className="min-w-0 flex-1 break-words font-semibold">
+                    {p.nombre}
+                    <span className="block text-sm font-normal text-ink/65">{[p.marca, p.porConfirmar && "Por confirmar"].filter(Boolean).join(" · ")}</span>
+                  </span>
+                  <span className="text-sm">{p.precioCentavos === undefined ? "Sin precio" : fDinero(p.precioCentavos)} / {p.unidad || "u"}</span>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
         {e.items && <p className="mb-2 text-sm font-medium text-[#b42318]">{e.items}</p>}
         <div
@@ -177,11 +219,14 @@ export function EditorCotizacion({
                     <Trash2 className="size-4" aria-hidden />
                   </button>
                 </div>
+                {f.tipo === "Producto" && !f.deCatalogo && f.descripcion.trim() && (
+                  <GuardarItem fila={f} categorias={categorias} alGuardar={(p) => setNuevos((lista) => [...lista, p])} />
+                )}
               </li>
             );
           })}
         </ol>
-        <button type="button" onClick={agregar} className={cn(claseBoton("suave", true), "mt-3")}>
+        <button type="button" onClick={agregar} disabled={filas.length >= 60} className={cn(claseBoton("suave", true), "mt-3")}>
           <Plus className="size-4" aria-hidden /> Agregar ítem
         </button>
       </section>
@@ -252,6 +297,53 @@ function Linea({ texto, valor }: { texto: string; valor: string }) {
     <div className="flex items-center justify-between gap-3 text-sm">
       <span className="text-ink/70">{texto}</span>
       <span className="font-semibold tabular-nums">{valor}</span>
+    </div>
+  );
+}
+
+function GuardarItem({ fila, categorias, alGuardar }: {
+  fila: FilaEditor;
+  categorias: { slug: string; name: string }[];
+  alGuardar: (p: Producto) => void;
+}) {
+  const [abierto, setAbierto] = useState(false);
+  const [categoria, setCategoria] = useState("");
+  const [error, setError] = useState("");
+  const [guardado, setGuardado] = useState("");
+  const [pendiente, iniciar] = useTransition();
+
+  function guardar() {
+    setError("");
+    iniciar(async () => {
+      const resultado = await guardarItemComoProducto({ ...fila, categoria });
+      if (resultado.producto) {
+        alGuardar(resultado.producto);
+        setGuardado(resultado.producto.nombre);
+      } else {
+        setError(resultado.error);
+      }
+    });
+  }
+
+  return (
+    <div className="col-span-full">
+      {guardado ? <Aviso tono="ok">Producto guardado: {guardado}</Aviso> : abierto ? (
+        <div className="grid gap-2 rounded-xl bg-paper p-3">
+          <Campo etiqueta="Categoría del producto" ayuda="Se guardará el precio unitario sin IVA. La ficha quedará visible y por confirmar.">
+            <select className={campoBase} value={categoria} onChange={(e) => setCategoria(e.target.value)}>
+              <option value="">Elige una categoría</option>
+              {categorias.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
+            </select>
+          </Campo>
+          {error && <Aviso tono="error">{error}</Aviso>}
+          <div className="flex flex-wrap gap-2">
+            <Boton type="button" disabled={!categoria || pendiente} onClick={guardar}>{pendiente ? "Guardando…" : "Guardar producto"}</Boton>
+            <Boton type="button" variante="suave" disabled={pendiente} onClick={() => setAbierto(false)}>Cancelar</Boton>
+          </div>
+        </div>
+      ) : (
+        <Boton type="button" variante="suave" chico onClick={() => setAbierto(true)}>Guardar este ítem como producto</Boton>
+      )}
     </div>
   );
 }

@@ -115,6 +115,22 @@ export type Solicitud = {
   actualizado: string;
 };
 
+export type Producto = {
+  id: string;
+  slug: string;
+  nombre: string;
+  categoria: string;
+  marca: string;
+  descripcion: string;
+  specs: { clave: string; valor: string }[];
+  unidad?: Unidad;
+  precioCentavos?: number;
+  foto: string;
+  visible: boolean;
+  destacado: boolean;
+  porConfirmar: boolean;
+};
+
 export type Evento = {
   fecha: string;
   entidad: "cliente" | "solicitud" | "cotizacion" | "seguimiento" | "trabajo";
@@ -142,6 +158,10 @@ export interface Repositorio {
   guardarCotizacion(c: Cotizacion, nueva: boolean): Promise<void>;
   listarSeguimientos(): Promise<Seguimiento[]>;
   guardarSeguimiento(s: Seguimiento, nuevo: boolean): Promise<void>;
+  listarProductos(): Promise<Producto[]>;
+  /** Devuelve false si el slug pertenece a otra fila. La comprobación y la escritura son atómicas. */
+  guardarProducto(p: Producto, nuevo: boolean): Promise<boolean>;
+  eliminarProducto(id: string): Promise<void>;
   listarTrabajos(): Promise<Trabajo[]>;
   guardarTrabajo(t: Trabajo, nuevo: boolean): Promise<void>;
   /** Valores de la pestaña Config; lo que falte se completa con CONFIG_PREDETERMINADA. */
@@ -1524,4 +1544,185 @@ export function filasExportacion(entidad: Exportable, d: DatosPanel): (string | 
         ...d.trabajos.map((t) => [t.id, t.cotizacionId, t.solicitudCodigo, t.clienteId, nombre.get(t.clienteId) ?? "", t.descripcion, t.lugar, t.fecha, t.responsable, t.estado, t.notas, fechaHoraLocal(t.creado), fechaHoraLocal(t.cerrado)]),
       ];
   }
+}
+
+// --- Productos --------------------------------------------------------------
+
+export const LIMITES_PRODUCTO = {
+  nombre: 120,
+  slug: 120,
+  marca: 100,
+  descripcion: LIMITES.descripcion,
+  foto: 2048,
+  specs: 30,
+  clave: 80,
+  valor: 200,
+} as const;
+
+type ProductoEntrada = Omit<Producto, "id">;
+type CampoProducto = keyof ProductoEntrada | "precio";
+const sinTildesProducto = (texto: string) => texto.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+const slugProducto = (texto: string) =>
+  sinTildesProducto(texto).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+
+export function validarProducto(raw: Record<string, unknown>, categorias: readonly string[]): Ok<ProductoEntrada> | Falla<CampoProducto> {
+  const e: Errores<CampoProducto> = {};
+  const nombre = limpiar(raw.nombre, LIMITES_PRODUCTO.nombre + 1);
+  const marca = limpiar(raw.marca, LIMITES_PRODUCTO.marca + 1);
+  const descripcion = limpiar(raw.descripcion, LIMITES_PRODUCTO.descripcion + 1, true);
+  const categoria = typeof raw.categoria === "string" ? raw.categoria : "";
+  const slug = slugProducto(limpiar(raw.slug, LIMITES_PRODUCTO.slug + 1) || nombre);
+  const foto = typeof raw.foto === "string" ? raw.foto.trim() : "";
+
+  if (!nombre || nombre.length > LIMITES_PRODUCTO.nombre) e.nombre = "Escribe un nombre de hasta 120 caracteres.";
+  if (!categorias.includes(categoria)) e.categoria = "Elige una categoría del catálogo.";
+  if (!slug || slug.length > LIMITES_PRODUCTO.slug) e.slug = "Usa hasta 120 letras o números, separados por guiones.";
+  if (marca.length > LIMITES_PRODUCTO.marca) e.marca = "Usa hasta 100 caracteres.";
+  if (descripcion.length > LIMITES_PRODUCTO.descripcion) e.descripcion = "Usa hasta 2000 caracteres.";
+  if (foto) {
+    const url = URL.parse(foto);
+    if (foto.length > LIMITES_PRODUCTO.foto || !/^https?:\/\//i.test(foto) || !url || url.username || url.password || /\s/.test(foto)) {
+      e.foto = "Ingresa una URL completa de imagen (https:// o http://).";
+    }
+  }
+
+  if (raw.unidad !== undefined && !incluido(UNIDADES, raw.unidad)) e.unidad = "Elige una unidad válida.";
+  const precio = typeof raw.precio === "string" ? raw.precio.trim() : "";
+  const precioCentavos = precio && /^\d{1,9}([.,]\d{1,2})?$/.test(precio) ? aCentavos(precio) : null;
+  if (precio && precioCentavos === null) e.precio = "Ingresa un monto en USD con hasta dos decimales, sin separador de miles.";
+
+  const specs: Producto["specs"] = [];
+  if (!Array.isArray(raw.specs) || raw.specs.length > LIMITES_PRODUCTO.specs) {
+    e.specs = "Agrega hasta 30 especificaciones.";
+  } else {
+    for (const spec of raw.specs) {
+      const clave = limpiar(spec?.clave, LIMITES_PRODUCTO.clave + 1);
+      const valor = limpiar(spec?.valor, LIMITES_PRODUCTO.valor + 1);
+      if (!clave || !valor || clave.length > LIMITES_PRODUCTO.clave || valor.length > LIMITES_PRODUCTO.valor) {
+        e.specs = "Cada especificación necesita una clave y un valor de hasta 80 y 200 caracteres.";
+        break;
+      }
+      specs.push({ clave, valor });
+    }
+  }
+
+  if (Object.keys(e).length) return { ok: false, errores: e };
+  return {
+    ok: true,
+    valor: {
+      nombre, slug, categoria, marca, descripcion, specs, foto,
+      unidad: incluido(UNIDADES, raw.unidad) ? raw.unidad : "u",
+      ...(precioCentavos === null ? {} : { precioCentavos }),
+      visible: raw.visible === true,
+      destacado: raw.destacado === true,
+      porConfirmar: raw.porConfirmar === true,
+    },
+  };
+}
+
+export async function guardarProducto(
+  repo: Repositorio,
+  id: string | null,
+  raw: Record<string, unknown>,
+  categorias: readonly string[],
+): Promise<Producto> {
+  const r = validarProducto(raw, categorias);
+  if (!r.ok) throw new ErrorNegocio("Revisa los datos del producto.", r.errores);
+  const producto = { id: id ?? globalThis.crypto.randomUUID(), ...r.valor };
+  if (!(await repo.guardarProducto(producto, id === null))) {
+    throw new ErrorNegocio("Ya hay un producto con ese slug.", { slug: "Elige un slug distinto." });
+  }
+  return producto;
+}
+
+export function buscarProductos(productos: Producto[], consulta: string, categoria: string): Producto[] {
+  const q = sinTildesProducto(consulta.trim());
+  return productos
+    .filter((p) => (!categoria || p.categoria === categoria) && sinTildesProducto(`${p.nombre} ${p.marca} ${p.slug}`).includes(q))
+    .sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+}
+
+export function sugerirProductos(productos: Producto[], consulta: string) {
+  if (!consulta.trim()) return [];
+  return buscarProductos(productos, consulta, "").filter((p) => p.visible);
+}
+
+/** Copia los datos comerciales al borrador. El precio vacío requiere completarlo al cotizar. */
+export function itemDeProducto(p: Producto) {
+  return {
+    tipo: "Producto",
+    descripcion: p.nombre,
+    marca: p.marca,
+    cantidad: "1",
+    unidad: incluido(UNIDADES, p.unidad) ? p.unidad : "u",
+    precio: p.precioCentavos === undefined ? "" : (p.precioCentavos / 100).toFixed(2).replace(".", ","),
+  };
+}
+
+// --- Reporte mensual --------------------------------------------------------
+
+export function mesReporte(valor: unknown, ahora: Date) {
+  return typeof valor === "string" && /^[1-9]\d{3}-(0[1-9]|1[0-2])$/.test(valor)
+    ? valor
+    : diaLocal(ahora).slice(0, 7);
+}
+
+type CatalogoReporte = {
+  productos: readonly { name: string; category: string }[];
+  categorias: readonly { name: string; slug: string }[];
+};
+
+// Las solicitudes del panel y de WhatsApp conservan el mensaje, sin IDs de catálogo.
+function palabras(texto: string) {
+  return texto.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+}
+
+function consultasCatalogo(solicitudes: Solicitud[], catalogo: CatalogoReporte) {
+  const productos: string[] = [];
+  const categorias: string[] = [];
+  for (const s of solicitudes) {
+    const texto = ` ${palabras(s.descripcion)} `;
+    const menciona = (nombre: string) => texto.includes(` ${palabras(nombre)} `);
+    const encontrados = catalogo.productos.filter((p) => menciona(p.name));
+    productos.push(...encontrados.map((p) => p.name));
+    for (const c of catalogo.categorias) {
+      if (menciona(c.name) || encontrados.some((p) => p.category === c.slug)) categorias.push(c.name);
+    }
+  }
+  return { productos: contar(productos).slice(0, 5), categorias: contar(categorias).slice(0, 5) };
+}
+
+export function reporteMensual(
+  datos: Pick<DatosPanel, "solicitudes" | "cotizaciones" | "seguimientos">,
+  catalogo: CatalogoReporte,
+  mes: string,
+  ahora: Date,
+) {
+  const hoy = diaLocal(ahora);
+  const enMes = (iso: string) => {
+    if (!iso || Number.isNaN(Date.parse(iso))) return false;
+    return diaLocal(new Date(iso)).startsWith(mes + "-");
+  };
+  const solicitudes = datos.solicitudes.filter((s) => enMes(s.recibida));
+  // Primero filtrar por fecha del envío para preservar los envíos de meses anteriores.
+  const enviadas = vigentes(datos.cotizaciones.filter((c) => enMes(c.enviada)));
+  const respuestas = vigentes(datos.cotizaciones.filter((c) => enMes(c.respondida)));
+  const aceptadas = respuestas.filter((c) => c.estado === "Aceptada");
+  const perdidas = respuestas.filter((c) => c.estado === "Rechazada").length;
+  const cierres = aceptadas.length + perdidas;
+  const programados = datos.seguimientos.filter((s) => esDia(s.fecha) && s.fecha.startsWith(mes + "-"));
+  const vencidos = programados.filter((s) => seguimientoAbierto(s) && s.fecha < hoy);
+  return {
+    hayDatos: !!(solicitudes.length || enviadas.length || cierres || programados.length),
+    solicitudes: solicitudes.length,
+    origenes: contar(solicitudes.map((s) => s.canal === "Web" && /^directo(?:\s*\/|$)/i.test(s.origenWeb) ? "Web (directo)" : origenDe(s))),
+    enviadas: enviadas.length,
+    aceptadas: aceptadas.length,
+    perdidas,
+    tasa: cierres ? Math.round(100 * aceptadas.length / cierres) : null,
+    cotizado: enviadas.reduce((total, c) => total + c.total, 0),
+    ganado: aceptadas.reduce((total, c) => total + c.total, 0),
+    vencidos: vencidos.length,
+    ...consultasCatalogo(solicitudes, catalogo),
+  };
 }

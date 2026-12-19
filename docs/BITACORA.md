@@ -16,6 +16,12 @@ Las entradas anteriores al 2026-12-17 están resumidas en la tabla de PRs de `CL
 
 ---
 
+## 2026-12-19 · Codex · `codex/panel-pro` (base PR 11) · Integración
+- Qué cambió: Integré los cambios del panel de c160fb5, d4868f9 y bd49b5d. Resolví los conflictos de navegación y dominio.
+- Archivos: electroflow.md, page.tsx, reporte.css, acciones.ts, ConfirmarEliminarProducto.tsx, EditorCotizacion.tsx, FormProducto.tsx, PanelNav.tsx, domain.ts, server.ts, demo.ts, memory.ts, sheets.ts, electroflow-cotizaciones.test.mjs, electroflow-productos.test.mjs, electroflow-reporte.test.mjs, electroflow-sheets.test.mjs.
+- Por qué: Partir de Productos, precios y reporte juntos sin cambiar la portada ni Apps Script.
+- Pendientes / riesgos: El control previo del slug en Sheets no es atómico. Validar con la planilla del dueño.
+
 ## 2026-12-19 · Claude Code · `claude/project-thread-2kjh5j` (base PR 9)
 - Qué cambió: imágenes WOW generadas con Nano Banana a partir de fotos reales, optimizadas en WebP (1920 y 960 px), con capas recortadas con transparencia y una guía de uso.
 - Archivos: `public/img/wow/*` (34 archivos, unos 2 MB), `docs/wow/IMAGENES.md`.

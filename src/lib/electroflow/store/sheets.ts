@@ -9,7 +9,7 @@
  *
  * Solo `import type`: las pruebas lo cargan con Node sin compilar.
  */
-import type { Cliente, Config, Cotizacion, Evento, ItemCotizacion, Repositorio, Seguimiento, Solicitud, Trabajo } from "../domain";
+import type { Cliente, Config, Cotizacion, Evento, ItemCotizacion, Producto, Repositorio, Seguimiento, Solicitud, Trabajo } from "../domain";
 
 /**
  * fecha: fecha y hora (la hoja la muestra como fecha).
@@ -21,6 +21,13 @@ type Col<T> = { campo: keyof T & string; titulo: string; fecha?: true; dinero?: 
 /** Fila de cotización en la hoja: los ítems van en su propia pestaña. */
 type FilaCotizacion = Omit<Cotizacion, "items"> & { clave: string };
 type FilaItem = ItemCotizacion & { clave: string };
+type FilaProducto = Omit<Producto, "specs" | "precioCentavos" | "visible" | "destacado" | "porConfirmar"> & {
+  specs: string;
+  precioCentavos: string;
+  visible: string;
+  destacado: string;
+  porConfirmar: string;
+};
 
 /** Las columnas, en orden, tal como las ve el dueño en la hoja. */
 export const ESQUEMA = {
@@ -117,6 +124,21 @@ export const ESQUEMA = {
     { campo: "cerrado", titulo: "Cerrado", fecha: true },
     { campo: "actualizado", titulo: "Actualizado", fecha: true },
   ] satisfies Col<Trabajo>[],
+  Productos: [
+    { campo: "id", titulo: "Código" },
+    { campo: "slug", titulo: "Slug" },
+    { campo: "nombre", titulo: "Nombre" },
+    { campo: "categoria", titulo: "Categoría" },
+    { campo: "marca", titulo: "Marca" },
+    { campo: "descripcion", titulo: "Descripción" },
+    { campo: "specs", titulo: "Especificaciones (JSON)" },
+    { campo: "unidad", titulo: "Unidad" },
+    { campo: "precioCentavos", titulo: "Precio (centavos USD)" },
+    { campo: "foto", titulo: "Foto (URL)" },
+    { campo: "visible", titulo: "Visible", lista: ["Sí", "No"] },
+    { campo: "destacado", titulo: "Destacado", lista: ["Sí", "No"] },
+    { campo: "porConfirmar", titulo: "Por confirmar", lista: ["Sí", "No"] },
+  ] satisfies Col<FilaProducto>[],
   Historial: [
     { campo: "fecha", titulo: "Fecha", fecha: true },
     { campo: "entidad", titulo: "Entidad" },
@@ -127,7 +149,7 @@ export const ESQUEMA = {
 };
 
 export type Hoja = keyof typeof ESQUEMA;
-const CLAVE = { Clientes: "Código", Solicitudes: "Código", Cotizaciones: "Clave", Seguimientos: "Código", Trabajos: "Código" } as const;
+const CLAVE = { Clientes: "Código", Solicitudes: "Código", Cotizaciones: "Clave", Seguimientos: "Código", Trabajos: "Código", Productos: "Código" } as const;
 
 /** Claves de la pestaña Config que lee el panel (las escribe el dueño). */
 const CONFIG_CLAVES: Record<string, keyof Config> = {
@@ -184,6 +206,32 @@ function deFila<T>(cols: readonly Col<T>[], fila: Record<string, unknown>): T {
     else obj[c.campo] = v == null ? "" : String(v).replace(/^'(?=[=+\-@])/, "");
   }
   return obj as T;
+}
+
+function specsDeFila(texto: string): Producto["specs"] {
+  try {
+    const specs = JSON.parse(texto) as unknown;
+    if (!Array.isArray(specs)) return [];
+    return specs.filter((s) => typeof s?.clave === "string" && typeof s?.valor === "string");
+  } catch {
+    return [];
+  }
+}
+
+const booleanoEnHoja = (valor: boolean) => (valor ? "Sí" : "No");
+
+function productoDeFila(fila: Record<string, unknown>): Producto {
+  const { specs, precioCentavos, visible, destacado, porConfirmar, ...datos } = deFila<FilaProducto>(ESQUEMA.Productos, fila);
+  const precio = Number(precioCentavos);
+  return {
+    ...datos,
+    unidad: datos.unidad || "u",
+    specs: specsDeFila(specs),
+    ...(/^\d+$/.test(precioCentavos) && Number.isSafeInteger(precio) ? { precioCentavos: precio } : {}),
+    visible: visible === "Sí",
+    destacado: destacado === "Sí",
+    porConfirmar: porConfirmar === "Sí",
+  };
 }
 
 /**
@@ -298,6 +346,28 @@ export function repositorioSheets(llamar: Llamada, cacheMs = 5000): Repositorio 
     },
     async guardarTrabajo(t, nuevo) {
       await escribir({ action: nuevo ? "insert" : "update", sheet: "Trabajos", key: CLAVE.Trabajos, row: aFila(ESQUEMA.Trabajos, t) });
+    },
+    async listarProductos() {
+      await preparar();
+      const r = (await llamar({ action: "read", sheets: ["Productos"] })) as { Productos: Record<string, unknown>[] };
+      return r.Productos.map(productoDeFila).filter((p) => p.id);
+    },
+    async guardarProducto(p, nuevo) {
+      const actuales = await this.listarProductos();
+      if (actuales.some(f => f.slug === p.slug && f.id !== p.id)) return false;
+      const { specs, precioCentavos, visible, destacado, porConfirmar, ...datos } = p;
+      const row = aFila(ESQUEMA.Productos, {
+        ...datos,
+        specs: JSON.stringify(specs),
+        precioCentavos: String(precioCentavos ?? ""),
+        visible: booleanoEnHoja(visible),
+        destacado: booleanoEnHoja(destacado),
+        porConfirmar: booleanoEnHoja(porConfirmar),
+      });
+      return (await escribir({ action: nuevo ? "insert" : "update", sheet: "Productos", key: CLAVE.Productos, row })) === true;
+    },
+    async eliminarProducto(id) {
+      await escribir({ action: "replace", sheet: "Productos", column: CLAVE.Productos, value: id, rows: [] });
     },
     async leerConfig() {
       return { ...(await leer()).Config };

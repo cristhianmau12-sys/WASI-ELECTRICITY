@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { usePathname } from "next/navigation";
-import { BarChart3, CalendarClock, FileText, House, Inbox, Menu, Plus, Users, Wrench } from "lucide-react";
+import { BarChart3, FileChartColumn, CalendarClock, FileText, House, Inbox, Menu, Package, Plus, Users, Wrench } from "lucide-react";
 
 /**
  * Navegación del panel: lateral en escritorio, barra inferior en el celular.
@@ -16,10 +16,12 @@ const SECCIONES = [
   { href: "/panel/agenda", texto: "Agenda", Icono: CalendarClock },
   { href: "/panel/trabajos", texto: "Trabajos", Icono: Wrench },
   { href: "/panel/clientes", texto: "Clientes", Icono: Users },
+  { href: "/panel/productos", texto: "Productos", Icono: Package },
   { href: "/panel/indicadores", texto: "Indicadores", Icono: BarChart3 },
+  { href: "/panel/reporte", texto: "Reporte mensual", Icono: FileChartColumn },
 ] as const;
 
-const EN_MAS = ["/panel/trabajos", "/panel/clientes", "/panel/indicadores", "/panel/mas"];
+const EN_MAS = ["/panel/trabajos", "/panel/clientes", "/panel/productos", "/panel/indicadores", "/panel/reporte", "/panel/mas"];
 const INFERIOR = [...SECCIONES.slice(0, 4), { href: "/panel/mas", texto: "Más", Icono: Menu }] as const;
 
 const activa = (path: string, href: string) =>

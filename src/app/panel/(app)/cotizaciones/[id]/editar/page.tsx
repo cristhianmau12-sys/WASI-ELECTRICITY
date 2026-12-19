@@ -6,6 +6,7 @@ import { ArrowLeft } from "lucide-react";
 import { ESTADOS_CON_VERSION, vigentes } from "@/lib/electroflow/domain";
 import { exigirSesion, repositorio } from "@/lib/electroflow/server";
 import { Aviso, Cargando, Codigo, Encabezado } from "@/components/panel/ui";
+import { categories } from "@/data/catalog";
 import { EditorCotizacion } from "@/components/panel/EditorCotizacion";
 
 export const metadata: Metadata = { title: "Editar cotización" };
@@ -42,6 +43,8 @@ async function Contenido({ params }: PageProps<"/panel/cotizaciones/[id]/editar"
       />
       {editable ? (
         <EditorCotizacion
+          productos={await repositorio().listarProductos()}
+          categorias={categories.map(({ slug, name }) => ({ slug, name }))}
           id={c.id}
           volver={volver}
           aviso={

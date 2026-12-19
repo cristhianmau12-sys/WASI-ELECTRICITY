@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { exigirSesion, config, repositorio } from "@/lib/electroflow/server";
 import { Aviso, Cargando, Codigo, Encabezado } from "@/components/panel/ui";
+import { categories } from "@/data/catalog";
 import { EditorCotizacion } from "@/components/panel/EditorCotizacion";
 
 export const metadata: Metadata = { title: "Nueva cotización" };
@@ -44,6 +45,8 @@ async function Contenido({ searchParams }: Pick<PageProps<"/panel/cotizaciones/n
             <p className="mt-2 whitespace-pre-wrap text-ink/80">{s.descripcion}</p>
           </details>
           <EditorCotizacion
+            productos={await repositorio().listarProductos()}
+            categorias={categories.map(({ slug, name }) => ({ slug, name }))}
             solicitud={s.codigo}
             volver={`/panel/solicitudes/${s.codigo}`}
             inicial={{ titulo: "", items: [], descuento: "", ivaPct: String(cfg.ivaPct), validezDias: String(cfg.validezDias), condiciones: cfg.condiciones }}

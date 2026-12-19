@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { repositorioSheets, ESQUEMA } from "../src/lib/electroflow/store/sheets.ts";
-import { registrarSolicitud, cambiarEstado, registrarLeadWeb } from "../src/lib/electroflow/domain.ts";
+import { registrarSolicitud, cambiarEstado, registrarLeadWeb, guardarProducto } from "../src/lib/electroflow/domain.ts";
 
 /** Imita Code.gs: pestañas con filas { "Título": valor }, inserción con clave única, correlativos. */
 function appsScriptFalso() {
@@ -101,4 +101,34 @@ test("la caché de lectura se invalida al escribir y el esquema se envía una so
   const sols = await repo.listarSolicitudes();
   assert.equal(sols.length, 1, "la escritura invalidó la caché");
   assert.equal(f.llamadas.filter((a) => a === "schema").length, 1);
+});
+
+test("Sheets: Productos conserva centavos, especificaciones, flags y slug único", async () => {
+  const f = appsScriptFalso();
+  const repo = repositorioSheets(f.llamar);
+  const categorias = ["iluminacion"];
+  const raw = {
+    nombre: "=Prueba de tabla",
+    slug: "fixture",
+    unidad: "rollo",
+    categoria: "iluminacion",
+    specs: [{ clave: "Campo", valor: "Texto: con dos puntos" }],
+    visible: false,
+    destacado: true,
+    porConfirmar: true,
+  };
+  const p = await guardarProducto(repo, null, raw, categorias);
+  assert.equal(f.hojas.Productos.filas[0]["Nombre"], "'=Prueba de tabla");
+  assert.equal(f.hojas.Productos.filas[0]["Precio (centavos USD)"], "");
+  assert.deepEqual(await repo.listarProductos(), [p]);
+
+  await assert.rejects(guardarProducto(repo, null, raw, categorias), { name: "ErrorNegocio" });
+  const otro = await guardarProducto(repo, null, { ...raw, slug: "otro" }, categorias);
+  await assert.rejects(guardarProducto(repo, otro.id, raw, categorias), { name: "ErrorNegocio" });
+  const editado = await guardarProducto(repo, p.id, { ...raw, precio: "0", visible: true }, categorias);
+  assert.equal(f.hojas.Productos.filas[0]["Precio (centavos USD)"], "0");
+  assert.deepEqual(await repo.listarProductos(), [editado, otro]);
+
+  await repo.eliminarProducto(p.id);
+  assert.deepEqual(await repo.listarProductos(), [otro]);
 });
