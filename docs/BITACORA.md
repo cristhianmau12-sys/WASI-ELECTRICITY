@@ -16,6 +16,12 @@ Las entradas anteriores al 2026-12-17 están resumidas en la tabla de PRs de `CL
 
 ---
 
+## 2026-12-19 · Codex · `codex/panel-pro` (base PR 11) · Guía del dueño y mediciones finales
+- Qué cambió: Se documentaron 23 pantallas con 92 capturas, los cuatro recorridos, tiempos y guía ilustrada de una página A4.
+- Archivos: electroflow.md, docs/panel-pro/.
+- Por qué: Facilitar la revisión y el uso en mostrador sin cambiar convenciones del proyecto.
+- Pendientes / riesgos: Validar tiempos con el dueño, tarifas reales, WhatsApp y hoja de prueba. No se publicó en producción.
+
 ## 2026-12-19 · Codex · `codex/panel-pro` (base PR 11) · Ajustes móviles y atajos del mostrador
 - Qué cambió: Se corrigieron los anchos intermedios, se agregó el acceso desde WhatsApp, Deshacer en ítems y Terminar desde Hoy. Se renovaron las capturas.
 - Archivos: docs/panel-pro/, layout.tsx, page.tsx, panel.css, EditorCotizacion.tsx, Filas.tsx, FormSolicitud.tsx, PanelNav.tsx, Visibilidad.tsx.

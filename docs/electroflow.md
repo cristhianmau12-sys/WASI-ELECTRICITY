@@ -4,15 +4,16 @@ ElectroFlow es el panel del dueño dentro del mismo sitio, en `/panel`. Sirve pa
 registrar cada pedido, saber a quién falta responder y no perder clientes.
 No reemplaza a WhatsApp: ordena lo que entra por WhatsApp, el local, el teléfono y la web.
 
-Estado: **Fase 5 lista** (clientes, solicitudes, cotizaciones, seguimientos, trabajos,
-indicadores con exportación CSV y "Sigue tu pedido"). Empezó la Fase 6 con la gestión privada
-de productos y su uso en cotizaciones. Quedan la prueba de uso real y la guía del dueño.
+El [panel de mostrador](panel-pro/README.md) incluye precios, reporte mensual y
+[guía del dueño](panel-pro/GUIA-DUENO.md). Queda pendiente la prueba en el negocio.
+La lupa o Ctrl + K busca clientes, solicitudes, cotizaciones y trabajos por texto o código.
+Desde la cabecera se puede registrar un pedido del local o de WhatsApp.
 
 ## Qué hace hoy
 
 | Pantalla | Ruta | Para qué |
 | --- | --- | --- |
-| Hoy | `/panel` | Solicitudes sin responder, a quién contactar hoy, cotizaciones que piden acción y cuatro números del día. |
+| Hoy | `/panel` | Solicitudes sin responder, a quién contactar hoy, cotizaciones que piden acción y trabajos en curso. |
 | Solicitudes | `/panel/solicitudes` | Lista con búsqueda (código, nombre, teléfono, comunidad, texto) y filtros por estado. |
 | Nueva solicitud | `/panel/solicitudes/nueva` | Pedido que llegó por WhatsApp, el local o una llamada. |
 | Detalle | `/panel/solicitudes/WASI-XXXXX` | Datos, cambio de estado con motivo, historial y enlace al WhatsApp del cliente. |
@@ -83,7 +84,15 @@ Reglas principales (todas en `src/lib/electroflow/domain.ts`, con pruebas):
 - **Enviar por WhatsApp:** abre WhatsApp con el resumen (ítems, total, validez y enlace a
   "Sigue tu pedido"). El panel no sabe si se mandó: el dueño la marca enviada.
 
+Duplicar abre una copia para la misma solicitud. Al guardarla se asigna otro código.
+Guardar y abrir WhatsApp prepara el mensaje. El envío y la confirmación siguen siendo manuales.
+
 #### Usar productos en una cotización
+
+El primer producto puede definir la tarifa de IVA. El editor avisa si otro producto
+tiene una tarifa incompatible, porque se aplica una sola por cotización.
+Registrar únicamente marcas confirmadas por el dueño. Los precios de ejemplo
+de la demo no se trasladan a Sheets.
 
 En una cotización nueva o al editar, busca por nombre, marca o slug y toca
 un resultado para agregarlo. Se sugieren los productos visibles. El editor
