@@ -22,7 +22,7 @@ export default function NuevaSolicitudPage({ searchParams }: PageProps<"/panel/s
 }
 
 async function ConProducto({ searchParams }: Pick<PageProps<"/panel/solicitudes/nueva">, "searchParams">) {
-  const slug = (await searchParams).producto;
+  const {producto: slug, canal} = await searchParams;
   const producto = typeof slug === "string" ? getProduct(slug) : undefined;
-  return <FormSolicitud key={producto?.slug ?? "vacio"} inicial={producto ? { tipo: "Cotización", descripcion: `Consulta por: ${producto.name}` } : undefined} />;
+  return <FormSolicitud key={producto?.slug ?? String(canal)} inicial={producto ? { tipo: "Cotización", descripcion: `Consulta por: ${producto.name}` } : { canal: canal === "WhatsApp" ? "WhatsApp" : "Local" }} />;
 }

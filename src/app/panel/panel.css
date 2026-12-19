@@ -44,3 +44,5 @@
 @media (min-width:800px) {
   .ef .ef-grid > li:first-child {display:grid}
 }
+.ef main :is(button,a,input,textarea,select) {scroll-margin-block:6rem}
+.ef main .ef-sheet {z-index:45}

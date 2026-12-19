@@ -1,5 +1,6 @@
 "use client";
 
+import { Toast } from "./Visibilidad";
 import { useAccion } from "./useAccion";
 
 import { useId, useState, useTransition } from "react";
@@ -86,7 +87,20 @@ export function EditorCotizacion({
     });
     setConsulta("");
   }
-  const quitar = (k: number) => setFilas((fs) => (fs.length > 1 ? fs.filter((f) => f.k !== k) : [{ ...filaVacia(), k: k + 1 }]));
+  const [quitada, recordar] = useState<{fila: typeof filas[number]; indice: number}>();
+  function quitar(k: number) {
+    const indice = filas.findIndex(f => f.k === k);
+    recordar({fila: filas[indice], indice});
+    setFilas(filas.length > 1 ? filas.filter(f => f.k !== k) : [{ ...filaVacia(), k: k+1 }]);
+  }
+  function restaurar() {
+    if (!quitada || lleno) return;
+    const copia = [...filas];
+    if (libre >= 0) copia.splice(libre, 1);
+    copia.splice(quitada.indice, 0, { ...quitada.fila, k: Math.max(-1,...filas.map(f => f.k))+1 });
+    setFilas(copia);
+    recordar(undefined);
+  }
 
   // Vista previa de los montos (el servidor recalcula).
   const lineas = filas.map((f) => {
@@ -101,6 +115,7 @@ export function EditorCotizacion({
 
   return (
     <form action={accion} className="grid gap-4" noValidate>
+      {quitada && !lleno && <Toast texto="Ítem quitado" cerrar={() => recordar(undefined)} deshacer={restaurar} />}
       {id && <input type="hidden" name="id" value={id} />}
       {solicitud && <input type="hidden" name="solicitud" value={solicitud} />}
       {res?.error && <Aviso tono="error">{res.error}</Aviso>}
@@ -147,7 +162,7 @@ export function EditorCotizacion({
         {e.items && <p className="mb-2 text-sm font-medium text-[#b42318]">{e.items}</p>}
         <div
           aria-hidden
-          className="hidden grid-cols-[8.5rem_minmax(0,1fr)_7rem_5rem_5.5rem_7rem_6rem_2.75rem] gap-2 px-1 pb-1 text-[0.78rem] font-semibold text-ink/70 lg:grid"
+          className="hidden grid-cols-[8.5rem_minmax(0,1fr)_7rem_5rem_5.5rem_7rem_6rem_2.75rem] gap-2 px-1 pb-1 text-[0.78rem] font-semibold text-ink/70 xl:grid"
         >
           <span>Tipo</span>
           <span>Descripción</span>
@@ -158,7 +173,7 @@ export function EditorCotizacion({
           <span className="text-right">Total</span>
           <span />
         </div>
-        <ol className="grid gap-3 lg:gap-2">
+        <ol className="grid gap-3 xl:gap-2">
           {filas.map((f, i) => {
             const n = i + 1;
             const err = (c: string) => e[`item.${i}.${c}`];
@@ -166,16 +181,16 @@ export function EditorCotizacion({
             return (
               <li
                 key={f.k}
-                className="grid grid-cols-2 gap-2 rounded-xl border border-line p-3 lg:grid-cols-[8.5rem_minmax(0,1fr)_7rem_5rem_5.5rem_7rem_6rem_2.75rem] lg:items-start lg:border-0 lg:p-0"
+                className="grid grid-cols-2 gap-2 rounded-xl border border-line p-3 xl:grid-cols-[8.5rem_minmax(0,1fr)_7rem_5rem_5.5rem_7rem_6rem_2.75rem] xl:items-start xl:border-0 xl:p-0"
               >
-                <Celda etiqueta="Tipo" className="col-span-2 sm:col-span-1 lg:col-span-1">
+                <Celda etiqueta="Tipo" className="col-span-2 sm:col-span-1 xl:col-span-1">
                   <select name="item_tipo" value={f.tipo} onChange={(ev) => cambiar(f.k, "tipo", ev.target.value)} aria-label={`Tipo del ítem ${n}`} className={campoBase}>
                     {ITEM_TIPOS.map((x) => (
                       <option key={x}>{x}</option>
                     ))}
                   </select>
                 </Celda>
-                <Celda etiqueta="Descripción" error={err("descripcion")} className="col-span-2 lg:col-span-1">
+                <Celda etiqueta="Descripción" error={err("descripcion")} className="col-span-2 xl:col-span-1">
                   <input
                     name="item_descripcion"
                     value={f.descripcion}
@@ -186,7 +201,7 @@ export function EditorCotizacion({
                     className={campoBase}
                   />
                 </Celda>
-                <Celda etiqueta="Marca (opcional)" className="col-span-2 sm:col-span-1 lg:col-span-1">
+                <Celda etiqueta="Marca (opcional)" className="col-span-2 sm:col-span-1 xl:col-span-1">
                   <input name="item_marca" value={f.marca} onChange={(ev) => cambiar(f.k, "marca", ev.target.value)} maxLength={60} aria-label={`Marca del ítem ${n} (opcional)`} className={campoBase} />
                 </Celda>
                 <Celda etiqueta="Cantidad" error={err("cantidad")}>
@@ -219,8 +234,8 @@ export function EditorCotizacion({
                     className={campoBase}
                   />
                 </Celda>
-                <div className="flex min-h-11 items-center justify-between gap-2 text-sm lg:justify-end">
-                  <span className="text-ink/70 lg:hidden">Total</span>
+                <div className="flex min-h-11 items-center justify-between gap-2 text-sm xl:justify-end">
+                  <span className="text-ink/70 xl:hidden">Total</span>
                   <output className="font-semibold tabular-nums" aria-label={`Total del ítem ${n}`}>
                     {tf === null ? "—" : fDinero(tf)}
                   </output>
@@ -247,7 +262,7 @@ export function EditorCotizacion({
         </button>
       </section>
 
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <section className="grid content-start gap-4 rounded-2xl border border-line bg-white p-4 shadow-rest sm:p-5">
           <Campo etiqueta="Validez (días)" error={e.validezDias}>
             <input name="validezDias" inputMode="numeric" value={validez} onChange={(ev) => setValidez(ev.target.value)} aria-invalid={!!e.validezDias} className={cn(campoBase, "max-w-32")} />
@@ -300,7 +315,7 @@ export function EditorCotizacion({
 function Celda({ etiqueta, error, className, children }: { etiqueta: string; error?: string; className?: string; children: React.ReactNode }) {
   return (
     <div className={cn("grid gap-1", className)}>
-      <span aria-hidden className="text-[0.78rem] font-semibold text-ink/70 lg:hidden">
+      <span aria-hidden className="text-[0.78rem] font-semibold text-ink/70 xl:hidden">
         {etiqueta}
       </span>
       {children}

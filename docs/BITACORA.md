@@ -16,6 +16,12 @@ Las entradas anteriores al 2026-12-17 están resumidas en la tabla de PRs de `CL
 
 ---
 
+## 2026-12-19 · Codex · `codex/panel-pro` (base PR 11) · Ajustes móviles y atajos del mostrador
+- Qué cambió: Se corrigieron los anchos intermedios, se agregó el acceso desde WhatsApp, Deshacer en ítems y Terminar desde Hoy. Se renovaron las capturas.
+- Archivos: docs/panel-pro/, layout.tsx, page.tsx, panel.css, EditorCotizacion.tsx, Filas.tsx, FormSolicitud.tsx, PanelNav.tsx, Visibilidad.tsx.
+- Por qué: Reducir los toques y mantener las acciones visibles desde 320 px.
+- Pendientes / riesgos: Pasaron 63 pruebas, build y recorrido en ambos tamaños. Falta probar en un teléfono físico.
+
 ## 2026-12-19 · Codex · `codex/panel-pro` (base PR 11) · Indicadores y reporte mensual
 - Qué cambió: Vinculé el reporte a Indicadores, sumé productos privados confirmados al reconocimiento por nombre y revisé filtros, foco y contraste. Pruebas de impresión y cuatro tareas.
 - Archivos: docs/panel-pro/, page.tsx, panel.css, AccionesCotizacion.tsx, CambiarEstado.tsx, EditorCotizacion.tsx, Filas.tsx, FormIngreso.tsx, FormSolicitud.tsx, Historial.tsx, TablaItems.tsx, Trabajos.tsx, ui.tsx, electroflow-reporte.test.mjs.

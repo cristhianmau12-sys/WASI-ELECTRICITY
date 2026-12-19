@@ -1,3 +1,4 @@
+import { AccionesTrabajo } from "./Trabajos";
 import Link from "next/link";
 import type { Cliente, Cotizacion, Solicitud, Trabajo } from "@/lib/electroflow/domain";
 import { fDinero, telefonoLegible } from "@/lib/electroflow/domain";
@@ -120,7 +121,9 @@ export function FilaTrabajo({ t, cliente, hoy, enColumna }: { t: Trabajo; client
       )}
       {!cerrado && <div className="flex flex-wrap gap-2 pb-3">
         <Contacto cliente={cliente} />
-        <Enlace href={`/panel/trabajos/${t.id}`} chico>Gestionar</Enlace>
+        {t.estado === "En curso"
+          ? <AccionesTrabajo id={t.id} estado={t.estado} pasos={["Terminado"]} fecha={t.fecha} hoy={hoy}/>
+          : <Enlace href={`/panel/trabajos/${t.id}`} chico>Gestionar</Enlace>}
       </div>}
     </li>
   );

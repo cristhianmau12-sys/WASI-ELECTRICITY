@@ -64,6 +64,10 @@ try{
  if(antes){const fecha=field("fecha");await fill(fecha,await fecha.getAttribute("min"));campos++;clicks+=2;await sel('select[name=motivo]').selectOption({index:1})}
  await click(btn("Agendar"));await p.getByText("Seguimiento agendado.").first().waitFor();end("seguimiento");
  await start("");
- await click(sel('main a[href="/panel/trabajos/TRB-0002"]'));
- await click(btn("Terminar"));await click(btn("Marcar terminado"));await p.getByText("Terminado",{exact:true}).first().waitFor();end("trabajo");
+ if(antes)await click(sel('main a[href="/panel/trabajos/TRB-0002"]'));
+ await click(btn("Terminar"));await click(btn("Marcar terminado"));if(antes)await p.getByText("Terminado",{exact:true}).first().waitFor();
+ else await sel('main a[href="/panel/trabajos/TRB-0002"]').waitFor({state:"detached"});
+ end("trabajo");
+ await go("/trabajos/TRB-0002");
+ await p.getByText("Terminado",{exact:true}).first().waitFor();
 } catch(e){console.error(p.url(),(await p.locator('body').innerText()).slice(-550));throw e}finally{await b.close()}

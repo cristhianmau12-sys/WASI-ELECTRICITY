@@ -4,7 +4,7 @@ import { Cuenta } from "./Buscador";
 import Link from "next/link";
 import { Suspense } from "react";
 import { usePathname } from "next/navigation";
-import { BarChart3, FileChartColumn, CalendarClock, FileText, House, Inbox, Menu, Package, Plus, Users, Wrench } from "lucide-react";
+import { BarChart3, FileChartColumn, CalendarClock, FileText, House, Inbox, Menu, MessageCirclePlus, Package, Plus, Users, Wrench } from "lucide-react";
 
 /**
  * Navegación del panel: lateral en escritorio, barra inferior en el celular.
@@ -96,9 +96,15 @@ export function NuevaSolicitudMovil() {
   const path = usePathname();
   if (path === "/panel/solicitudes/nueva") return null;
   return (
-    <Link href="/panel/solicitudes/nueva" aria-label="Nueva solicitud"
-      className="inline-flex min-h-11 items-center gap-1 rounded-xl bg-wasi-deep px-3 text-sm font-semibold text-white hover:bg-wasi-deeper">
-      <Plus className="size-4" aria-hidden /> Nueva<span className="hidden lg:inline">solicitud</span>
-    </Link>
+    <div className="flex items-center gap-1">
+      <Link href="/panel/solicitudes/nueva?canal=WhatsApp" aria-label="Nueva solicitud de WhatsApp" title="Nueva solicitud de WhatsApp"
+        className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-xl border border-white/30 px-2 text-sm font-semibold lg:border-line lg:text-ef-ok">
+        <MessageCirclePlus className="size-5" aria-hidden /><span className="hidden lg:inline">Desde WhatsApp</span>
+      </Link>
+      <Link href="/panel/solicitudes/nueva" aria-label="Nueva solicitud"
+        className="inline-flex min-h-11 items-center gap-1 rounded-xl bg-wasi-deep px-3 text-sm font-semibold text-white hover:bg-wasi-deeper">
+        <Plus className="size-4" aria-hidden /> Nueva<span className="hidden lg:inline">solicitud</span>
+      </Link>
+    </div>
   );
 }

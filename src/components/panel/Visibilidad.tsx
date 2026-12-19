@@ -7,8 +7,8 @@ import { Boton } from "./ui";
 export function Toast({ texto, deshacer, cerrar }: { texto: string; deshacer: () => void; cerrar: () => void }) {
   return <div role="status" className="ef-sheet fixed inset-x-3 bottom-20 z-40 mx-auto flex max-w-md items-center gap-2 rounded-xl bg-ink p-3 text-sm text-white shadow-lift lg:bottom-6">
     <span className="min-w-0 flex-1">{texto}</span>
-    <button className="px-2 font-bold underline" onClick={deshacer}>Deshacer</button>
-    <button className="min-w-11" onClick={cerrar}>Listo</button>
+    <button type="button" className="px-2 font-bold underline" onClick={deshacer}>Deshacer</button>
+    <button type="button" className="min-w-11" onClick={cerrar}>Listo</button>
   </div>;
 }
 

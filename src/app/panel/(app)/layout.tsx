@@ -35,25 +35,15 @@ export default function PanelAppLayout({ children }: LayoutProps<"/panel">) {
           </form>
         </aside>
         <div className="min-w-0">
-          <div className="flex items-center justify-between gap-1 bg-ink px-2 py-2 text-white print:hidden lg:flex-row-reverse lg:border-b lg:border-line lg:bg-white lg:px-10 lg:py-3 lg:text-ink">
+          <div className="sticky top-0 z-40 flex items-center justify-between gap-1 bg-ink px-2 py-2 text-white print:hidden lg:flex-row-reverse lg:border-b lg:border-line lg:bg-white lg:px-10 lg:py-3 lg:text-ink">
             <div className="flex items-center gap-2 lg:hidden">
               <WasiHouse tone="light" className="h-6 w-auto" />
               <span className="font-wide text-lg font-extrabold text-wasi">WASI</span>
-              <span className="hidden text-sm text-white/80 min-[430px]:inline">ElectroFlow</span>
+              <span className="hidden text-sm text-white/80 min-[460px]:inline">ElectroFlow</span>
             </div>
             <div className="flex items-center gap-1 lg:w-full lg:justify-between">
               <Buscador />
               <Suspense><NuevaSolicitudMovil /></Suspense>
-              <a href="/" className="flex lg:hidden min-h-11 min-w-11 items-center justify-center gap-1.5 px-2 text-sm text-white">
-                <Globe className="size-4" aria-hidden />
-                <span className="max-sm:sr-only">Ver web</span>
-              </a>
-              <form className="lg:hidden" action={salirAccion}>
-                <button className="flex lg:hidden min-h-11 min-w-11 items-center justify-center gap-1.5 px-2 text-sm text-white" aria-label="Cerrar sesión">
-                  <LogOut className="size-4" aria-hidden />
-                  <span className="max-sm:sr-only">Salir</span>
-                </button>
-              </form>
             </div>
           </div>
           <main id="contenido" className="mx-auto w-full max-w-6xl px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-5 sm:px-6 lg:px-10 lg:pb-12 lg:pt-8 print:p-0">
