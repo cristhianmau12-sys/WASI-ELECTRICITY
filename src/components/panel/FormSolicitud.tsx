@@ -1,6 +1,8 @@
 "use client";
 
-import { useActionState, useState, useTransition } from "react";
+import { useAccion } from "./useAccion";
+
+import { useState, useTransition } from "react";
 import Link from "next/link";
 import { CANALES, CLIENTE_TIPOS, SOLICITUD_TIPOS } from "@/lib/electroflow/domain";
 import { clientePorTelefono, crearSolicitudAccion, type Estado } from "@/app/panel/acciones";
@@ -9,7 +11,7 @@ import { Aviso, Boton, Campo, campoBase } from "./ui";
 type Existente = Awaited<ReturnType<typeof clientePorTelefono>>;
 
 export function FormSolicitud({ inicial }: { inicial?: { tipo?: string; descripcion?: string } }) {
-  const [estado, accion, enviando] = useActionState<Estado, FormData>(crearSolicitudAccion, null);
+  const [estado, accion, enviando] = useAccion(crearSolicitudAccion, null);
   const [existente, setExistente] = useState<Existente>(null);
   const [, buscar] = useTransition();
   const e = estado?.errores ?? {};

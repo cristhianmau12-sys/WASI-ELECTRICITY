@@ -1726,3 +1726,25 @@ export function reporteMensual(
     ...consultasCatalogo(solicitudes, catalogo),
   };
 }
+
+// Búsqueda privada. Devolver solo los campos necesarios para cada enlace.
+export function buscarPanel(q: string, clientes: Cliente[], solicitudes: Solicitud[], cotizaciones: Cotizacion[], trabajos: Trabajo[]) {
+  const normal = (s: string) => sinTildesProducto(s).replace(/[^a-z0-9]/gi, "");
+  const termino = normal(q.trim().slice(0,80));
+  const personas = new Map(clientes.map(c => [c.id, c]));
+  function resultado(tipo: string, ruta: string, id: string, titulo: string, persona: string, extra = "") {
+    const c = personas.get(persona);
+    const nombre = c?.nombre ?? "";
+    const texto = normal([titulo, nombre, c?.comunidad, c?.telefono, c?.telefono && telefonoLegible(c.telefono), extra].join(" "));
+    const prioridad = normal(id).startsWith(termino) ? 0 : texto.includes(termino) ? 1 : 2;
+    return { tipo, id, titulo, nombre, href: "/panel/" + ruta + "/" + encodeURIComponent(id), prioridad };
+  }
+  if (termino.length < 2) return [];
+  return [
+    clientes.map(c => resultado("Cliente","clientes",c.id,c.nombre,c.id)),
+    solicitudes.map(s => resultado("Solicitud","solicitudes",s.codigo,s.tipo,s.clienteId,s.descripcion)),
+    vigentes(cotizaciones).map(c => resultado("Cotización","cotizaciones",c.id,c.titulo,c.clienteId)),
+    trabajos.map(t => resultado("Trabajo","trabajos",t.id,t.descripcion,t.clienteId,t.lugar)),
+  ].flatMap(grupo => grupo.filter(r => r.prioridad < 2).sort((a,b) => a.prioridad-b.prioridad).slice(0,6))
+    .sort((a,b) => a.prioridad-b.prioridad);
+}

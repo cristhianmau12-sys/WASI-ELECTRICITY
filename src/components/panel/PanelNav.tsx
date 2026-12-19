@@ -1,5 +1,6 @@
 "use client";
 
+import { Cuenta } from "./Buscador";
 import Link from "next/link";
 import { Suspense } from "react";
 import { usePathname } from "next/navigation";
@@ -38,7 +39,7 @@ function Lateral({ path }: { path: string }) {
           className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-[0.95rem] font-medium text-white/85 hover:bg-ink-3 hover:text-white aria-[current=page]:bg-casa aria-[current=page]:text-white aria-[current=page]:shadow-[inset_3px_0_0_var(--color-wasi)]"
         >
           <Icono className="size-5" aria-hidden />
-          {texto}
+          {texto}<Cuenta nombre={texto} />
         </Link>
       ))}
     </nav>
@@ -56,10 +57,10 @@ function Inferior({ path }: { path: string }) {
           key={href}
           href={href}
           aria-current={activa(path, href) ? "page" : undefined}
-          className="flex min-h-16 flex-col items-center justify-center gap-1 text-[0.68rem] font-semibold text-ink/75 aria-[current=page]:text-casa aria-[current=page]:bg-casa-tint aria-[current=page]:shadow-[inset_0_3px_var(--color-casa)]"
+          className="relative flex min-h-16 flex-col items-center justify-center gap-1 text-[0.68rem] font-semibold text-ink/75 aria-[current=page]:text-casa aria-[current=page]:bg-casa-tint aria-[current=page]:shadow-[inset_0_3px_var(--color-casa)]"
         >
           <Icono className="size-5" aria-hidden />
-          {texto}
+          {texto}<Cuenta nombre={texto} />
         </Link>
       ))}
     </nav>
@@ -93,11 +94,11 @@ export function PanelNavInferior() {
 // La acción vive en la cabecera para que no tape filas ni controles en pantallas chicas.
 export function NuevaSolicitudMovil() {
   const path = usePathname();
-  if ((path === "/panel/solicitudes" || path === "/panel/solicitudes/nueva") || path.startsWith("/panel/cotizaciones/") || path.startsWith("/panel/trabajos/")) return null;
+  if (path === "/panel/solicitudes/nueva") return null;
   return (
     <Link href="/panel/solicitudes/nueva" aria-label="Nueva solicitud"
       className="inline-flex min-h-11 items-center gap-1 rounded-xl bg-wasi-deep px-3 text-sm font-semibold text-white hover:bg-wasi-deeper">
-      <Plus className="size-4" aria-hidden /> Nueva
+      <Plus className="size-4" aria-hidden /> Nueva<span className="hidden lg:inline">solicitud</span>
     </Link>
   );
 }

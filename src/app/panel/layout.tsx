@@ -1,3 +1,4 @@
+import "./panel.css";
 import type { Metadata, Viewport } from "next";
 
 /** ElectroFlow: panel privado de gestión comercial. Nada de esto se indexa. */
@@ -9,5 +10,5 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: "#0b1220" };
 
 export default function PanelLayout({ children }: LayoutProps<"/panel">) {
-  return <div className="min-h-dvh bg-paper text-ink">{children}</div>;
+  return <div className="ef min-h-dvh bg-paper text-ink">{children}</div>;
 }

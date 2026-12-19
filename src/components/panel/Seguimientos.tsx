@@ -1,6 +1,8 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useAccion } from "./useAccion";
+
+import { useState } from "react";
 import Link from "next/link";
 import { CalendarPlus } from "lucide-react";
 import { MEDIOS, SEGUIMIENTO_MOTIVOS, seguimientoAbierto, type Seguimiento } from "@/lib/electroflow/domain";
@@ -11,7 +13,7 @@ import { cn } from "@/lib/cn";
 
 /** Formulario plegable "Agendar seguimiento" para un cliente, una solicitud o una cotización. */
 export function NuevoSeguimiento({ sobre, hoy, motivo, abierto = false }: { sobre: string; hoy: string; motivo?: string; abierto?: boolean }) {
-  const [res, accion, guardando] = useActionState<Estado, FormData>(crearSeguimientoAccion, null);
+  const [res, accion, guardando] = useAccion(crearSeguimientoAccion, null);
   const [visto, setVisto] = useState<Estado>(null);
   const [open, setOpen] = useState(abierto);
   const [n, setN] = useState(0);
@@ -85,7 +87,7 @@ export function FilaSeguimiento({
   cliente?: { nombre: string; telefono: string };
   mostrarSobre?: boolean;
 }) {
-  const [res, accion, guardando] = useActionState<Estado, FormData>(resolverSeguimientoAccion, null);
+  const [res, accion, guardando] = useAccion(resolverSeguimientoAccion, null);
   const [modo, setModo] = useState<"Hecho" | "Pospuesto" | null>(null);
   const [visto, setVisto] = useState<Estado>(null);
   if (res !== visto) {

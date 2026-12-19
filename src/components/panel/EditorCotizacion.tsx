@@ -1,6 +1,8 @@
 "use client";
 
-import { useActionState, useId, useState, useTransition } from "react";
+import { useAccion } from "./useAccion";
+
+import { useId, useState, useTransition } from "react";
 import Link from "next/link";
 import { Plus, Trash2 } from "lucide-react";
 import { ITEM_TIPOS, UNIDADES, itemDeProducto, sugerirProductos, type Producto, aCentavos, aCentesimas, calcularTotales, fDinero } from "@/lib/electroflow/domain";
@@ -43,7 +45,7 @@ export function EditorCotizacion({
   inicial: InicialEditor;
   volver: string;
 }) {
-  const [res, accion, guardando] = useActionState<Estado, FormData>(guardarCotizacionAccion, null);
+  const [res, accion, guardando] = useAccion(guardarCotizacionAccion, null);
   const [consulta, setConsulta] = useState("");
   const [nuevos, setNuevos] = useState<Producto[]>([]);
   const sugerencias = sugerirProductos([...productos, ...nuevos], consulta);

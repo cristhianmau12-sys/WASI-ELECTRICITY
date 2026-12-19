@@ -1,12 +1,14 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useAccion } from "./useAccion";
+
+import { useState } from "react";
 import { CLIENTE_TIPOS, telefonoLegible, type Cliente } from "@/lib/electroflow/domain";
 import { actualizarClienteAccion, type Estado } from "@/app/panel/acciones";
 import { Aviso, Boton, Campo, campoBase } from "./ui";
 
 export function FormCliente({ c }: { c: Cliente }) {
-  const [estado, accion, enviando] = useActionState<Estado, FormData>(actualizarClienteAccion, null);
+  const [estado, accion, enviando] = useAccion(actualizarClienteAccion, null);
   const [editando, setEditando] = useState(false);
   const [visto, setVisto] = useState<Estado>(null);
   // Al volver la respuesta: si se guardó, se cierra el formulario; si hubo error, sigue abierto.

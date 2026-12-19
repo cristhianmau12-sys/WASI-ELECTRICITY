@@ -16,6 +16,12 @@ Las entradas anteriores al 2026-12-17 están resumidas en la tabla de PRs de `CL
 
 ---
 
+## 2026-12-19 · Codex · `codex/panel-pro` (base PR 11) · Sistema de diseño y búsqueda global
+- Qué cambió: Añadí tokens y componentes, hoja de búsqueda accesible con Ctrl K, contadores, carga y recuperación de formularios.
+- Archivos: docs/panel-pro/, layout.tsx, loading.tsx, acciones.ts, page.tsx, panel.css, AccionesCotizacion.tsx, Buscador.tsx, CambiarEstado.tsx, ConfirmarEliminarProducto.tsx, EditorCotizacion.tsx, FormCliente.tsx, FormIngreso.tsx, FormProducto.tsx, FormSolicitud.tsx, PanelNav.tsx, Seguimientos.tsx, Trabajos.tsx, ui.tsx, useAccion.ts, domain.ts, panel-pro.test.mjs.
+- Por qué: Dar un punto de entrada común sin exponer el repositorio al navegador.
+- Pendientes / riesgos: Validar el flujo en la demo final.
+
 ## 2026-12-19 · Codex · `codex/panel-pro` (base PR 11) · Auditoría del panel
 - Qué cambió: Probé 23 vistas en dos tamaños con datos ficticios, registré problemas y preparé el recorrido reproducible.
 - Archivos: docs/panel-pro/.

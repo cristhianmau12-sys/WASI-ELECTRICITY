@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { categories } from "@/data/catalog";
 import {
   ErrorNegocio,
+  buscarPanel, agenda, vigentes,
   actualizarCliente,
   buscarPorTelefono,
   cambiarEstado,
@@ -269,4 +270,22 @@ export async function guardarItemComoProducto(datos: {
     if (estado?.errores?.slug) return { error: "Revisa el nombre. Debe generar un slug válido y distinto de los guardados." };
     return { error: Object.values(estado?.errores ?? {})[0] ?? estado?.error ?? "No se pudo guardar." };
   }
+}
+
+export async function consultarPanel(consulta: string) {
+  await exigirSesion();
+  const repo = repositorio();
+  const [clientes, solicitudes, cotizaciones, trabajos, tareas] = await Promise.all([
+    repo.listarClientes(), repo.listarSolicitudes(), repo.listarCotizaciones(), repo.listarTrabajos(), repo.listarSeguimientos(),
+  ]);
+  const ag = agenda(tareas, new Date());
+  return {
+    resultados: buscarPanel(consulta, clientes, solicitudes, cotizaciones, trabajos),
+    cuentas: {
+      Solicitudes: solicitudes.filter(s => s.estado === "Nueva").length,
+      Agenda: ag.deHoy.length + ag.vencidos.length,
+      Cotizaciones: vigentes(cotizaciones).filter(c => c.estado === "Borrador").length,
+      Trabajos: trabajos.filter(t => t.estado !== "Terminado" && t.estado !== "Cancelado").length,
+    },
+  };
 }

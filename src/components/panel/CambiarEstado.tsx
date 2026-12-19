@@ -1,13 +1,15 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useAccion } from "./useAccion";
+
+import { useState } from "react";
 import { MOTIVOS_CIERRE, SOLICITUD_TRANSICIONES, requiereMotivo, type SolicitudEstado } from "@/lib/electroflow/domain";
 import { cambiarEstadoAccion, type Estado } from "@/app/panel/acciones";
 import { Aviso, Boton, campoBase } from "./ui";
 
 /** Botones con los pasos permitidos desde el estado actual; cerrar pide el motivo. */
 export function CambiarEstado({ codigo, estado }: { codigo: string; estado: SolicitudEstado }) {
-  const [res, accion, enviando] = useActionState<Estado, FormData>(cambiarEstadoAccion, null);
+  const [res, accion, enviando] = useAccion(cambiarEstadoAccion, null);
   const [cerrando, setCerrando] = useState<SolicitudEstado | null>(null);
   const [visto, setVisto] = useState<Estado>(null);
   if (res !== visto) {

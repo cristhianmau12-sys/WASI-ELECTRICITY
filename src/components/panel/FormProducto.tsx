@@ -1,6 +1,8 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useAccion } from "./useAccion";
+
+import { useState } from "react";
 import { guardarProductoAccion } from "@/app/panel/acciones";
 import type { Producto } from "@/lib/electroflow/domain";
 import { LIMITES_PRODUCTO, UNIDADES } from "@/lib/electroflow/domain";
@@ -21,7 +23,7 @@ const estados = [
 ] as const;
 
 export function FormProducto({ producto, categorias }: { producto?: Producto; categorias: { slug: string; name: string }[] }) {
-  const [estado, accion, pendiente] = useActionState(guardarProductoAccion.bind(null, producto?.id ?? null), null);
+  const [estado, accion, pendiente] = useAccion(guardarProductoAccion.bind(null, producto?.id ?? null), null);
   const [valores, setValores] = useState({
     nombre: producto?.nombre ?? "",
     slug: producto?.slug ?? "",

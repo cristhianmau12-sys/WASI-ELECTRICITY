@@ -1,11 +1,13 @@
 "use client";
 
-import { useActionState } from "react";
+import { useAccion } from "./useAccion";
+
+
 import { eliminarProductoAccion } from "@/app/panel/acciones";
 import { Aviso, Boton, Enlace } from "./ui";
 
 export function ConfirmarEliminarProducto({ id }: { id: string }) {
-  const [estado, accion, pendiente] = useActionState(eliminarProductoAccion.bind(null, id), null);
+  const [estado, accion, pendiente] = useAccion(eliminarProductoAccion.bind(null, id), null);
 
   return (
     <form action={accion} className="grid gap-3">
