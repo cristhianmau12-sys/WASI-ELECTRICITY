@@ -16,6 +16,12 @@ Las entradas anteriores al 2026-12-17 están resumidas en la tabla de PRs de `CL
 
 ---
 
+## 2026-12-19 · Codex · `codex/panel-pro` (base PR 11) · Auditoría del panel
+- Qué cambió: Probé 23 vistas en dos tamaños con datos ficticios, registré problemas y preparé el recorrido reproducible.
+- Archivos: docs/panel-pro/.
+- Por qué: Comparar cuatro tareas reales con una base integrada.
+- Pendientes / riesgos: El clic de WhatsApp se intercepta antes del envío.
+
 ## 2026-12-19 · Codex · `codex/panel-pro` (base PR 11) · Integración
 - Qué cambió: Integré los cambios del panel de c160fb5, d4868f9 y bd49b5d. Resolví los conflictos de navegación y dominio.
 - Archivos: electroflow.md, page.tsx, reporte.css, acciones.ts, ConfirmarEliminarProducto.tsx, EditorCotizacion.tsx, FormProducto.tsx, PanelNav.tsx, domain.ts, server.ts, demo.ts, memory.ts, sheets.ts, electroflow-cotizaciones.test.mjs, electroflow-productos.test.mjs, electroflow-reporte.test.mjs, electroflow-sheets.test.mjs.
