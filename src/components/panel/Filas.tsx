@@ -24,7 +24,7 @@ export function FilaSolicitud({ s, c }: { s: Solicitud; c?: Cliente }) {
         </div>
         <div className="flex flex-wrap items-center gap-x-2 text-right sm:block">
           <ChipEstado estado={s.estado} />
-          <div className="mt-1 text-xs text-ink/60">
+          <div className="mt-1 text-xs text-ink/70">
             {fRelativa(s.recibida)} · <Codigo>{s.codigo}</Codigo>
           </div>
         </div>
@@ -65,7 +65,7 @@ export function FilaCotizacion({ c, cliente, vencio }: { c: Cotizacion; cliente?
         </div>
         <div className="flex flex-wrap items-center gap-x-2 text-right sm:block">
           <ChipEstado estado={c.estado} />
-          <div className="mt-1 text-xs text-ink/60">
+          <div className="mt-1 text-xs text-ink/70">
             {vencio && <span className="font-semibold text-[#8a5200]">Pasó la validez · </span>}
             <Codigo>{c.id}</Codigo>
             {c.version > 1 && ` v${c.version}`}
@@ -102,7 +102,7 @@ export function FilaTrabajo({ t, cliente, hoy, enColumna }: { t: Trabajo; client
           <div className="text-sm text-ink/65">
             {cliente?.nombre ?? t.clienteId} · {t.lugar}
           </div>
-          <div className="mt-0.5 text-xs text-ink/60">{meta}</div>
+          <div className="mt-0.5 text-xs text-ink/70">{meta}</div>
         </Link>
       ) : (
         <Link href={`/panel/trabajos/${t.id}`} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg px-1 py-3 hover:bg-paper">
@@ -114,7 +114,7 @@ export function FilaTrabajo({ t, cliente, hoy, enColumna }: { t: Trabajo; client
           </div>
           <div className="flex flex-wrap items-center gap-x-2 text-right sm:block">
             <ChipEstado estado={t.estado} />
-            <div className="mt-1 text-xs text-ink/60">{meta}</div>
+            <div className="mt-1 text-xs text-ink/70">{meta}</div>
           </div>
         </Link>
       )}

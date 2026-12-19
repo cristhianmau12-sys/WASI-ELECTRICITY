@@ -16,6 +16,12 @@ Las entradas anteriores al 2026-12-17 están resumidas en la tabla de PRs de `CL
 
 ---
 
+## 2026-12-19 · Codex · `codex/panel-pro` (base PR 11) · Indicadores y reporte mensual
+- Qué cambió: Vinculé el reporte a Indicadores, sumé productos privados confirmados al reconocimiento por nombre y revisé filtros, foco y contraste. Pruebas de impresión y cuatro tareas.
+- Archivos: docs/panel-pro/, page.tsx, panel.css, AccionesCotizacion.tsx, CambiarEstado.tsx, EditorCotizacion.tsx, Filas.tsx, FormIngreso.tsx, FormSolicitud.tsx, Historial.tsx, TablaItems.tsx, Trabajos.tsx, ui.tsx, electroflow-reporte.test.mjs.
+- Por qué: Comparar el mes con datos del repositorio y facilitar la revisión en papel.
+- Pendientes / riesgos: El texto libre solo permite detectar nombres explícitos. Se detectaron ajustes de ancho para el siguiente bloque.
+
 ## 2026-12-19 · Codex · `codex/panel-pro` (base PR 11) · Agenda y trabajos
 - Qué cambió: Prioricé el cliente en agenda, precargué fecha y motivo editables y agrupé la semana en el tablero de dos columnas.
 - Archivos: page.tsx, Seguimientos.tsx, Trabajos.tsx.

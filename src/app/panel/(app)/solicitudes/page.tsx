@@ -49,16 +49,16 @@ async function Lista({ searchParams }: Pick<PageProps<"/panel/solicitudes">, "se
         </label>
         <button className="min-h-11 rounded-xl border border-line bg-white px-4 font-semibold hover:border-casa">Buscar</button>
       </form>
-      <nav aria-label="Filtrar por estado" className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+      <nav aria-label="Filtrar por estado" className="mb-4 flex flex-wrap gap-2">
         {FILTROS.map((f) => (
           <Link
             key={f}
             href={url(f)}
             aria-current={f === filtro ? "page" : undefined}
-            className="flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border border-line bg-white px-3.5 text-sm font-medium aria-[current=page]:border-ink aria-[current=page]:bg-ink aria-[current=page]:text-white"
+            className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-line bg-white px-3.5 text-sm font-medium aria-[current=page]:border-ink aria-[current=page]:bg-casa aria-[current=page]:text-white"
           >
             {f}
-            <span className="opacity-60">{cuenta(f)}</span>
+            <span className="opacity-80">{cuenta(f)}</span>
           </Link>
         ))}
       </nav>

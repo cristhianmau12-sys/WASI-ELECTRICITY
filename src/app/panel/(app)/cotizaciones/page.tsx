@@ -32,7 +32,7 @@ async function Lista({ searchParams }: Pick<PageProps<"/panel/cotizaciones">, "s
   await exigirSesion();
   await connection();
   const sp = await searchParams;
-  const filtro = typeof sp.ver === "string" && sp.ver in FILTROS ? sp.ver : "Esperando respuesta";
+  const filtro = typeof sp.ver === "string" && Object.hasOwn(FILTROS,sp.ver) ? sp.ver : "Todas";
   const repo = repositorio();
   const [todas, clientes] = await Promise.all([repo.listarCotizaciones(), repo.listarClientes()]);
   const cots = vigentes(todas).sort((a, b) => b.actualizado.localeCompare(a.actualizado));
@@ -41,16 +41,16 @@ async function Lista({ searchParams }: Pick<PageProps<"/panel/cotizaciones">, "s
   const lista = cots.filter(FILTROS[filtro]);
   return (
     <>
-      <nav aria-label="Filtrar cotizaciones" className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+      <nav aria-label="Filtrar cotizaciones" className="mb-4 flex flex-wrap gap-2">
         {Object.keys(FILTROS).map((f) => (
           <Link
             key={f}
             href={`/panel/cotizaciones?ver=${encodeURIComponent(f)}`}
             aria-current={f === filtro ? "page" : undefined}
-            className="flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border border-line bg-white px-3.5 text-sm font-medium aria-[current=page]:border-ink aria-[current=page]:bg-ink aria-[current=page]:text-white"
+            className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-line bg-white px-3.5 text-sm font-medium aria-[current=page]:border-ink aria-[current=page]:bg-casa aria-[current=page]:text-white"
           >
             {f}
-            <span className="opacity-60">{cots.filter(FILTROS[f]).length}</span>
+            <span className="opacity-80">{cots.filter(FILTROS[f]).length}</span>
           </Link>
         ))}
       </nav>

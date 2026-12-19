@@ -17,7 +17,7 @@ export const metadata: Metadata = { title: "Cliente" };
 export default function ClientePage(props: PageProps<"/panel/clientes/[id]">) {
   return (
     <>
-      <Link href="/panel/clientes" className="mb-3 inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-casa">
+      <Link href="/panel/clientes" className="mb-3 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-casa">
         <ArrowLeft className="size-4" aria-hidden /> Clientes
       </Link>
       <Suspense fallback={<Cargando filas={3} />}>
@@ -134,7 +134,7 @@ async function Ficha({ params }: PageProps<"/panel/clientes/[id]">) {
               .filter(([, v]) => v)
               .map(([k, v]) => (
                 <div key={k} className="contents">
-                  <dt className="text-ink/60">{k}</dt>
+                  <dt className="text-ink/70">{k}</dt>
                   <dd className="break-words">{k === "Código" ? <Codigo>{v}</Codigo> : v}</dd>
                 </div>
               ))}
@@ -142,7 +142,7 @@ async function Ficha({ params }: PageProps<"/panel/clientes/[id]">) {
           {c.notas && <p className="mb-4 whitespace-pre-wrap rounded-xl bg-paper p-3 text-sm">{c.notas}</p>}
           <FormCliente c={c} />
         </Tarjeta>
-        <p className="px-1 text-[0.8rem] text-ink/60">
+        <p className="px-1 text-[0.8rem] text-ink/70">
           Datos personales: el cliente puede pedir ver, corregir o eliminar sus datos (LOPDP). Por ahora la eliminación se hace en la hoja; el botón llega con la Fase 6.
         </p>
       </aside>

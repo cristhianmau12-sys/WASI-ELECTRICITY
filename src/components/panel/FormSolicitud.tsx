@@ -2,7 +2,7 @@
 
 import { useAccion } from "./useAccion";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { telefonoPanel, CANALES, CLIENTE_TIPOS, SOLICITUD_TIPOS } from "@/lib/electroflow/domain";
 import { clientePorTelefono, crearSolicitudAccion, type Estado } from "@/app/panel/acciones";
@@ -19,6 +19,8 @@ export function FormSolicitud({ inicial }: { inicial?: { tipo?: string; descripc
 
   const [tel, setTel] = useState(v.telefono ?? "");
   const numero = telefonoPanel(tel);
+  const telefono = useRef<HTMLInputElement>(null);
+  useEffect(() => { telefono.current?.focus({ preventScroll: true }); }, []);
   useEffect(() => {
     if (!numero) return;
     let activo = true;
@@ -38,7 +40,7 @@ export function FormSolicitud({ inicial }: { inicial?: { tipo?: string; descripc
             name="telefono"
             inputMode="tel"
             autoComplete="off"
-            autoFocus
+            ref={telefono}
             value={tel}
             onChange={ev => {
               if (telefonoPanel(ev.target.value) !== numero) setExistente(null);

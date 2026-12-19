@@ -108,7 +108,7 @@ export function AccionesCotizacion({
           )}
         </form>
       )}
-      {pasos.includes("Aceptada") && <p className="text-[0.8rem] text-ink/60">Al aceptarla, la solicitud pasa a Ganada.</p>}
+      {pasos.includes("Aceptada") && <p className="text-[0.8rem] text-ink/70">Al aceptarla, la solicitud pasa a Ganada.</p>}
     </div>
   );
 }

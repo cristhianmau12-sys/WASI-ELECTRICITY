@@ -156,7 +156,7 @@ export function Aviso({ tono = "info", children }: { tono?: "info" | "error" | "
 
 export function TablaPanel({ columnas, children }: { columnas: [string,string,string]; children: ReactNode }) {
   return <ul className="ef-grid">
-    <li aria-hidden className="max-[800px]:!hidden text-xs font-semibold uppercase tracking-wider text-ink/70">
+    <li aria-hidden className="text-xs font-semibold uppercase tracking-wider text-ink/70">
       {columnas.map(c => <span key={c}>{c}</span>)}
     </li>
     {children}

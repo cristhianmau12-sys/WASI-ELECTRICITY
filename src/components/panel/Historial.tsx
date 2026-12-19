@@ -12,7 +12,7 @@ export function Historial({ eventos, conCodigo }: { eventos: Evento[]; conCodigo
         <li key={`${e.fecha}-${i}`} className="relative pb-3 pl-4 text-sm last:pb-0">
           <span aria-hidden className="absolute -left-[7px] top-1.5 size-3 rounded-full border-2 border-white bg-casa" />
           {e.accion}
-          <div className="text-[0.8rem] text-ink/60">
+          <div className="text-[0.8rem] text-ink/70">
             {fFechaHora(e.fecha)} · {e.usuario}
             {conCodigo && (
               <>

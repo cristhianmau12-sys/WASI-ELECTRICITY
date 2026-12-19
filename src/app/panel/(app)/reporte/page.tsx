@@ -26,10 +26,15 @@ async function Reporte({ searchParams }: Props) {
     month: "long", year: "numeric", timeZone: "America/Guayaquil",
   });
   const repo = repositorio();
-  const [solicitudes, cotizaciones, seguimientos] = await Promise.all([
-    repo.listarSolicitudes(), repo.listarCotizaciones(), repo.listarSeguimientos(),
+  const [solicitudes, cotizaciones, seguimientos, internos] = await Promise.all([
+    repo.listarSolicitudes(), repo.listarCotizaciones(), repo.listarSeguimientos(), repo.listarProductos(),
   ]);
-  const r = reporteMensual({ solicitudes, cotizaciones, seguimientos }, { productos: products, categorias: categories }, mes, ahora);
+  const catalogo = new Map(products.map(p => [p.name.toLowerCase(), {name: p.name, category: String(p.category)}]));
+  for (const p of internos) {
+    const clave = p.nombre.toLowerCase();
+    if (!catalogo.has(clave) && !p.porConfirmar) catalogo.set(clave, {name: p.nombre, category: p.categoria});
+  }
+  const r = reporteMensual({ solicitudes, cotizaciones, seguimientos }, { productos: [...catalogo.values()], categorias: categories }, mes, ahora);
   const cifras = [
     ["Solicitudes nuevas", r.solicitudes],
     ["Monto cotizado", fDinero(r.cotizado)],
@@ -67,7 +72,7 @@ async function Reporte({ searchParams }: Props) {
             <Desglose titulo="Cotizaciones" filas={[
               { etiqueta: "Enviadas", n: r.enviadas },
               { etiqueta: "Aceptadas", n: r.aceptadas },
-              { etiqueta: "Perdidas (rechazadas)", n: r.perdidas },
+              { etiqueta: "Rechazadas", n: r.perdidas },
             ]} />
             <Desglose titulo="Productos más consultados" filas={r.productos} />
             <Desglose titulo="Categorías más consultadas" filas={r.categorias} />

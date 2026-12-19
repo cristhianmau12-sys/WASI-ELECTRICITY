@@ -30,7 +30,7 @@ export default function MasPage() {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-semibold">{texto}</span>
-                  <span className="block text-sm text-ink/60">{bajada}</span>
+                  <span className="block text-sm text-ink/70">{bajada}</span>
                 </span>
                 <ChevronRight className="size-5 text-ink/40" aria-hidden />
               </Link>

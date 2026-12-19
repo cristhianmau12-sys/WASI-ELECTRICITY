@@ -31,7 +31,7 @@ async function Contenido({ params, searchParams }: PageProps<"/panel/cotizacione
   const editable = duplicar || c.estado === "Borrador" || ESTADOS_CON_VERSION.includes(c.estado);
   return (
     <div className="mx-auto max-w-6xl">
-      <Link href={volver} className="mb-3 inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-casa">
+      <Link href={volver} className="mb-3 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-casa">
         <ArrowLeft className="size-4" aria-hidden /> Volver a la cotización
       </Link>
       <Encabezado

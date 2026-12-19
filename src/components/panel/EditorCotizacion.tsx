@@ -117,7 +117,7 @@ export function EditorCotizacion({
           <h2 id={`${idBase}-items`} className="font-wide text-lg font-bold">
             Ítems
           </h2>
-          <span className="text-sm text-ink/60">Precios en dólares, sin IVA</span>
+          <span className="text-sm text-ink/70">Precios en dólares, sin IVA</span>
         </div>
         <div className="mb-4">
           <Campo etiqueta="Buscar productos guardados">
@@ -147,7 +147,7 @@ export function EditorCotizacion({
         {e.items && <p className="mb-2 text-sm font-medium text-[#b42318]">{e.items}</p>}
         <div
           aria-hidden
-          className="hidden grid-cols-[8.5rem_minmax(0,1fr)_7rem_5rem_5.5rem_7rem_6rem_2.75rem] gap-2 px-1 pb-1 text-[0.78rem] font-semibold text-ink/60 lg:grid"
+          className="hidden grid-cols-[8.5rem_minmax(0,1fr)_7rem_5rem_5.5rem_7rem_6rem_2.75rem] gap-2 px-1 pb-1 text-[0.78rem] font-semibold text-ink/70 lg:grid"
         >
           <span>Tipo</span>
           <span>Descripción</span>
@@ -220,7 +220,7 @@ export function EditorCotizacion({
                   />
                 </Celda>
                 <div className="flex min-h-11 items-center justify-between gap-2 text-sm lg:justify-end">
-                  <span className="text-ink/60 lg:hidden">Total</span>
+                  <span className="text-ink/70 lg:hidden">Total</span>
                   <output className="font-semibold tabular-nums" aria-label={`Total del ítem ${n}`}>
                     {tf === null ? "—" : fDinero(tf)}
                   </output>
@@ -229,7 +229,7 @@ export function EditorCotizacion({
                   <button
                     type="button"
                     onClick={() => quitar(f.k)}
-                    className="grid size-11 place-items-center rounded-xl text-ink/60 hover:bg-sand hover:text-[#b42318]"
+                    className="grid size-11 place-items-center rounded-xl text-ink/70 hover:bg-sand hover:text-[#b42318]"
                     aria-label={`Quitar el ítem ${n}`}
                   >
                     <Trash2 className="size-4" aria-hidden />
@@ -300,7 +300,7 @@ export function EditorCotizacion({
 function Celda({ etiqueta, error, className, children }: { etiqueta: string; error?: string; className?: string; children: React.ReactNode }) {
   return (
     <div className={cn("grid gap-1", className)}>
-      <span aria-hidden className="text-[0.78rem] font-semibold text-ink/60 lg:hidden">
+      <span aria-hidden className="text-[0.78rem] font-semibold text-ink/70 lg:hidden">
         {etiqueta}
       </span>
       {children}

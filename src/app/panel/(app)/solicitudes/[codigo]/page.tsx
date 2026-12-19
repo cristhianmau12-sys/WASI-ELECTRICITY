@@ -17,7 +17,7 @@ export const metadata: Metadata = { title: "Solicitud" };
 export default function SolicitudPage(props: PageProps<"/panel/solicitudes/[codigo]">) {
   return (
     <>
-      <Link href="/panel/solicitudes" className="mb-3 inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-casa">
+      <Link href="/panel/solicitudes" className="mb-3 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-casa">
         <ArrowLeft className="size-4" aria-hidden /> Solicitudes
       </Link>
       <Suspense fallback={<Cargando filas={3} />}>
@@ -107,15 +107,15 @@ async function Detalle({ params, searchParams }: PageProps<"/panel/solicitudes/[
         <Tarjeta titulo="Cliente">
           {c ? (
             <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-sm">
-              <dt className="text-ink/60">Nombre</dt>
+              <dt className="text-ink/70">Nombre</dt>
               <dd>
                 <Link href={`/panel/clientes/${c.id}`} className="font-semibold text-casa underline-offset-2 hover:underline">
                   {c.nombre}
                 </Link>
               </dd>
-              <dt className="text-ink/60">Comunidad</dt>
+              <dt className="text-ink/70">Comunidad</dt>
               <dd>{c.comunidad}</dd>
-              <dt className="text-ink/60">Teléfono</dt>
+              <dt className="text-ink/70">Teléfono</dt>
               <dd>{c.telefono ? telefonoLegible(c.telefono) : "No dejó teléfono"}</dd>
             </dl>
           ) : (

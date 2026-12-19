@@ -10,7 +10,7 @@ export function TablaItems({ c }: { c: Cotizacion }) {
       <table className="w-full border-collapse text-sm">
         <caption className="sr-only">Ítems de la cotización {c.id}</caption>
         <thead>
-          <tr className="border-b border-line text-left text-[0.78rem] text-ink/60">
+          <tr className="border-b border-line text-left text-[0.78rem] text-ink/70">
             <th scope="col" className="py-2 pr-2 font-semibold">Descripción</th>
             <th scope="col" className="hidden px-2 py-2 text-right font-semibold sm:table-cell print:table-cell">Cantidad</th>
             <th scope="col" className="hidden px-2 py-2 text-right font-semibold sm:table-cell print:table-cell">Precio unit.</th>
@@ -24,7 +24,7 @@ export function TablaItems({ c }: { c: Cotizacion }) {
                 <td className="py-2 pr-2">
                   {i.descripcion}
                   {(i.marca || i.tipo !== "Producto") && (
-                    <span className="block text-[0.78rem] text-ink/60">{[i.tipo !== "Producto" && i.tipo, i.marca].filter(Boolean).join(" · ")}</span>
+                    <span className="block text-[0.78rem] text-ink/70">{[i.tipo !== "Producto" && i.tipo, i.marca].filter(Boolean).join(" · ")}</span>
                   )}
                   <span className="block text-[0.78rem] tabular-nums text-ink/70 sm:hidden print:hidden">
                     {cant(i.cantidad)} {i.unidad} × {fDinero(i.precioUnit)}
@@ -39,7 +39,7 @@ export function TablaItems({ c }: { c: Cotizacion }) {
             ))
           ) : (
             <tr>
-              <td colSpan={4} className="py-4 text-center text-ink/60">
+              <td colSpan={4} className="py-4 text-center text-ink/70">
                 Todavía no tiene ítems.
               </td>
             </tr>

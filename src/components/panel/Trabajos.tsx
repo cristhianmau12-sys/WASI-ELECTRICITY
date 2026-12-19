@@ -193,7 +193,7 @@ export function AccionesTrabajo({ id, estado, pasos, fecha, hoy }: { id: string;
         </form>
       )}
       {estado === "Programado" && pasos.includes("Pendiente") && !abierto && (
-        <p className="text-[0.8rem] text-ink/60">Volver a pendiente le quita la fecha.</p>
+        <p className="text-[0.8rem] text-ink/70">Volver a pendiente le quita la fecha.</p>
       )}
     </div>
   );

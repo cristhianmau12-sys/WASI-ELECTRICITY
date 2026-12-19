@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Encabezado } from "@/components/panel/ui";
+import { Cargando, Encabezado } from "@/components/panel/ui";
 import { FormSolicitud } from "@/components/panel/FormSolicitud";
 import { getProduct } from "@/data/catalog";
 
@@ -14,7 +14,7 @@ export default function NuevaSolicitudPage({ searchParams }: PageProps<"/panel/s
   return (
     <div className="mx-auto max-w-3xl">
       <Encabezado titulo="Nueva solicitud" bajada="Para lo que llega por el local, una llamada o WhatsApp. Lo de la web entra solo." />
-      <Suspense fallback={<FormSolicitud />}>
+      <Suspense fallback={<Cargando />}>
         <ConProducto searchParams={searchParams} />
       </Suspense>
     </div>

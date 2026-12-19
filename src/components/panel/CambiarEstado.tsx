@@ -63,9 +63,9 @@ export function CambiarEstado({ codigo, estado }: { codigo: string; estado: Soli
           )}
         </form>
       )}
-      {estado === "Cotizada" && <p className="text-[0.8rem] text-ink/60">Pasa sola a Ganada cuando el cliente acepta una de sus cotizaciones.</p>}
+      {estado === "Cotizada" && <p className="text-[0.8rem] text-ink/70">Pasa sola a Ganada cuando el cliente acepta una de sus cotizaciones.</p>}
       {(estado === "Nueva" || estado === "En revisión" || estado === "Visita agendada") && (
-        <p className="text-[0.8rem] text-ink/60">Pasa sola a Cotizada cuando marcas una cotización como enviada.</p>
+        <p className="text-[0.8rem] text-ink/70">Pasa sola a Cotizada cuando marcas una cotización como enviada.</p>
       )}
     </div>
   );

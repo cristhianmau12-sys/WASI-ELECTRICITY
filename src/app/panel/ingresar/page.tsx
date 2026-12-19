@@ -16,7 +16,7 @@ export default function IngresarPage() {
           <WasiHouse className="h-9 w-auto" />
           <div className="leading-none">
             <div className="font-wide text-2xl font-extrabold text-wasi">WASI</div>
-            <div className="mt-1 text-xs text-ink/60">ElectroFlow</div>
+            <div className="mt-1 text-xs text-ink/70">ElectroFlow</div>
           </div>
         </div>
         <h1 className="mt-6 font-wide text-2xl font-extrabold">Ingresar al panel</h1>

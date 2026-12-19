@@ -74,3 +74,13 @@ test("cuenta cada producto y categoría una vez por consulta sin inferir product
   assert.deepEqual(r.productos, [{ etiqueta: "Focos LED Sylvania", n: 2 }, { etiqueta: "Tubo LED lineal", n: 1 }]);
   assert.deepEqual(r.categorias, [{ etiqueta: "Iluminación", n: 2 }, { etiqueta: "Energía solar", n: 1 }]);
 });
+
+test("reporte reconoce una ficha privada una vez por pedido", () => {
+  const r = reporteMensual({
+    solicitudes:[{ recibida:fecha, descripcion:"Prueba interna, prueba interna", canal:"Local" }],
+    cotizaciones:[], seguimientos:[],
+  }, { productos:[{ name:"Prueba interna", category:"test" }], categorias:[{slug:"test",name:"Categoría de prueba"}] }, "2026-02", ahora);
+  assert.equal(r.productos[0].n,1);
+  assert.equal(r.categorias[0].n,1);
+  assert.equal(r.tasa,null);
+});

@@ -26,7 +26,7 @@ export function FormIngreso({ pista }: { pista?: string }) {
       <Boton variante="primario" disabled={enviando}>
         {enviando ? "Verificando…" : "Ingresar"}
       </Boton>
-      {pista && <p className="text-[0.8rem] text-ink/60">{pista}</p>}
+      {pista && <p className="text-[0.8rem] text-ink/70">{pista}</p>}
     </form>
   );
 }

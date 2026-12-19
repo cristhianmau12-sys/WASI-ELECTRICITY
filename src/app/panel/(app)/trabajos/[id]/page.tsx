@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "Trabajo" };
 export default function TrabajoPage(props: PageProps<"/panel/trabajos/[id]">) {
   return (
     <>
-      <Link href="/panel/trabajos" className="mb-3 inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-casa">
+      <Link href="/panel/trabajos" className="mb-3 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-casa">
         <ArrowLeft className="size-4" aria-hidden /> Trabajos
       </Link>
       <Suspense fallback={<Cargando filas={3} />}>
@@ -64,9 +64,9 @@ async function Detalle({ params, searchParams }: PageProps<"/panel/trabajos/[id]
 
         <Tarjeta titulo="Datos">
           <dl className="mb-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-sm">
-            <dt className="text-ink/60">Responsable</dt>
+            <dt className="text-ink/70">Responsable</dt>
             <dd>{t.responsable || "Sin asignar"}</dd>
-            <dt className="text-ink/60">Notas</dt>
+            <dt className="text-ink/70">Notas</dt>
             <dd className="whitespace-pre-wrap">{t.notas || "Sin notas"}</dd>
           </dl>
           {trabajoAbierto(t) && (
@@ -83,21 +83,21 @@ async function Detalle({ params, searchParams }: PageProps<"/panel/trabajos/[id]
         <Tarjeta titulo="Cliente">
           {cliente ? (
             <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-sm">
-              <dt className="text-ink/60">Nombre</dt>
+              <dt className="text-ink/70">Nombre</dt>
               <dd>
                 <Link href={`/panel/clientes/${cliente.id}`} className="font-semibold text-casa underline-offset-2 hover:underline">
                   {cliente.nombre}
                 </Link>
               </dd>
-              <dt className="text-ink/60">Comunidad</dt>
+              <dt className="text-ink/70">Comunidad</dt>
               <dd>{cliente.comunidad}</dd>
               {cliente.referencia && (
                 <>
-                  <dt className="text-ink/60">Referencia</dt>
+                  <dt className="text-ink/70">Referencia</dt>
                   <dd>{cliente.referencia}</dd>
                 </>
               )}
-              <dt className="text-ink/60">Teléfono</dt>
+              <dt className="text-ink/70">Teléfono</dt>
               <dd>{cliente.telefono ? telefonoLegible(cliente.telefono) : "No dejó teléfono"}</dd>
             </dl>
           ) : (
@@ -108,7 +108,7 @@ async function Detalle({ params, searchParams }: PageProps<"/panel/trabajos/[id]
               href={`https://wa.me/${cliente.telefono}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-3 inline-flex min-h-10 items-center rounded-xl bg-whatsapp px-3 text-sm font-semibold text-ink hover:brightness-105"
+              className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-whatsapp px-3 text-sm font-semibold text-ink hover:brightness-105"
             >
               Escribir por WhatsApp
             </a>

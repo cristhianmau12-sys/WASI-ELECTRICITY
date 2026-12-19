@@ -31,7 +31,7 @@ export const metadata: Metadata = { title: "Cotización" };
 export default function CotizacionPage(props: PageProps<"/panel/cotizaciones/[id]">) {
   return (
     <>
-      <Link href="/panel/cotizaciones" className="mb-3 inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-casa">
+      <Link href="/panel/cotizaciones" className="mb-3 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-casa">
         <ArrowLeft className="size-4" aria-hidden /> Cotizaciones
       </Link>
       <Suspense fallback={<Cargando filas={3} />}>
@@ -89,7 +89,7 @@ async function Detalle({ params, searchParams }: PageProps<"/panel/cotizaciones/
           <div className="flex flex-wrap items-center gap-2">
             <ChipEstado estado={c.estado} />
             <Codigo>{c.id}</Codigo>
-            <span className="text-sm text-ink/60">versión {c.version}</span>
+            <span className="text-sm text-ink/70">versión {c.version}</span>
           </div>
           <h1 className="mt-2 font-wide text-2xl font-extrabold sm:text-3xl">{c.titulo}</h1>
           <p className="mt-1 text-sm text-ink/65">
@@ -122,14 +122,14 @@ async function Detalle({ params, searchParams }: PageProps<"/panel/cotizaciones/
                 href={enlace}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-10 items-center rounded-xl bg-whatsapp px-3 text-sm font-semibold text-ink hover:brightness-105"
+                className="inline-flex min-h-11 items-center rounded-xl bg-whatsapp px-3 text-sm font-semibold text-ink hover:brightness-105"
               >
                 Enviar por WhatsApp
               </a>
             )}
           </div>
           {esVigente && c.estado === "Borrador" && c.items.length > 0 && (
-            <p className="mt-2 text-[0.8rem] text-ink/60">WhatsApp se abre con el resumen listo para revisar. Después de mandarlo, márcala como enviada.</p>
+            <p className="mt-2 text-[0.8rem] text-ink/70">WhatsApp se abre con el resumen listo para revisar. Después de mandarlo, márcala como enviada.</p>
           )}
         </Tarjeta>
 
@@ -182,15 +182,15 @@ async function Detalle({ params, searchParams }: PageProps<"/panel/cotizaciones/
         <Tarjeta titulo="Cliente">
           {cliente ? (
             <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-sm">
-              <dt className="text-ink/60">Nombre</dt>
+              <dt className="text-ink/70">Nombre</dt>
               <dd>
                 <Link href={`/panel/clientes/${cliente.id}`} className="font-semibold text-casa underline-offset-2 hover:underline">
                   {cliente.nombre}
                 </Link>
               </dd>
-              <dt className="text-ink/60">Comunidad</dt>
+              <dt className="text-ink/70">Comunidad</dt>
               <dd>{cliente.comunidad}</dd>
-              <dt className="text-ink/60">Teléfono</dt>
+              <dt className="text-ink/70">Teléfono</dt>
               <dd>{cliente.telefono ? telefonoLegible(cliente.telefono) : "No dejó teléfono"}</dd>
             </dl>
           ) : (
@@ -214,7 +214,7 @@ async function Detalle({ params, searchParams }: PageProps<"/panel/cotizaciones/
                   <Link
                     href={`/panel/cotizaciones/${id}${v.version === vigente.version ? "" : `?v=${v.version}`}`}
                     aria-current={v.version === c.version ? "page" : undefined}
-                    className="flex min-h-10 items-center justify-between gap-2 rounded-lg px-2 hover:bg-paper aria-[current=page]:bg-casa-tint"
+                    className="flex min-h-11 items-center justify-between gap-2 rounded-lg px-2 hover:bg-paper aria-[current=page]:bg-casa-tint"
                   >
                     <span>
                       v{v.version} · {v.estado}

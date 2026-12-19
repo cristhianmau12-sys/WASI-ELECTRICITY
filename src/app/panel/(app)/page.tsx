@@ -73,7 +73,7 @@ async function Hoy() {
             className="ef-card group rounded-2xl border border-line bg-white p-3 hover:border-casa xl:p-5">
             <div className="flex items-center justify-between">
               <span className={alerta ? "text-wasi-deep" : "text-casa"}><Icono className="size-5" aria-hidden /></span>
-              <ArrowUpRight className="size-4 text-ink/60 group-hover:text-casa" aria-hidden />
+              <ArrowUpRight className="size-4 text-ink/70 group-hover:text-casa" aria-hidden />
             </div>
             <div className="mt-2 text-sm font-semibold text-ink/75">{texto}</div>
             <div className="mt-1 flex flex-wrap items-baseline gap-x-2">
