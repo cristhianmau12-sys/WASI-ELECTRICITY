@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { WasiHouse } from "@/components/ui/Logo";
+import { Circuito, Letrero } from "@/components/panel/Marca";
 import { FormIngreso } from "@/components/panel/FormIngreso";
 import { Aviso } from "@/components/panel/ui";
 import { CLAVE_DEMO, faltantes, modo } from "@/lib/electroflow/server";
@@ -10,22 +10,22 @@ export const metadata: Metadata = { title: "Ingresar" };
 
 export default function IngresarPage() {
   return (
-    <div className="grid min-h-dvh place-items-center bg-ink px-4 py-10">
-      <div className="w-full max-w-sm rounded-2xl bg-white p-6 border-t-4 border-wasi shadow-rest sm:p-8">
-        <div className="flex items-center gap-3">
-          <WasiHouse className="h-9 w-auto" />
-          <div className="leading-none">
-            <div className="font-wide text-2xl font-extrabold text-wasi">WASI</div>
-            <div className="mt-1 text-xs text-ink/70">ElectroFlow</div>
-          </div>
+    <main className="ef-ingreso grid min-h-dvh place-items-center px-4 py-8">
+      <div className="w-full max-w-md overflow-hidden rounded-3xl bg-white shadow-lift">
+        <div className="relative flex items-center justify-between border-b-[6px] border-wasi bg-casa px-6 py-8 text-[1.8rem] text-white sm:px-9 sm:text-4xl">
+          <Circuito />
+          <Letrero />
+          <span className="relative text-sm font-semibold">ElectroFlow</span>
         </div>
-        <h1 className="mt-6 font-wide text-2xl font-extrabold">Ingresar al panel</h1>
-        <p className="mb-5 mt-1 text-sm text-ink/65">Gestiona pedidos, cotizaciones y trabajos.</p>
-        <Suspense fallback={<div className="h-40 animate-pulse rounded-xl bg-sand" />}>
-          <Acceso />
-        </Suspense>
+        <div className="p-6 sm:p-9">
+          <h1 className="text-2xl font-extrabold text-casa">Ingresar al panel</h1>
+          <p className="mb-6 mt-1 text-sm text-ink/75">Gestiona pedidos, cotizaciones y trabajos.</p>
+          <Suspense fallback={<div className="h-40 animate-pulse rounded-xl bg-sand" />}>
+            <Acceso />
+          </Suspense>
+        </div>
       </div>
-    </div>
+    </main>
   );
 }
 

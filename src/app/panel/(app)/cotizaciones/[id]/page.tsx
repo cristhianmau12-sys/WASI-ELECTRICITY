@@ -1,3 +1,4 @@
+import { Circuito } from "@/components/panel/Marca";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -85,7 +86,8 @@ async function Detalle({ params, searchParams }: PageProps<"/panel/cotizaciones/
             </Link>
           </Aviso>
         )}
-        <header>
+        <header className="ef-banda">
+          <Circuito />
           <div className="flex flex-wrap items-center gap-2">
             <ChipEstado estado={c.estado} />
             <Codigo>{c.id}</Codigo>
@@ -184,7 +186,7 @@ async function Detalle({ params, searchParams }: PageProps<"/panel/cotizaciones/
             <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-sm">
               <dt className="text-ink/70">Nombre</dt>
               <dd>
-                <Link href={`/panel/clientes/${cliente.id}`} className="font-semibold text-casa underline-offset-2 hover:underline">
+                <Link href={`/panel/clientes/${cliente.id}`} className="inline-flex min-h-11 items-center font-semibold text-casa underline-offset-2 hover:underline">
                   {cliente.nombre}
                 </Link>
               </dd>
@@ -198,7 +200,7 @@ async function Detalle({ params, searchParams }: PageProps<"/panel/cotizaciones/
           )}
         </Tarjeta>
         <Tarjeta titulo="Solicitud">
-          <Link href={`/panel/solicitudes/${c.solicitudCodigo}`} className="flex items-center justify-between gap-2 text-sm">
+          <Link href={`/panel/solicitudes/${c.solicitudCodigo}`} className="flex min-h-11 items-center justify-between gap-2 text-sm">
             <span className="min-w-0">
               <span className="block font-semibold">{solicitud?.tipo ?? "Solicitud"}</span>
               <Codigo>{c.solicitudCodigo}</Codigo>

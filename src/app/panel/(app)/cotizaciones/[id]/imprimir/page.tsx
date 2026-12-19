@@ -48,7 +48,7 @@ async function Hoja({ params, searchParams }: PageProps<"/panel/cotizaciones/[id
         <p className="mb-3 rounded-xl bg-[#fdf0d5] px-4 py-2 text-sm text-[#6b4000]">Es un borrador: revísalo antes de mandarlo.</p>
       )}
       <article className="rounded-2xl border border-line bg-white p-6 shadow-rest sm:p-10 print:rounded-none print:border-0 print:p-0 print:shadow-none">
-        <header className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-casa pb-5">
+        <header className="ef-membrete flex flex-wrap items-start justify-between gap-4 border-b-2 border-casa pb-5">
           <div className="flex items-center gap-3">
             <WasiHouse className="h-12 w-auto" />
             <div>
@@ -72,13 +72,13 @@ async function Hoja({ params, searchParams }: PageProps<"/panel/cotizaciones/[id
         </header>
         <section className="grid gap-1 py-5 text-sm sm:grid-cols-2">
           <div>
-            <div className="text-[0.78rem] font-semibold uppercase tracking-wide text-ink/55">Cliente</div>
+            <div className="text-[0.78rem] font-semibold uppercase tracking-wide text-ink/75">Cliente</div>
             <div className="font-semibold">{cli?.nombre ?? c.clienteId}</div>
             {cli?.comunidad && <div className="text-ink/75">{cli.comunidad}</div>}
             {cli?.rucCedula && <div className="text-ink/75">RUC/Cédula: {cli.rucCedula}</div>}
           </div>
           <div className="sm:text-right">
-            <div className="text-[0.78rem] font-semibold uppercase tracking-wide text-ink/55">Referencia</div>
+            <div className="text-[0.78rem] font-semibold uppercase tracking-wide text-ink/75">Referencia</div>
             <div className="font-mono font-semibold">{c.solicitudCodigo}</div>
           </div>
         </section>

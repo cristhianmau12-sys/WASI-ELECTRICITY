@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { BotonImprimir } from "@/components/panel/BotonImprimir";
+import { Logo } from "@/components/ui/Logo";
 import { Boton, Cargando, Encabezado, Tarjeta, Vacio, campoBase } from "@/components/panel/ui";
 import { categories, products } from "@/data/catalog";
 import { fDinero, mesReporte, reporteMensual, type Fila } from "@/lib/electroflow/domain";
@@ -44,6 +45,7 @@ async function Reporte({ searchParams }: Props) {
 
   return (
     <article className="reporte">
+      <div className="ef-membrete hidden print:block"><Logo /></div>
       <Encabezado titulo="Reporte mensual" bajada={`WASI Electricidad · ${periodo}${modo() === "demo" ? " · Demostración" : ""}`} />
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3 print:hidden">
         <form key={mes} className="flex flex-wrap items-end gap-2">
@@ -59,7 +61,7 @@ async function Reporte({ searchParams }: Props) {
         <Tarjeta><Vacio>Sin actividad registrada para {periodo}.</Vacio></Tarjeta>
       ) : (
         <>
-          <dl className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4 print:grid-cols-4">
+          <dl className="ef-datos mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4 print:grid-cols-4">
             {cifras.map(([nombre, valor]) => (
               <div key={nombre} className="rounded-xl border border-line bg-white p-3 shadow-rest">
                 <dt className="text-sm text-ink/70">{nombre}</dt>

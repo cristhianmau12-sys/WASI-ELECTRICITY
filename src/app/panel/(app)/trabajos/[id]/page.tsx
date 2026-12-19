@@ -1,3 +1,4 @@
+import { Circuito } from "@/components/panel/Marca";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -44,7 +45,8 @@ async function Detalle({ params, searchParams }: PageProps<"/panel/trabajos/[id]
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-4">
         {sp.creado && <Aviso tono="ok">Trabajo creado{t.estado === "Programado" ? " y programado" : ""}.</Aviso>}
         {atrasado && <Aviso tono="alerta">Estaba programado para el {fDia(t.fecha)}. Empiézalo o elige otro día.</Aviso>}
-        <header>
+        <header className="ef-banda">
+          <Circuito />
           <div className="flex flex-wrap items-center gap-2">
             <ChipEstado estado={t.estado} />
             <Codigo>{t.id}</Codigo>
@@ -85,7 +87,7 @@ async function Detalle({ params, searchParams }: PageProps<"/panel/trabajos/[id]
             <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-sm">
               <dt className="text-ink/70">Nombre</dt>
               <dd>
-                <Link href={`/panel/clientes/${cliente.id}`} className="font-semibold text-casa underline-offset-2 hover:underline">
+                <Link href={`/panel/clientes/${cliente.id}`} className="inline-flex min-h-11 items-center font-semibold text-casa underline-offset-2 hover:underline">
                   {cliente.nombre}
                 </Link>
               </dd>

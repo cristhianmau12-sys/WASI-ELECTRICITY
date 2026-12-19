@@ -103,7 +103,7 @@ async function Tablero({ searchParams }: Pick<PageProps<"/panel/indicadores">, "
         ))}
       </nav>
 
-      <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4 print:grid-cols-4">
+      <div className="ef-datos mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4 print:grid-cols-4">
         {kpis.map((k) => {
           const cuerpo = (
             <>

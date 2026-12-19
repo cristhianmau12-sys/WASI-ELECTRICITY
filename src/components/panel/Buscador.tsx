@@ -26,7 +26,7 @@ export function Contadores({ children }: { children: ReactNode }) {
 export function Cuenta({ nombre }: { nombre: string }) {
   const n = useContext(Cuentas)[nombre];
   if (!n) return null;
-  return <span className="absolute top-1 right-1 min-w-5 rounded-full bg-wasi-deep px-1 text-center text-xs leading-5 font-bold text-white lg:static lg:ml-auto lg:bg-white/15">{n}</span>;
+  return <span className="absolute top-1 right-1 min-w-5 rounded-full bg-wasi-deep px-1 text-center text-xs leading-5 font-bold text-white lg:static lg:ml-auto lg:bg-ink/35">{n}</span>;
 }
 
 export function Buscador() {
@@ -57,9 +57,9 @@ export function Buscador() {
     return () => { activo = false; clearTimeout(timer); };
   }, [q, abierto, intento]);
   return <>
-    <button aria-label="Buscar en el panel" aria-keyshortcuts="Control+k Meta+k" onClick={() => abrir(true)}
+    <button aria-keyshortcuts="Control+k Meta+k" onClick={() => abrir(true)}
       className="inline-flex min-w-11 items-center justify-center gap-3 rounded-xl lg:border lg:border-line lg:bg-paper lg:px-4 lg:text-sm lg:text-ink/75">
-      <Search size={18}/><span className="hidden lg:inline">Buscar en el panel</span>
+      <Search size={18}/><span className="sr-only lg:not-sr-only">Buscar en el panel</span>
       <kbd className="ml-16 hidden rounded-md border border-line bg-white px-2 text-xs lg:inline">Ctrl K</kbd>
     </button>
     {abierto && <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/60 sm:items-start sm:pt-[12vh]" onClick={cerrar}>
