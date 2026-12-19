@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { WasiHouse } from "@/components/ui/Logo";
 import { ArrowUpRight, CalendarClock, FileText, Inbox, Wrench } from "lucide-react";
 import { agenda, diaLocal, pasoLaValidez, resumenHoy, tableroTrabajos, vigentes } from "@/lib/electroflow/domain";
 import { exigirSesion, repositorio } from "@/lib/electroflow/server";
@@ -63,16 +64,19 @@ async function Hoy() {
   ];
   return (
     <>
-      <Encabezado
-        titulo={h < 12 ? "Buenos días" : h < 19 ? "Buenas tardes" : "Buenas noches"}
-        bajada={<span className="block text-sm font-medium first-letter:uppercase">{fDiaLargo(ahora)}</span>}
-      />
-      <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="ef-hoy">
+        <Encabezado
+          titulo={h < 12 ? "Buenos días" : h < 19 ? "Buenas tardes" : "Buenas noches"}
+          bajada={<span className="block text-sm font-medium first-letter:uppercase">{fDiaLargo(ahora)}</span>}
+        />
+        <WasiHouse tone="light" className="ef-casa" />
+      </div>
+      <div className="ef-datos mb-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {kpis.map(({ texto, valor, nota, href, Icono, alerta }) => (
           <Link key={href} href={href}
             className="ef-card group rounded-2xl border border-line bg-white p-3 hover:border-casa xl:p-5">
             <div className="flex items-center justify-between">
-              <span className={alerta ? "text-wasi-deep" : "text-casa"}><Icono className="size-5" aria-hidden /></span>
+              <span className="rounded-xl bg-casa-tint p-2 text-casa"><Icono className="size-5" aria-hidden /></span>
               <ArrowUpRight className="size-4 text-ink/70 group-hover:text-casa" aria-hidden />
             </div>
             <div className="mt-2 text-sm font-semibold text-ink/75">{texto}</div>
@@ -116,7 +120,7 @@ async function Hoy() {
             <Vacio>
               Nada pendiente para hoy.{" "}
               {ag.proximos[0] && (
-                <Link href="/panel/agenda" className="font-semibold text-casa underline-offset-2 hover:underline">
+                <Link href="/panel/agenda" className="inline-flex min-h-11 items-center font-semibold text-casa underline-offset-2 hover:underline">
                   Ver próximos seguimientos
                 </Link>
               )}
@@ -148,7 +152,7 @@ async function Hoy() {
             <Vacio>
               Nada programado en los próximos 7 días.{" "}
               {tb.sinProgramar > 0 && (
-                <Link href="/panel/trabajos" className="font-semibold text-casa underline-offset-2 hover:underline">
+                <Link href="/panel/trabajos" className="inline-flex min-h-11 items-center font-semibold text-casa underline-offset-2 hover:underline">
                   {tb.sinProgramar === 1 ? "Hay 1 por programar" : `Hay ${tb.sinProgramar} por programar`}
                 </Link>
               )}

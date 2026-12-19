@@ -1,3 +1,4 @@
+import { Circuito } from "./Marca";
 import { Inbox } from "lucide-react";
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
@@ -11,7 +12,7 @@ import type { CotizacionEstado, SeguimientoEstado, SolicitudEstado, TrabajoEstad
 
 const BTN = {
   primario: "bg-wasi-deep text-white hover:bg-wasi-deeper",
-  normal: "border border-line bg-white text-ink hover:border-casa",
+  normal: "border border-casa bg-white text-casa hover:bg-casa-tint",
   suave: "text-casa hover:bg-casa-tint",
 } as const;
 
@@ -36,7 +37,7 @@ export function Tarjeta({ titulo, extra, children, className }: { titulo?: React
     <section className={cn("ef-card rounded-2xl border border-line bg-white p-4 sm:p-5", className)}>
       {titulo && (
         <div className="mb-1 flex items-center justify-between gap-3 border-b border-line pb-3">
-          <h2 className="font-wide text-lg font-bold">{titulo}</h2>
+          <h2 className="ef-titulo font-wide text-lg font-bold">{titulo}</h2>
           {typeof extra === "number" ? (
             <span className="rounded-lg bg-casa-tint px-2.5 py-1 text-sm font-bold tabular-nums text-casa">{extra}</span>
           ) : extra && <div className="text-sm text-ink/75">{extra}</div>}
@@ -49,7 +50,8 @@ export function Tarjeta({ titulo, extra, children, className }: { titulo?: React
 
 export function Encabezado({ titulo, bajada, acciones }: { titulo: ReactNode; bajada?: ReactNode; acciones?: ReactNode }) {
   return (
-    <header className="mb-5 flex flex-wrap items-end justify-between gap-3">
+    <header className="ef-banda mb-5 flex flex-wrap items-center justify-between gap-3">
+      <Circuito />
       <div className="min-w-0">
         <h1 className="font-wide text-[1.75rem] font-extrabold leading-tight sm:text-[2rem]">{titulo}</h1>
         {bajada && <p className="mt-1 text-ink/75">{bajada}</p>}
@@ -62,7 +64,7 @@ export function Encabezado({ titulo, bajada, acciones }: { titulo: ReactNode; ba
 type Estado = SolicitudEstado | CotizacionEstado | SeguimientoEstado | TrabajoEstado;
 
 const COLOR_ESTADO: Record<Estado, string> = {
-  Nueva: "bg-[#fde7dc] text-wasi-deeper",
+  Nueva: "bg-wasi/10 text-wasi-deeper",
   "En revisión": "bg-casa-tint text-casa",
   "Visita agendada": "bg-ef-warn-bg text-ef-warn",
   Cotizada: "bg-casa-tint text-casa",
@@ -86,7 +88,7 @@ const COLOR_ESTADO: Record<Estado, string> = {
 
 export function ChipEstado({ estado }: { estado: Estado }) {
   return (
-    <span className={cn("inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[0.8rem] font-semibold", COLOR_ESTADO[estado])}>
+    <span className={cn("ef-estado inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[0.8rem] font-semibold", COLOR_ESTADO[estado])}>
       <span aria-hidden className="size-1.5 rounded-full bg-current" />
       {estado}
     </span>

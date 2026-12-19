@@ -16,6 +16,12 @@ Las entradas anteriores al 2026-12-17 están resumidas en la tabla de PRs de `CL
 
 ---
 
+## 2026-12-19 · Codex · `codex/panel-identidad` (PR 13, base PR 12)
+- Qué cambió: identidad visual WASI en ingreso, navegación, bandas, indicadores, estados, controles y documentos A4. Logo del sitio, circuito SVG y tokens casa, casa-tint, ink, wasi, wasi-deep y wasi-deeper. Plus Jakarta Sans en cifras y Archivo en el letrero.
+- Archivos: src/app/panel (layouts, páginas y panel.css), src/components/panel (Marca, PanelNav, Buscador, Seguimientos y ui) y docs/panel-identidad con las comparaciones de 12 pantallas en dos anchos.
+- Por qué: reconocer la fachada del negocio en el mostrador y facilitar el uso móvil sin modificar operaciones, datos ni web pública.
+- Pendientes / riesgos: contrastar la demo con un teléfono físico y una impresión real. Capturas finales y axe-core 4.14.1 con 0 violaciones en 24 evaluaciones. Revisar manualmente el contraste sobre degradados.
+
 ## 2026-12-19 · Codex · `codex/panel-pro` (base PR 11) · Guía del dueño y mediciones finales
 - Qué cambió: Se documentaron 23 pantallas con 92 capturas, los cuatro recorridos, tiempos y guía ilustrada de una página A4.
 - Archivos: electroflow.md, docs/panel-pro/.

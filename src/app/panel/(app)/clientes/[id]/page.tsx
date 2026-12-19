@@ -67,7 +67,7 @@ async function Ficha({ params }: PageProps<"/panel/clientes/[id]">) {
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-4">
-        <h1 className="font-wide text-2xl font-extrabold sm:text-3xl">{c.nombre}</h1>
+        <h1 className="ef-banda font-wide text-2xl font-extrabold sm:text-3xl">{c.nombre}</h1>
         {parecidos.length > 0 && (
           <Aviso tono="alerta">
             Puede ser la misma persona que{" "}

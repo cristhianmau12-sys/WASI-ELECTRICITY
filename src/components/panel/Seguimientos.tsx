@@ -113,7 +113,7 @@ export function FilaSeguimiento({
             <span>· {s.medio}</span>
             {s.origen === "Sugerido" && <span>· sugerido</span>}
             {mostrarSobre && (
-              <Link href={enlace} className="underline-offset-2 hover:underline">
+              <Link href={enlace} className="inline-flex min-h-11 items-center underline-offset-2 hover:underline">
                 · <Codigo>{s.sobre}</Codigo>
               </Link>
             )}
