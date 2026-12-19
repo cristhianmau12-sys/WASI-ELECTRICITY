@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BarChart3, ChevronRight, Globe, LogOut, Users, Wrench } from "lucide-react";
+import { BarChart3, FileChartColumn, Package, ChevronRight, Globe, LogOut, Users, Wrench } from "lucide-react";
 import { Encabezado } from "@/components/panel/ui";
 import { salirAccion } from "../../acciones";
 
@@ -9,7 +9,9 @@ export const metadata: Metadata = { title: "Más" };
 const ENLACES = [
   { href: "/panel/trabajos", texto: "Trabajos", bajada: "Pendientes, programados y en curso", Icono: Wrench },
   { href: "/panel/clientes", texto: "Clientes", bajada: "Fichas, pedidos y datos de contacto", Icono: Users },
+  { href: "/panel/productos", texto: "Productos", bajada: "Editar el catálogo del panel", Icono: Package },
   { href: "/panel/indicadores", texto: "Indicadores", bajada: "Cómo va el negocio, reporte y exportación", Icono: BarChart3 },
+  { href: "/panel/reporte", texto: "Reporte mensual", bajada: "Resumen mensual para imprimir o guardar en PDF", Icono: FileChartColumn },
 ] as const;
 
 /** En el celular: las secciones que no entran en la barra inferior. */
@@ -28,7 +30,7 @@ export default function MasPage() {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-semibold">{texto}</span>
-                  <span className="block text-sm text-ink/60">{bajada}</span>
+                  <span className="block text-sm text-ink/70">{bajada}</span>
                 </span>
                 <ChevronRight className="size-5 text-ink/40" aria-hidden />
               </Link>

@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Plus, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { ESTADOS_CERRADOS, SOLICITUD_ESTADOS, buscarSolicitudes } from "@/lib/electroflow/domain";
 import { exigirSesion, repositorio } from "@/lib/electroflow/server";
-import { Cargando, Encabezado, Enlace, Tarjeta, Vacio, campoBase } from "@/components/panel/ui";
+import { Cargando, Encabezado, Tarjeta, Vacio, campoBase } from "@/components/panel/ui";
 import { FilaSolicitud } from "@/components/panel/Filas";
 import { cn } from "@/lib/cn";
 
@@ -18,11 +18,6 @@ export default function SolicitudesPage({ searchParams }: PageProps<"/panel/soli
       <Encabezado
         titulo="Solicitudes"
         bajada="Todo lo que entra por la web, WhatsApp, el local o por llamada."
-        acciones={
-          <Enlace href="/panel/solicitudes/nueva" variante="primario">
-            <Plus className="size-4" aria-hidden /> Nueva solicitud
-          </Enlace>
-        }
       />
       <Suspense fallback={<Cargando />}>
         <Lista searchParams={searchParams} />
@@ -54,16 +49,16 @@ async function Lista({ searchParams }: Pick<PageProps<"/panel/solicitudes">, "se
         </label>
         <button className="min-h-11 rounded-xl border border-line bg-white px-4 font-semibold hover:border-casa">Buscar</button>
       </form>
-      <nav aria-label="Filtrar por estado" className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+      <nav aria-label="Filtrar por estado" className="mb-4 flex flex-wrap gap-2">
         {FILTROS.map((f) => (
           <Link
             key={f}
             href={url(f)}
             aria-current={f === filtro ? "page" : undefined}
-            className="flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border border-line bg-white px-3.5 text-sm font-medium aria-[current=page]:border-ink aria-[current=page]:bg-ink aria-[current=page]:text-white"
+            className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-line bg-white px-3.5 text-sm font-medium aria-[current=page]:border-ink aria-[current=page]:bg-casa aria-[current=page]:text-white"
           >
             {f}
-            <span className="opacity-60">{cuenta(f)}</span>
+            <span className="opacity-80">{cuenta(f)}</span>
           </Link>
         ))}
       </nav>

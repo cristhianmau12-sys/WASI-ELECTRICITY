@@ -1,44 +1,58 @@
 "use client";
 
-import { useActionState, useState, useTransition } from "react";
+import { useAccion } from "./useAccion";
+
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { CANALES, CLIENTE_TIPOS, SOLICITUD_TIPOS } from "@/lib/electroflow/domain";
+import { telefonoPanel, CANALES, CLIENTE_TIPOS, SOLICITUD_TIPOS } from "@/lib/electroflow/domain";
 import { clientePorTelefono, crearSolicitudAccion, type Estado } from "@/app/panel/acciones";
 import { Aviso, Boton, Campo, campoBase } from "./ui";
 
 type Existente = Awaited<ReturnType<typeof clientePorTelefono>>;
 
-export function FormSolicitud({ inicial }: { inicial?: { tipo?: string; descripcion?: string } }) {
-  const [estado, accion, enviando] = useActionState<Estado, FormData>(crearSolicitudAccion, null);
+export function FormSolicitud({ inicial }: { inicial?: { canal?: string; tipo?: string; descripcion?: string } }) {
+  const [estado, accion, enviando] = useAccion(crearSolicitudAccion, null);
   const [existente, setExistente] = useState<Existente>(null);
-  const [, buscar] = useTransition();
+
   const e = estado?.errores ?? {};
   const v: Record<string, string | undefined> = estado?.valores ?? inicial ?? {};
 
-  const revisarTelefono = (tel: string) =>
-    buscar(async () => {
-      setExistente(tel.replace(/\D/g, "").length >= 7 ? await clientePorTelefono(tel).catch(() => null) : null);
-    });
+  const [tel, setTel] = useState(v.telefono ?? "");
+  const numero = telefonoPanel(tel);
+  const telefono = useRef<HTMLInputElement>(null);
+  useEffect(() => { telefono.current?.focus({ preventScroll: true }); }, []);
+  useEffect(() => {
+    if (!numero) return;
+    let activo = true;
+    const timer = setTimeout(() => {
+      clientePorTelefono(numero).then(c => { if (activo) setExistente(c); }).catch(() => {});
+    }, 180);
+    return () => { activo = false; clearTimeout(timer); };
+  }, [numero]);
 
   return (
     <form action={accion} className="grid gap-4" noValidate>
       {estado?.error && <Aviso tono="error">{estado.error}</Aviso>}
       <fieldset className="grid gap-4 rounded-2xl border border-line bg-white p-4 shadow-rest sm:p-5">
         <legend className="px-1 font-wide text-lg font-bold">Cliente</legend>
-        <Campo etiqueta="Teléfono" opcional error={e.telefono} ayuda="Con el teléfono se reconoce a un cliente que ya escribió antes.">
+        <Campo etiqueta="Teléfono" opcional error={e.telefono} ayuda="Celular 09… o fijo con código de área. También admite +593.">
           <input
             name="telefono"
             inputMode="tel"
             autoComplete="off"
-            defaultValue={v.telefono}
-            onBlur={(ev) => revisarTelefono(ev.currentTarget.value)}
+            ref={telefono}
+            value={tel}
+            onChange={ev => {
+              if (telefonoPanel(ev.target.value) !== numero) setExistente(null);
+              setTel(ev.target.value);
+            }}
             aria-invalid={!!e.telefono}
             className={campoBase}
           />
         </Campo>
         {existente && (
           <Aviso>
-            Este teléfono ya es de <strong>{existente.nombre}</strong> ({existente.comunidad}). La solicitud se sumará a su ficha; no hace falta repetir sus datos.{" "}
+            Este teléfono ya es de <strong>{existente.nombre}</strong> ({existente.comunidad}). La solicitud se sumará a su ficha.{" "}
             <Link href={`/panel/clientes/${existente.id}`} className="underline">
               Ver ficha
             </Link>
@@ -66,6 +80,9 @@ export function FormSolicitud({ inicial }: { inicial?: { tipo?: string; descripc
       </fieldset>
       <fieldset className="grid gap-4 rounded-2xl border border-line bg-white p-4 shadow-rest sm:p-5">
         <legend className="px-1 font-wide text-lg font-bold">Solicitud</legend>
+        <Campo etiqueta="Qué necesita" error={e.descripcion}>
+          <textarea name="descripcion" rows={2} maxLength={2000} defaultValue={v.descripcion} aria-invalid={!!e.descripcion} className={campoBase} />
+        </Campo>
         <div className="grid gap-4 sm:grid-cols-3">
           <Campo etiqueta="Tipo" error={e.tipo}>
             <select name="tipo" defaultValue={v.tipo ?? "Cotización"} className={campoBase}>
@@ -88,13 +105,10 @@ export function FormSolicitud({ inicial }: { inicial?: { tipo?: string; descripc
             </select>
           </Campo>
         </div>
-        <Campo etiqueta="Qué necesita" error={e.descripcion}>
-          <textarea name="descripcion" rows={4} maxLength={2000} defaultValue={v.descripcion} aria-invalid={!!e.descripcion} className={campoBase} />
-        </Campo>
         {!existente && (
           <>
             <label className="flex items-start gap-3 text-sm">
-              <input type="checkbox" name="consentimiento" className="mt-0.5 size-5 shrink-0 accent-wasi-deep" aria-invalid={!!e.consentimiento} />
+              <input type="checkbox" name="consentimiento" defaultChecked={v.consentimiento === "on"} className="mt-0.5 size-5 shrink-0 accent-wasi-deep" aria-invalid={!!e.consentimiento} />
               <span>El cliente aceptó que registremos sus datos para atender esta solicitud.</span>
             </label>
             {e.consentimiento && <p className="-mt-2 text-[0.8rem] font-medium text-[#b42318]">{e.consentimiento}</p>}

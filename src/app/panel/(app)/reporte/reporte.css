@@ -1,0 +1,29 @@
+@media print {
+  body:has(.reporte) .bg-paper {
+    background: white;
+    min-height: auto;
+  }
+
+  .reporte {
+    font-size: 10pt;
+    color: black;
+  }
+
+  .reporte section,
+  .reporte dl > div {
+    box-shadow: none;
+    break-inside: avoid;
+  }
+
+  .reporte section {
+    padding: 10pt;
+  }
+
+  .reporte section dl > div {
+    padding-block: 3pt;
+  }
+
+  .reporte h2 {
+    font-size: 12pt;
+  }
+}

@@ -29,7 +29,7 @@ async function Contenido({ searchParams }: Pick<PageProps<"/panel/trabajos/nuevo
   const cliente = clientes.find((x) => x.id === c.clienteId);
   return (
     <div className="mx-auto max-w-2xl">
-      <Link href={`/panel/cotizaciones/${c.id}`} className="mb-3 inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-casa">
+      <Link href={`/panel/cotizaciones/${c.id}`} className="mb-3 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-casa">
         <ArrowLeft className="size-4" aria-hidden /> Volver a la cotización
       </Link>
       <Encabezado

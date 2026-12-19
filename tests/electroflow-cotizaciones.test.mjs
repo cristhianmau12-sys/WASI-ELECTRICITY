@@ -3,6 +3,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   aCentavos,
+  sugerirProductos,
+  itemDeProducto,
   aCentesimas,
   calcularTotales,
   fDinero,
@@ -287,4 +289,29 @@ test("Sheets: cotización con ítems en su pestaña, montos en dólares y config
   const [seg] = await repo.listarSeguimientos();
   assert.equal(seg.sobre, c.id);
   assert.equal(n.COT2026, 1);
+});
+
+test("buscador de cotizaciones: nombre, marca y slug, sin ocultos ni consultas vacías", () => {
+  const p = { nombre: "Artículo de prueba", marca: "Técnica", slug: "referencia-123", visible: true };
+  const lista = [p, { ...p, visible: false }];
+  for (const q of [" articulo ", "TECNICA", "123"]) assert.deepEqual(sugerirProductos(lista, q), [p]);
+  assert.deepEqual(sugerirProductos(lista, "  "), []);
+  assert.deepEqual(sugerirProductos(lista, "ausente"), []);
+});
+
+test("copiar un producto conserva centavos y unidad, permite cambiar precio e IVA sin modificar la ficha", () => {
+  const p = { nombre: "Artículo de prueba", marca: "", unidad: "m", precioCentavos: 29 };
+  const fila = itemDeProducto(p);
+  assert.equal(fila.precio, "0,29");
+  assert.equal(fila.unidad, "m");
+  assert.equal(itemDeProducto({ ...p, precioCentavos: undefined }).precio, "");
+  assert.equal(itemDeProducto({ ...p, precioCentavos: 0 }).precio, "0,00");
+  assert.equal(itemDeProducto({ ...p, unidad: undefined }).unidad, "u");
+  fila.precio = "1,25";
+  fila.cantidad = "2,5";
+  const r = validarCotizacion({ titulo: "Prueba", items: [fila] }, configEfectiva({ ivaPct: 12 }));
+  assert.equal(r.ok, true);
+  const t = calcularTotales(r.valor.items, 0, r.valor.ivaPct);
+  assert.deepEqual([t.subtotal, t.iva, t.total], [313, 38, 351]);
+  assert.equal(p.precioCentavos, 29);
 });

@@ -84,7 +84,8 @@ async function Tablero({ searchParams }: Pick<PageProps<"/panel/indicadores">, "
         titulo="Indicadores"
         bajada={`${nombre}: del ${dma(i.periodo.desde)} al ${dma(i.periodo.hasta)}. «En juego ahora», abiertos y atrasados no dependen del período.`}
         acciones={
-          <div className="print:hidden">
+          <div className="flex flex-wrap items-center gap-3 print:hidden">
+            <Link className="inline-flex min-h-11 items-center font-semibold text-casa" href="/panel/reporte">Reporte mensual</Link>
             <BotonImprimir />
           </div>
         }
@@ -95,7 +96,7 @@ async function Tablero({ searchParams }: Pick<PageProps<"/panel/indicadores">, "
             key={p.dias}
             href={`/panel/indicadores?d=${p.dias}`}
             aria-current={p.dias === dias ? "page" : undefined}
-            className="inline-flex min-h-10 items-center rounded-full border border-line bg-white px-4 text-sm font-semibold text-ink/75 hover:border-casa aria-[current=page]:border-casa aria-[current=page]:bg-casa aria-[current=page]:text-white"
+            className="inline-flex min-h-11 items-center rounded-full border border-line bg-white px-4 text-sm font-semibold text-ink/75 hover:border-casa aria-[current=page]:border-casa aria-[current=page]:bg-casa aria-[current=page]:text-white"
           >
             {p.nombre}
           </Link>
@@ -108,7 +109,7 @@ async function Tablero({ searchParams }: Pick<PageProps<"/panel/indicadores">, "
             <>
               <div className="text-sm text-ink/65">{k.texto}</div>
               <div className="mt-1 font-wide text-xl font-extrabold tabular-nums sm:text-2xl lg:text-[1.7rem]">{k.valor}</div>
-              <div className="text-[0.8rem] text-ink/60">{k.nota}</div>
+              <div className="text-[0.8rem] text-ink/70">{k.nota}</div>
             </>
           );
           const cls = "rounded-2xl border border-line bg-white p-4 shadow-rest print:shadow-none";
@@ -128,7 +129,7 @@ async function Tablero({ searchParams }: Pick<PageProps<"/panel/indicadores">, "
         <Tarjeta titulo="De la solicitud a la venta" className="print:break-inside-avoid">
           <Barras filas={i.embudo} total={i.embudo[0].n} vacio="No llegaron solicitudes en el período." />
           {i.embudo[0].n > 0 && (
-            <p className="mt-3 text-[0.8rem] text-ink/60">Solicitudes recibidas en el período y en qué quedaron hasta hoy.</p>
+            <p className="mt-3 text-[0.8rem] text-ink/70">Solicitudes recibidas en el período y en qué quedaron hasta hoy.</p>
           )}
         </Tarjeta>
         <Tarjeta titulo="De dónde llegan" className="print:break-inside-avoid">
@@ -139,7 +140,7 @@ async function Tablero({ searchParams }: Pick<PageProps<"/panel/indicadores">, "
         </Tarjeta>
         <Tarjeta titulo="Por qué no se vendió" className="print:break-inside-avoid">
           <Barras filas={i.motivos} vacio="Ninguna solicitud perdida ni cotización rechazada en el período." />
-          {i.motivos.length > 0 && <p className="mt-3 text-[0.8rem] text-ink/60">Solicitudes perdidas y cotizaciones rechazadas, según el motivo que anotaste.</p>}
+          {i.motivos.length > 0 && <p className="mt-3 text-[0.8rem] text-ink/70">Solicitudes perdidas y cotizaciones rechazadas, según el motivo que anotaste.</p>}
         </Tarjeta>
       </div>
 
@@ -151,7 +152,7 @@ async function Tablero({ searchParams }: Pick<PageProps<"/panel/indicadores">, "
         <ul className="flex flex-wrap gap-2">
           {EXPORTABLES.map((e) => (
             <li key={e}>
-              <a href={`/panel/exportar/${e}`} download className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-line bg-white px-3 text-sm font-semibold hover:border-casa">
+              <a href={`/panel/exportar/${e}`} download className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line bg-white px-3 text-sm font-semibold hover:border-casa">
                 <Download className="size-4" aria-hidden /> {NOMBRE_EXPORT[e]}
               </a>
             </li>
@@ -177,7 +178,7 @@ function Barras({ filas, total, vacio }: { filas: Fila[]; total?: number; vacio:
             <span className="min-w-0 truncate">{f.etiqueta}</span>
             <span className="shrink-0 font-semibold tabular-nums">
               {f.n}
-              {total ? <span className="font-normal text-ink/60"> · {Math.round((f.n / total) * 100)} %</span> : null}
+              {total ? <span className="font-normal text-ink/70"> · {Math.round((f.n / total) * 100)} %</span> : null}
             </span>
           </div>
           <div aria-hidden className="h-2.5 rounded-full bg-sand">

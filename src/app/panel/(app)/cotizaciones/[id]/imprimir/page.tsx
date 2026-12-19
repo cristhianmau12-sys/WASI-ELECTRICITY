@@ -39,13 +39,13 @@ async function Hoja({ params, searchParams }: PageProps<"/panel/cotizaciones/[id
   return (
     <div className="mx-auto max-w-3xl">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2 print:hidden">
-        <Link href={`/panel/cotizaciones/${id}`} className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-casa">
+        <Link href={`/panel/cotizaciones/${id}`} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-casa">
           <ArrowLeft className="size-4" aria-hidden /> Volver
         </Link>
         <BotonImprimir />
       </div>
       {c.estado === "Borrador" && (
-        <p className="mb-3 rounded-xl bg-[#fdf0d5] px-4 py-2 text-sm text-[#6b4000] print:hidden">Es un borrador: revísalo antes de mandarlo.</p>
+        <p className="mb-3 rounded-xl bg-[#fdf0d5] px-4 py-2 text-sm text-[#6b4000]">Es un borrador: revísalo antes de mandarlo.</p>
       )}
       <article className="rounded-2xl border border-line bg-white p-6 shadow-rest sm:p-10 print:rounded-none print:border-0 print:p-0 print:shadow-none">
         <header className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-casa pb-5">
@@ -95,7 +95,7 @@ async function Hoja({ params, searchParams }: PageProps<"/panel/cotizaciones/[id
               <p className="mt-1 whitespace-pre-wrap">{c.condiciones}</p>
             </div>
           )}
-          <p className="text-[0.78rem] text-ink/60">
+          <p className="text-[0.78rem] text-ink/70">
             Las instalaciones eléctricas las realiza personal calificado. Esta cotización no es una factura.
           </p>
         </section>

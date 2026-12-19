@@ -1,9 +1,11 @@
 import "server-only";
+import { categories, products } from "@/data/catalog";
+import { business } from "@/data/business";
 import { cookies, headers } from "next/headers";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { randomBytes } from "node:crypto";
-import { configEfectiva, consultarPedido, type Config, type PedidoPublico, type Repositorio } from "./domain";
+import { mensajeCotizacion, type Cliente, type Cotizacion, aCentavos, configEfectiva, consultarPedido, type Config, type PedidoPublico, type Producto, type Repositorio } from "./domain";
 import { repositorioEnMemoria } from "./store/memory";
 import { datosDemo } from "./store/demo";
 import { llamadaAppsScript, repositorioSheets } from "./store/sheets";
@@ -52,9 +54,32 @@ export function repositorio(): Repositorio {
   if (estado.repo) return estado.repo;
   const m = modo();
   if (m === "sheets") estado.repo = repositorioSheets(llamadaAppsScript(process.env.LEADS_WEBHOOK_URL!, process.env.LEADS_WEBHOOK_SECRET!));
-  else if (m === "demo") estado.repo = repositorioEnMemoria(datosDemo());
+  else if (m === "demo") estado.repo = repositorioEnMemoria({ ...datosDemo(), productos: productosDemo() });
   else throw new Error("ElectroFlow no está configurado.");
   return estado.repo;
+}
+
+function productosDemo(): Producto[] {
+  return products.map((p) => {
+    const precioCentavos = aCentavos(p.price);
+    return {
+      id: p.slug,
+      slug: p.slug,
+      nombre: p.slug === "focos-led-sylvania" ? p.name + " (ejemplo)" : p.name,
+      unidad: "u",
+      ...(p.slug === "focos-led-sylvania" ? { precioCentavos: 125 } : {}),
+      categoria: p.category,
+      marca: p.brand ?? "",
+      descripcion: p.description,
+      specs: p.specs.map(({ label, value }) => ({ clave: label, valor: value })),
+      ...(precioCentavos === null ? {} : { precioCentavos }),
+      foto: p.image ? new URL(p.image, business.siteUrl).href : "",
+      visible: true,
+      destacado: p.featured ?? false,
+      porConfirmar: categories.some((c) => c.slug === p.category && !c.verified)
+        || p.specs.some((spec) => spec.value === "Por confirmar"),
+    };
+  });
 }
 
 function secreto(): string | null {
@@ -158,4 +183,12 @@ export async function consultarPedidoPublico(codigo: unknown, digitos: unknown):
     return { ok: false, motivo: "no-encontrado" };
   }
   return { ok: true, pedido };
+}
+
+export async function enlaceCotizacion(c: Cotizacion, cliente: Cliente) {
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host");
+  const protocolo = h.get("x-forwarded-proto") === "http" ? "http" : "https";
+  const url = host ? `${protocolo}://${host}/pedido?c=${encodeURIComponent(c.solicitudCodigo)}` : undefined;
+  return `https://wa.me/${cliente.telefono}?text=${encodeURIComponent(mensajeCotizacion(c, cliente, business.name, url))}`;
 }

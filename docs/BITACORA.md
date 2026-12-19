@@ -16,6 +16,66 @@ Las entradas anteriores al 2026-12-17 están resumidas en la tabla de PRs de `CL
 
 ---
 
+## 2026-12-19 · Codex · `codex/panel-pro` (base PR 11) · Guía del dueño y mediciones finales
+- Qué cambió: Se documentaron 23 pantallas con 92 capturas, los cuatro recorridos, tiempos y guía ilustrada de una página A4.
+- Archivos: electroflow.md, docs/panel-pro/.
+- Por qué: Facilitar la revisión y el uso en mostrador sin cambiar convenciones del proyecto.
+- Pendientes / riesgos: Validar tiempos con el dueño, tarifas reales, WhatsApp y hoja de prueba. No se publicó en producción.
+
+## 2026-12-19 · Codex · `codex/panel-pro` (base PR 11) · Ajustes móviles y atajos del mostrador
+- Qué cambió: Se corrigieron los anchos intermedios, se agregó el acceso desde WhatsApp, Deshacer en ítems y Terminar desde Hoy. Se renovaron las capturas.
+- Archivos: docs/panel-pro/, layout.tsx, page.tsx, panel.css, EditorCotizacion.tsx, Filas.tsx, FormSolicitud.tsx, PanelNav.tsx, Visibilidad.tsx.
+- Por qué: Reducir los toques y mantener las acciones visibles desde 320 px.
+- Pendientes / riesgos: Pasaron 63 pruebas, build y recorrido en ambos tamaños. Falta probar en un teléfono físico.
+
+## 2026-12-19 · Codex · `codex/panel-pro` (base PR 11) · Indicadores y reporte mensual
+- Qué cambió: Vinculé el reporte a Indicadores, sumé productos privados confirmados al reconocimiento por nombre y revisé filtros, foco y contraste. Pruebas de impresión y cuatro tareas.
+- Archivos: docs/panel-pro/, page.tsx, panel.css, AccionesCotizacion.tsx, CambiarEstado.tsx, EditorCotizacion.tsx, Filas.tsx, FormIngreso.tsx, FormSolicitud.tsx, Historial.tsx, TablaItems.tsx, Trabajos.tsx, ui.tsx, electroflow-reporte.test.mjs.
+- Por qué: Comparar el mes con datos del repositorio y facilitar la revisión en papel.
+- Pendientes / riesgos: El texto libre solo permite detectar nombres explícitos. Se detectaron ajustes de ancho para el siguiente bloque.
+
+## 2026-12-19 · Codex · `codex/panel-pro` (base PR 11) · Agenda y trabajos
+- Qué cambió: Prioricé el cliente en agenda, precargué fecha y motivo editables y agrupé la semana en el tablero de dos columnas.
+- Archivos: page.tsx, Seguimientos.tsx, Trabajos.tsx.
+- Por qué: Reducir toques y evitar duplicar los trabajos en la vista inicial.
+- Pendientes / riesgos: Validar el flujo en la demo final.
+
+## 2026-12-19 · Codex · `codex/panel-pro` (base PR 11) · Cotizaciones y precios
+- Qué cambió: Agregué IVA opcional, precios rápidos, duplicación, guardado con apertura de WhatsApp y visibilidad reversible en Productos.
+- Archivos: page.tsx, layout.tsx, acciones.ts, EditorCotizacion.tsx, FormProducto.tsx, Visibilidad.tsx, domain.ts, server.ts, sheets.ts, electroflow-sheets.test.mjs, panel-pro.test.mjs.
+- Por qué: Evitar transcripción de precios y mantener los originales.
+- Pendientes / riesgos: Una tasa por cotización. La ficha de demo usa un importe de ejemplo.
+
+## 2026-12-19 · Codex · `codex/panel-pro` (base PR 11) · Solicitudes y clientes
+- Qué cambió: Anticipé el reconocimiento de clientes por teléfono, validé formatos ecuatorianos solo en el panel y organicé las fichas en columnas adaptables.
+- Archivos: page.tsx, acciones.ts, Filas.tsx, FormSolicitud.tsx, domain.ts, panel-pro.test.mjs.
+- Por qué: No volver a escribir datos ni crear duplicados.
+- Pendientes / riesgos: Los números internacionales captados en la web requieren revisión manual al editar la ficha.
+
+## 2026-12-19 · Codex · `codex/panel-pro` (base PR 11) · Hoy y acciones directas
+- Qué cambió: Puse las solicitudes y la agenda en paralelo, separé cotizaciones por revisar y agregué accesos rápidos por fila.
+- Archivos: page.tsx, Filas.tsx.
+- Por qué: Reducir los saltos a fichas para las tareas del día.
+- Pendientes / riesgos: Validar el flujo en la demo final.
+
+## 2026-12-19 · Codex · `codex/panel-pro` (base PR 11) · Sistema de diseño y búsqueda global
+- Qué cambió: Añadí tokens y componentes, hoja de búsqueda accesible con Ctrl K, contadores, carga y recuperación de formularios.
+- Archivos: docs/panel-pro/, layout.tsx, loading.tsx, acciones.ts, page.tsx, panel.css, AccionesCotizacion.tsx, Buscador.tsx, CambiarEstado.tsx, ConfirmarEliminarProducto.tsx, EditorCotizacion.tsx, FormCliente.tsx, FormIngreso.tsx, FormProducto.tsx, FormSolicitud.tsx, PanelNav.tsx, Seguimientos.tsx, Trabajos.tsx, ui.tsx, useAccion.ts, domain.ts, panel-pro.test.mjs.
+- Por qué: Dar un punto de entrada común sin exponer el repositorio al navegador.
+- Pendientes / riesgos: Validar el flujo en la demo final.
+
+## 2026-12-19 · Codex · `codex/panel-pro` (base PR 11) · Auditoría del panel
+- Qué cambió: Probé 23 vistas en dos tamaños con datos ficticios, registré problemas y preparé el recorrido reproducible.
+- Archivos: docs/panel-pro/.
+- Por qué: Comparar cuatro tareas reales con una base integrada.
+- Pendientes / riesgos: El clic de WhatsApp se intercepta antes del envío.
+
+## 2026-12-19 · Codex · `codex/panel-pro` (base PR 11) · Integración
+- Qué cambió: Integré los cambios del panel de c160fb5, d4868f9 y bd49b5d. Resolví los conflictos de navegación y dominio.
+- Archivos: electroflow.md, page.tsx, reporte.css, acciones.ts, ConfirmarEliminarProducto.tsx, EditorCotizacion.tsx, FormProducto.tsx, PanelNav.tsx, domain.ts, server.ts, demo.ts, memory.ts, sheets.ts, electroflow-cotizaciones.test.mjs, electroflow-productos.test.mjs, electroflow-reporte.test.mjs, electroflow-sheets.test.mjs.
+- Por qué: Partir de Productos, precios y reporte juntos sin cambiar la portada ni Apps Script.
+- Pendientes / riesgos: El control previo del slug en Sheets no es atómico. Validar con la planilla del dueño.
+
 ## 2026-12-19 · Claude Code · `claude/project-thread-2kjh5j` (base PR 9)
 - Qué cambió: imágenes WOW generadas con Nano Banana a partir de fotos reales, optimizadas en WebP (1920 y 960 px), con capas recortadas con transparencia y una guía de uso.
 - Archivos: `public/img/wow/*` (34 archivos, unos 2 MB), `docs/wow/IMAGENES.md`.

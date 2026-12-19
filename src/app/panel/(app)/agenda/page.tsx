@@ -13,7 +13,7 @@ export default function AgendaPage() {
     <>
       <Encabezado
         titulo="Agenda"
-        bajada="A quién contactar, cuándo y por qué. Para agendar uno nuevo, abre la solicitud, la cotización o la ficha del cliente."
+        bajada="Empieza por los vencidos. Agenda desde la ficha del cliente, la solicitud o la cotización."
       />
       <Suspense fallback={<Cargando />}>
         <Lista />
@@ -30,7 +30,7 @@ async function Lista() {
   const ag = agenda(seguimientos, new Date());
   const porId = new Map(clientes.map((c) => [c.id, c]));
   const grupos = [
-    { titulo: "Atrasados", lista: ag.vencidos, vacio: "Nada atrasado." },
+    { titulo: "Vencidos", lista: ag.vencidos, vacio: "Nada atrasado." },
     { titulo: "Hoy", lista: ag.deHoy, vacio: "Nada para hoy." },
     { titulo: "Próximos", lista: ag.proximos, vacio: "No hay seguimientos agendados." },
     { titulo: "Últimos realizados", lista: ag.realizados, vacio: "Todavía no hay seguimientos realizados." },

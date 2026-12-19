@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Encabezado } from "@/components/panel/ui";
+import { Cargando, Encabezado } from "@/components/panel/ui";
 import { FormSolicitud } from "@/components/panel/FormSolicitud";
 import { getProduct } from "@/data/catalog";
 
@@ -14,7 +14,7 @@ export default function NuevaSolicitudPage({ searchParams }: PageProps<"/panel/s
   return (
     <div className="mx-auto max-w-3xl">
       <Encabezado titulo="Nueva solicitud" bajada="Para lo que llega por el local, una llamada o WhatsApp. Lo de la web entra solo." />
-      <Suspense fallback={<FormSolicitud />}>
+      <Suspense fallback={<Cargando />}>
         <ConProducto searchParams={searchParams} />
       </Suspense>
     </div>
@@ -22,7 +22,7 @@ export default function NuevaSolicitudPage({ searchParams }: PageProps<"/panel/s
 }
 
 async function ConProducto({ searchParams }: Pick<PageProps<"/panel/solicitudes/nueva">, "searchParams">) {
-  const slug = (await searchParams).producto;
+  const {producto: slug, canal} = await searchParams;
   const producto = typeof slug === "string" ? getProduct(slug) : undefined;
-  return <FormSolicitud key={producto?.slug ?? "vacio"} inicial={producto ? { tipo: "Cotización", descripcion: `Consulta por: ${producto.name}` } : undefined} />;
+  return <FormSolicitud key={producto?.slug ?? String(canal)} inicial={producto ? { tipo: "Cotización", descripcion: `Consulta por: ${producto.name}` } : { canal: canal === "WhatsApp" ? "WhatsApp" : "Local" }} />;
 }

@@ -10,17 +10,17 @@ export const metadata: Metadata = { title: "Ingresar" };
 
 export default function IngresarPage() {
   return (
-    <div className="grid min-h-dvh place-items-center bg-ink bg-[radial-gradient(900px_420px_at_50%_-10%,rgba(232,95,44,0.28),transparent)] px-4 py-10">
-      <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-float sm:p-8">
+    <div className="grid min-h-dvh place-items-center bg-ink px-4 py-10">
+      <div className="w-full max-w-sm rounded-2xl bg-white p-6 border-t-4 border-wasi shadow-rest sm:p-8">
         <div className="flex items-center gap-3">
           <WasiHouse className="h-9 w-auto" />
           <div className="leading-none">
             <div className="font-wide text-2xl font-extrabold text-wasi">WASI</div>
-            <div className="mt-1 text-xs text-ink/60">ElectroFlow</div>
+            <div className="mt-1 text-xs text-ink/70">ElectroFlow</div>
           </div>
         </div>
         <h1 className="mt-6 font-wide text-2xl font-extrabold">Ingresar al panel</h1>
-        <p className="mb-5 mt-1 text-sm text-ink/65">Acceso solo para el responsable del negocio.</p>
+        <p className="mb-5 mt-1 text-sm text-ink/65">Gestiona pedidos, cotizaciones y trabajos.</p>
         <Suspense fallback={<div className="h-40 animate-pulse rounded-xl bg-sand" />}>
           <Acceso />
         </Suspense>

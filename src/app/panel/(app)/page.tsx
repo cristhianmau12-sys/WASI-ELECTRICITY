@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { ArrowUpRight, CalendarClock, FileText, Inbox, Plus, Wrench } from "lucide-react";
-import { ESTADOS_ESPERANDO, agenda, diaLocal, pasoLaValidez, resumenHoy, tableroTrabajos, vigentes } from "@/lib/electroflow/domain";
+import { ArrowUpRight, CalendarClock, FileText, Inbox, Wrench } from "lucide-react";
+import { agenda, diaLocal, pasoLaValidez, resumenHoy, tableroTrabajos, vigentes } from "@/lib/electroflow/domain";
 import { exigirSesion, repositorio } from "@/lib/electroflow/server";
 import { fDiaLargo, horaLocal } from "@/lib/electroflow/formato";
-import { Aviso, Cargando, Encabezado, Enlace, Tarjeta, Vacio } from "@/components/panel/ui";
+import { Aviso, Cargando, Encabezado, Tarjeta, Vacio } from "@/components/panel/ui";
 import { FilaCotizacion, FilaSolicitud, FilaTrabajo } from "@/components/panel/Filas";
 import { FilaSeguimiento } from "@/components/panel/Seguimientos";
 
@@ -37,7 +37,6 @@ async function Hoy() {
   const cots = vigentes(todas);
   const porEnviar = cots.filter((c) => c.estado === "Borrador");
   const vencidas = cots.filter((c) => pasoLaValidez(c, ahora));
-  const esperando = cots.filter((c) => ESTADOS_ESPERANDO.includes(c.estado));
   const tb = tableroTrabajos(trabajos, ahora);
   const porId = new Map(clientes.map((c) => [c.id, c]));
   const h = horaLocal(ahora);
@@ -53,8 +52,8 @@ async function Hoy() {
       href: "/panel/agenda", Icono: CalendarClock, alerta: ag.vencidos.length > 0,
     },
     {
-      texto: "Cotizaciones", valor: esperando.length, nota: "En espera",
-      href: "/panel/cotizaciones", Icono: FileText, alerta: false,
+      texto: "Cotizaciones", valor: porEnviar.length + vencidas.length, nota: "Por revisar",
+      href: porEnviar.length ? "/panel/cotizaciones?ver=Por%20enviar" : "/panel/cotizaciones", Icono: FileText, alerta: vencidas.length > 0,
     },
     {
       texto: "Trabajos · semana", valor: tb.semana.length,
@@ -67,24 +66,16 @@ async function Hoy() {
       <Encabezado
         titulo={h < 12 ? "Buenos días" : h < 19 ? "Buenas tardes" : "Buenas noches"}
         bajada={<span className="block text-sm font-medium first-letter:uppercase">{fDiaLargo(ahora)}</span>}
-        acciones={
-          // En el celular, "Nueva" ya está en la cabecera.
-          <div className="hidden lg:block">
-            <Enlace href="/panel/solicitudes/nueva" variante="primario">
-              <Plus className="size-4" aria-hidden /> Nueva solicitud
-            </Enlace>
-          </div>
-        }
       />
       <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {kpis.map(({ texto, valor, nota, href, Icono, alerta }) => (
           <Link key={href} href={href}
-            className="group rounded-2xl border border-line bg-white p-3 shadow-rest hover:border-casa xl:p-5">
+            className="ef-card group rounded-2xl border border-line bg-white p-3 hover:border-casa xl:p-5">
             <div className="flex items-center justify-between">
               <span className={alerta ? "text-wasi-deep" : "text-casa"}><Icono className="size-5" aria-hidden /></span>
-              <ArrowUpRight className="size-4 text-ink/60 group-hover:text-casa" aria-hidden />
+              <ArrowUpRight className="size-4 text-ink/70 group-hover:text-casa" aria-hidden />
             </div>
-            <div className="mt-2 text-sm font-semibold">{texto}</div>
+            <div className="mt-2 text-sm font-semibold text-ink/75">{texto}</div>
             <div className="mt-1 flex flex-wrap items-baseline gap-x-2">
               <span className="font-wide text-3xl font-extrabold tabular-nums">{valor}</span>
               <span className={alerta ? "text-xs font-semibold text-wasi-deeper" : "text-xs text-ink/75"}>{nota}</span>
@@ -93,24 +84,6 @@ async function Hoy() {
         ))}
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
-        <Tarjeta titulo="Contactar hoy" extra={contactar.length} className="lg:col-span-2">
-          {contactar.length ? (
-            <ul className="grid gap-x-6 divide-y divide-line xl:grid-cols-2 xl:divide-y-0 xl:[&>li:nth-child(n+3)]:border-t xl:[&>li]:border-line">
-              {contactar.map((s) => (
-                <FilaSeguimiento key={s.id} s={s} hoy={hoy} cliente={porId.get(s.clienteId)} />
-              ))}
-            </ul>
-          ) : (
-            <Vacio>
-              Nada pendiente para hoy.{" "}
-              {ag.proximos[0] && (
-                <Link href="/panel/agenda" className="font-semibold text-casa underline-offset-2 hover:underline">
-                  Ver próximos seguimientos
-                </Link>
-              )}
-            </Vacio>
-          )}
-        </Tarjeta>
         <Tarjeta titulo="Solicitudes sin responder" extra={r.nuevas.length}>
           {r.nuevas.length ? (
             <ul>
@@ -132,7 +105,25 @@ async function Hoy() {
             </div>
           )}
         </Tarjeta>
-        <Tarjeta titulo="Cotizaciones que piden acción" extra={porEnviar.length + vencidas.length}>
+        <Tarjeta titulo="Contactar hoy" extra={contactar.length}>
+          {contactar.length ? (
+            <ul className="divide-y divide-line">
+              {contactar.map((s) => (
+                <FilaSeguimiento key={s.id} s={s} hoy={hoy} cliente={porId.get(s.clienteId)} />
+              ))}
+            </ul>
+          ) : (
+            <Vacio>
+              Nada pendiente para hoy.{" "}
+              {ag.proximos[0] && (
+                <Link href="/panel/agenda" className="font-semibold text-casa underline-offset-2 hover:underline">
+                  Ver próximos seguimientos
+                </Link>
+              )}
+            </Vacio>
+          )}
+        </Tarjeta>
+        <Tarjeta titulo="Cotizaciones por revisar" extra={porEnviar.length + vencidas.length}>
           {porEnviar.length + vencidas.length ? (
             <ul>
               {porEnviar.map((c) => (
@@ -146,18 +137,7 @@ async function Hoy() {
             <Vacio>No hay borradores por enviar ni cotizaciones vencidas.</Vacio>
           )}
         </Tarjeta>
-        <Tarjeta titulo="Visitas agendadas" extra={r.visitas.length}>
-          {r.visitas.length ? (
-            <ul>
-              {r.visitas.map((s) => (
-                <FilaSolicitud key={s.codigo} s={s} c={porId.get(s.clienteId)} />
-              ))}
-            </ul>
-          ) : (
-            <Vacio>No hay visitas agendadas.</Vacio>
-          )}
-        </Tarjeta>
-        <Tarjeta titulo="Trabajos de esta semana" extra={tb.semana.length}>
+        <Tarjeta titulo="Trabajos de la semana" extra={tb.semana.length}>
           {tb.semana.length ? (
             <ul>
               {tb.semana.map((t) => (
@@ -173,6 +153,17 @@ async function Hoy() {
                 </Link>
               )}
             </Vacio>
+          )}
+        </Tarjeta>
+        <Tarjeta titulo="Visitas agendadas" extra={r.visitas.length}>
+          {r.visitas.length ? (
+            <ul>
+              {r.visitas.map((s) => (
+                <FilaSolicitud key={s.codigo} s={s} c={porId.get(s.clienteId)} />
+              ))}
+            </ul>
+          ) : (
+            <Vacio>No hay visitas agendadas.</Vacio>
           )}
         </Tarjeta>
       </div>

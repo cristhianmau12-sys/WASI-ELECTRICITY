@@ -1,3 +1,4 @@
+import { Inbox } from "lucide-react";
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/cn";
@@ -32,7 +33,7 @@ export function Enlace({ variante = "normal", chico, className, ...p }: Componen
 
 export function Tarjeta({ titulo, extra, children, className }: { titulo?: ReactNode; extra?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={cn("rounded-2xl border border-line bg-white p-4 shadow-rest sm:p-5", className)}>
+    <section className={cn("ef-card rounded-2xl border border-line bg-white p-4 sm:p-5", className)}>
       {titulo && (
         <div className="mb-1 flex items-center justify-between gap-3 border-b border-line pb-3">
           <h2 className="font-wide text-lg font-bold">{titulo}</h2>
@@ -63,24 +64,24 @@ type Estado = SolicitudEstado | CotizacionEstado | SeguimientoEstado | TrabajoEs
 const COLOR_ESTADO: Record<Estado, string> = {
   Nueva: "bg-[#fde7dc] text-wasi-deeper",
   "En revisión": "bg-casa-tint text-casa",
-  "Visita agendada": "bg-[#fdf0d5] text-[#8a5200]",
+  "Visita agendada": "bg-ef-warn-bg text-ef-warn",
   Cotizada: "bg-casa-tint text-casa",
-  Ganada: "bg-[#dcf3e8] text-[#0f6b45]",
+  Ganada: "bg-ef-ok-bg text-ef-ok",
   Perdida: "bg-sand text-ink/70",
   Descartada: "bg-sand text-ink/70",
   Borrador: "bg-sand text-ink/75",
   Enviada: "bg-casa-tint text-casa",
-  "En negociación": "bg-[#fdf0d5] text-[#8a5200]",
-  Aceptada: "bg-[#dcf3e8] text-[#0f6b45]",
+  "En negociación": "bg-ef-warn-bg text-ef-warn",
+  Aceptada: "bg-ef-ok-bg text-ef-ok",
   Rechazada: "bg-sand text-ink/70",
   Vencida: "bg-sand text-ink/70",
   Pendiente: "bg-casa-tint text-casa",
-  Pospuesto: "bg-[#fdf0d5] text-[#8a5200]",
-  Hecho: "bg-[#dcf3e8] text-[#0f6b45]",
+  Pospuesto: "bg-ef-warn-bg text-ef-warn",
+  Hecho: "bg-ef-ok-bg text-ef-ok",
   Cancelado: "bg-sand text-ink/70",
   Programado: "bg-casa-tint text-casa",
-  "En curso": "bg-[#fdf0d5] text-[#8a5200]",
-  Terminado: "bg-[#dcf3e8] text-[#0f6b45]",
+  "En curso": "bg-ef-warn-bg text-ef-warn",
+  Terminado: "bg-ef-ok-bg text-ef-ok",
 };
 
 export function ChipEstado({ estado }: { estado: Estado }) {
@@ -97,14 +98,14 @@ export const Codigo = ({ children }: { children: ReactNode }) => (
 );
 
 export function Vacio({ children }: { children: ReactNode }) {
-  return <p className="px-1 py-6 text-center text-ink/75">{children}</p>;
+  return <p className="px-1 py-6 text-center text-sm text-ink/75"><Inbox aria-hidden className="mx-auto mb-2 size-8 text-casa" />{children}</p>;
 }
 
 export function Cargando({ filas = 4 }: { filas?: number }) {
   return (
     <div role="status" aria-busy="true" aria-label="Cargando" className="space-y-3">
       {Array.from({ length: filas }, (_, i) => (
-        <div key={i} className="h-16 animate-pulse rounded-2xl bg-sand" />
+        <div key={i} className="h-16 motion-safe:animate-pulse rounded-2xl bg-sand" />
       ))}
     </div>
   );
@@ -134,7 +135,7 @@ export function Campo({
       </span>
       {children}
       {ayuda && !error && <span className="text-[0.8rem] font-normal text-ink/75">{ayuda}</span>}
-      {error && <span className="text-[0.8rem] font-medium text-[#b42318]">{error}</span>}
+      {error && <span className="text-[0.8rem] font-medium text-ef-danger">{error}</span>}
     </label>
   );
 }
@@ -151,4 +152,13 @@ export function Aviso({ tono = "info", children }: { tono?: "info" | "error" | "
       {children}
     </div>
   );
+}
+
+export function TablaPanel({ columnas, children }: { columnas: [string,string,string]; children: ReactNode }) {
+  return <ul className="ef-grid">
+    <li aria-hidden className="text-xs font-semibold uppercase tracking-wider text-ink/70">
+      {columnas.map(c => <span key={c}>{c}</span>)}
+    </li>
+    {children}
+  </ul>;
 }

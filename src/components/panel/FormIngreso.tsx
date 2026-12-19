@@ -1,11 +1,13 @@
 "use client";
 
-import { useActionState } from "react";
+import { useAccion } from "./useAccion";
+
+
 import { ingresarAccion, type Estado } from "@/app/panel/acciones";
 import { Aviso, Boton, Campo, campoBase } from "./ui";
 
 export function FormIngreso({ pista }: { pista?: string }) {
-  const [estado, accion, enviando] = useActionState<Estado, FormData>(ingresarAccion, null);
+  const [estado, accion, enviando] = useAccion(ingresarAccion, null);
   return (
     <form action={accion} className="grid gap-4">
       <Campo etiqueta="Contraseña">
@@ -24,7 +26,7 @@ export function FormIngreso({ pista }: { pista?: string }) {
       <Boton variante="primario" disabled={enviando}>
         {enviando ? "Verificando…" : "Ingresar"}
       </Boton>
-      {pista && <p className="text-[0.8rem] text-ink/60">{pista}</p>}
+      {pista && <p className="text-[0.8rem] text-ink/70">{pista}</p>}
     </form>
   );
 }

@@ -1,6 +1,8 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useAccion } from "./useAccion";
+
+import { useState } from "react";
 import { MOTIVOS_RECHAZO, type CotizacionEstado } from "@/lib/electroflow/domain";
 import { estadoCotizacionAccion, type Estado } from "@/app/panel/acciones";
 import { Aviso, Boton, campoBase } from "./ui";
@@ -28,7 +30,7 @@ export function AccionesCotizacion({
   diasSeguimiento: number;
   vencioSugerido: boolean;
 }) {
-  const [res, accion, enviando] = useActionState<Estado, FormData>(estadoCotizacionAccion, null);
+  const [res, accion, enviando] = useAccion(estadoCotizacionAccion, null);
   const [abierto, setAbierto] = useState<"Enviada" | "Rechazada" | null>(null);
   const [visto, setVisto] = useState<Estado>(null);
   if (res !== visto) {
@@ -106,7 +108,7 @@ export function AccionesCotizacion({
           )}
         </form>
       )}
-      {pasos.includes("Aceptada") && <p className="text-[0.8rem] text-ink/60">Al aceptarla, la solicitud pasa a Ganada.</p>}
+      {pasos.includes("Aceptada") && <p className="text-[0.8rem] text-ink/70">Al aceptarla, la solicitud pasa a Ganada.</p>}
     </div>
   );
 }

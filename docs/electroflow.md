@@ -4,15 +4,16 @@ ElectroFlow es el panel del dueño dentro del mismo sitio, en `/panel`. Sirve pa
 registrar cada pedido, saber a quién falta responder y no perder clientes.
 No reemplaza a WhatsApp: ordena lo que entra por WhatsApp, el local, el teléfono y la web.
 
-Estado: **Fase 5 lista** (clientes, solicitudes, cotizaciones, seguimientos, trabajos,
-indicadores con exportación CSV y "Sigue tu pedido"). La Fase 6 suma la lista de precios
-guardados, una prueba de uso real cronometrada, pruebas completas y la guía del dueño.
+El [panel de mostrador](panel-pro/README.md) incluye precios, reporte mensual y
+[guía del dueño](panel-pro/GUIA-DUENO.md). Queda pendiente la prueba en el negocio.
+La lupa o Ctrl + K busca clientes, solicitudes, cotizaciones y trabajos por texto o código.
+Desde la cabecera se puede registrar un pedido del local o de WhatsApp.
 
 ## Qué hace hoy
 
 | Pantalla | Ruta | Para qué |
 | --- | --- | --- |
-| Hoy | `/panel` | Solicitudes sin responder, a quién contactar hoy, cotizaciones que piden acción y cuatro números del día. |
+| Hoy | `/panel` | Solicitudes sin responder, a quién contactar hoy, cotizaciones que piden acción y trabajos en curso. |
 | Solicitudes | `/panel/solicitudes` | Lista con búsqueda (código, nombre, teléfono, comunidad, texto) y filtros por estado. |
 | Nueva solicitud | `/panel/solicitudes/nueva` | Pedido que llegó por WhatsApp, el local o una llamada. |
 | Detalle | `/panel/solicitudes/WASI-XXXXX` | Datos, cambio de estado con motivo, historial y enlace al WhatsApp del cliente. |
@@ -26,8 +27,10 @@ guardados, una prueba de uso real cronometrada, pruebas completas y la guía del
 | Nuevo trabajo | `/panel/trabajos/nuevo?cotizacion=COT-2026-001` | Solo desde una cotización aceptada; trae descripción y lugar sugeridos. |
 | Trabajo | `/panel/trabajos/TRB-0001` | Programar, empezar, terminar (con postventa), cancelar con motivo, editar datos, historial. |
 | Indicadores | `/panel/indicadores?d=30` | Números del período (7, 30, 90 o 365 días), embudo, origen, tipo de pedido, motivos de pérdida; imprimible. |
+| Reporte mensual | `/panel/reporte?mes=2026-12` | Resumen por mes calendario con impresión y PDF. |
 | Exportar | `/panel/exportar/{tabla}` | CSV de clientes, solicitudes, cotizaciones, ítems, seguimientos o trabajos. |
-| Más (celular) | `/panel/mas` | En la barra inferior del celular: Trabajos, Clientes, Indicadores, ver la web, salir. |
+| Productos | `/panel/productos` | Buscar por nombre, marca o slug, filtrar por categoría y crear, editar, ocultar o eliminar productos. |
+| Más (celular) | `/panel/mas` | En la barra inferior del celular: Trabajos, Clientes, Productos, Indicadores, Reporte mensual, ver la web, salir. |
 | Ingreso | `/panel/ingresar` | Contraseña del dueño. |
 | Sigue tu pedido (público) | `/pedido` | El cliente ve el avance con su código y los últimos 4 dígitos de su teléfono. |
 
@@ -80,6 +83,29 @@ Reglas principales (todas en `src/lib/electroflow/domain.ts`, con pruebas):
   o Descartada.
 - **Enviar por WhatsApp:** abre WhatsApp con el resumen (ítems, total, validez y enlace a
   "Sigue tu pedido"). El panel no sabe si se mandó: el dueño la marca enviada.
+
+Duplicar abre una copia para la misma solicitud. Al guardarla se asigna otro código.
+Guardar y abrir WhatsApp prepara el mensaje. El envío y la confirmación siguen siendo manuales.
+
+#### Usar productos en una cotización
+
+El primer producto puede definir la tarifa de IVA. El editor avisa si otro producto
+tiene una tarifa incompatible, porque se aplica una sola por cotización.
+Registrar únicamente marcas confirmadas por el dueño. Los precios de ejemplo
+de la demo no se trasladan a Sheets.
+
+En una cotización nueva o al editar, busca por nombre, marca o slug y toca
+un resultado para agregarlo. Se sugieren los productos visibles. El editor
+copia nombre, marca, unidad y precio sin IVA. Si falta el precio, complétalo
+antes de guardar el borrador. Cambiar el precio de una línea solo afecta
+a esa cotización. Cada versión conserva los valores que se guardaron en ella.
+
+Para reutilizar una línea escrita a mano, elige el tipo **Producto**, completa
+la descripción, unidad y precio unitario y pulsa **Guardar este ítem como producto**.
+Elige su categoría y confirma. Se crea de inmediato una ficha visible marcada
+**Por confirmar**, incluso si después cancelas la cotización. Puedes revisarla en
+**Productos**. La columna Unidad se agrega al preparar la hoja. Las fichas
+anteriores usan `u` hasta que el dueño elija otra unidad de venta.
 
 ### Seguimientos y agenda (Fase 4)
 
@@ -135,6 +161,63 @@ Reglas principales (todas en `src/lib/electroflow/domain.ts`, con pruebas):
   hoja de cálculo no las ejecute como fórmula. El CSV incluye **todos** los datos (no solo el
   período) y contiene datos personales: no compartirlo. Sin sesión, la descarga se rechaza.
 
+### Productos (Fase 6)
+
+- Abre **Productos** desde el menú lateral o desde **Más** en el celular. Puedes
+  crear productos, editarlos y desmarcar **Visible** para ocultarlos. Para borrar
+  una ficha, abre **Eliminar producto** y confirma en la pantalla siguiente.
+- El slug se genera a partir del nombre si lo dejas vacío. Se puede corregir en
+  el formulario y debe ser único, incluso para productos ocultos. Las categorías
+  son las del catálogo del sitio. Las especificaciones se ingresan una por línea
+  con el formato `Clave: Valor`.
+- El precio se escribe en USD con coma o punto decimal y se guarda en centavos
+  enteros. Dejarlo en blanco guarda un producto sin precio. La pestaña
+  **Productos** guarda las especificaciones como JSON y los indicadores como
+  **Sí** o **No**. Edita estos datos desde el panel.
+- La demo copia los productos actuales de `src/data/catalog.ts` a memoria y
+  recupera esa copia al reiniciar. En Sheets, **Productos** se crea vacía.
+  El adaptador verifica el slug antes de escribir con Code.gs genérico. Dos escrituras simultáneas podrían colisionar. Validar en una hoja de prueba.
+
+#### Sincronización futura con la web pública
+
+La web lee `src/data/catalog.ts` al compilar. El panel guarda sus fichas por
+separado, así que crear, editar, ocultar o eliminar en el panel no modifica la
+web ni las cotizaciones.
+
+1. Para iniciar la planilla con el catálogo actual, importar sus fichas una sola
+   vez por slug, conservando las categorías, los datos pendientes y los precios
+   ausentes. Revisar con el dueño antes de usar la hoja como fuente de publicación.
+2. Crear una tarea de exportación que lea **Productos** con el repositorio en el
+   servidor y valide categorías, slugs y precios. La primera exportación requiere
+   conciliar cada slug con el catálogo estático. Conservar de los datos actuales
+   los atributos adicionales que necesita la web (resumen, usos e ilustración) y
+   completar los nuevos con el dueño. Generar una salida estática que excluya los
+   ocultos y las bajas verificadas. Una lectura fallida de Sheets debe abortar
+   la exportación, sin afectar el catálogo publicado.
+3. Revisar el diff y la vista previa antes de aprobar el cambio. Recién con esa
+   aprobación, recompilar y publicar. El navegador seguiría sirviendo el catálogo
+   estático, sin consultar Sheets ni recibir credenciales.
+
+### Reporte mensual
+
+Abre **Reporte mensual** en la barra lateral o en **Más** desde el celular.
+Elige un mes y pulsa **Ver mes**. Para guardar una copia usa **Imprimir o guardar PDF**
+y elige PDF en el diálogo de impresión. El documento indica si se generó en demo.
+
+- Se usa el mes calendario de Ecuador. Las solicitudes cuentan por fecha de recepción,
+  cualquiera sea su estado actual. Para Web se desglosa la fuente del enlace.
+- Cada código cuenta una vez por mes de envío, con el total en centavos de la última
+  versión enviada ese mes. Los cierres se cuentan por fecha de respuesta. Ganado suma
+  las aceptadas y perdidas cuenta las rechazadas. Una cotización vencida puede renovarse.
+  La tasa es aceptadas sobre aceptadas más rechazadas. Sin respuestas se indica «Sin cierres».
+- Seguimientos vencidos cuenta los pendientes o pospuestos con fecha programada en
+  el mes elegido y anterior a hoy. Refleja el estado actual de la agenda.
+- Las listas muestran hasta cinco productos y categorías por número de solicitudes.
+  Se buscan nombres completos del catálogo actual en las descripciones, ignorando
+  mayúsculas, tildes y puntuación. Se incluye la categoría de cada producto reconocido.
+  Cada nombre cuenta una vez por solicitud. Abreviaturas y descripciones genéricas
+  pueden quedar sin identificar porque las solicitudes guardan texto libre.
+
 ## Cómo está armado
 
 ```
@@ -181,7 +264,7 @@ Nada de esto tiene costo. Se hace con el dueño y su cuenta de Google.
 1. **Planilla.** Seguir el encabezado de `integrations/google-sheets/Code.gs`
    (hoja nueva, pegar el script, propiedad `SECRET`, ejecutar `instalar`, implementar
    como aplicación web). Las pestañas Clientes, Solicitudes, Cotizaciones, Ítems,
-   Seguimientos, Trabajos, Historial y Config se crean solas la primera vez que el sitio se conecta.
+   Seguimientos, Trabajos, Productos, Historial y Config se crean solas la primera vez que el sitio se conecta.
    En Config se pueden cambiar `iva_pct`, `validez_dias`, `dias_seguimiento` y
    `condiciones` (texto por defecto de las cotizaciones). Los montos se ven en dólares.
 2. **Contraseña del dueño.** En la carpeta del proyecto:
@@ -240,7 +323,7 @@ Para probar en la computadora sin Google: `npm run dev` y abrir
   necesita servidor; ahí "Sigue tu pedido" muestra un avance de ejemplo marcado como tal. Para mostrarlo se usa `next start` con `ELECTROFLOW_DEMO=1`.
 - Los indicadores se calculan leyendo toda la planilla en cada carga (1 a 3 segundos con
   Google Sheets). Con miles de filas convendrá una base de datos.
-- Los trabajos tienen día, no hora. En el celular, Trabajos, Clientes e Indicadores están
+- Los trabajos tienen día, no hora. En el celular, Trabajos, Clientes, Productos e Indicadores están
   bajo "Más" (un toque extra) para que la barra inferior siga siendo cómoda.
 - Alojamiento: el plan gratuito de Vercel no permite uso comercial. Está por decidir.
 

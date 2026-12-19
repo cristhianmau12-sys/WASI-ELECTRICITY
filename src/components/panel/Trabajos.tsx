@@ -1,6 +1,8 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useAccion } from "./useAccion";
+
+import { useState } from "react";
 import { crearTrabajoAccion, editarTrabajoAccion, estadoTrabajoAccion, type Estado } from "@/app/panel/acciones";
 import { DIAS_POSTVENTA, type Trabajo, type TrabajoEstado } from "@/lib/electroflow/domain";
 import { Aviso, Boton, Campo, campoBase } from "./ui";
@@ -26,7 +28,7 @@ export function FormTrabajo({
   estado?: TrabajoEstado;
   alGuardar?: () => void;
 }) {
-  const [res, accion, guardando] = useActionState<Estado, FormData>(id ? editarTrabajoAccion : crearTrabajoAccion, null);
+  const [res, accion, guardando] = useAccion(id ? editarTrabajoAccion : crearTrabajoAccion, null);
   const [visto, setVisto] = useState<Estado>(null);
   if (res !== visto) {
     setVisto(res);
@@ -113,7 +115,7 @@ const TEXTO: Record<TrabajoEstado, string> = {
  * cancelar pide el motivo. Lo demás es un solo toque.
  */
 export function AccionesTrabajo({ id, estado, pasos, fecha, hoy }: { id: string; estado: TrabajoEstado; pasos: readonly TrabajoEstado[]; fecha: string; hoy: string }) {
-  const [res, accion, enviando] = useActionState<Estado, FormData>(estadoTrabajoAccion, null);
+  const [res, accion, enviando] = useAccion(estadoTrabajoAccion, null);
   const [abierto, setAbierto] = useState<"Programado" | "Terminado" | "Cancelado" | null>(null);
   const [visto, setVisto] = useState<Estado>(null);
   if (res !== visto) {
@@ -165,7 +167,7 @@ export function AccionesTrabajo({ id, estado, pasos, fecha, hoy }: { id: string;
           <input type="hidden" name="id" value={id} />
           <input type="hidden" name="estado" value="Cancelado" />
           <Campo etiqueta="Por qué se cancela" error={e.motivo}>
-            <input name="motivo" maxLength={300} required aria-invalid={!!e.motivo} className={campoBase} />
+            <input name="motivo" defaultValue={res?.valores?.motivo} maxLength={300} required aria-invalid={!!e.motivo} className={campoBase} />
           </Campo>
           <div className="flex flex-wrap gap-2">
             <Boton variante="primario" chico disabled={enviando}>
@@ -191,7 +193,7 @@ export function AccionesTrabajo({ id, estado, pasos, fecha, hoy }: { id: string;
         </form>
       )}
       {estado === "Programado" && pasos.includes("Pendiente") && !abierto && (
-        <p className="text-[0.8rem] text-ink/60">Volver a pendiente le quita la fecha.</p>
+        <p className="text-[0.8rem] text-ink/70">Volver a pendiente le quita la fecha.</p>
       )}
     </div>
   );

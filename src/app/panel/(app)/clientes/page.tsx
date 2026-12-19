@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Search } from "lucide-react";
 import { exigirSesion, repositorio } from "@/lib/electroflow/server";
-import { Cargando, Encabezado, Tarjeta, Vacio, campoBase } from "@/components/panel/ui";
+import { Cargando, Encabezado, TablaPanel, Tarjeta, Vacio, campoBase } from "@/components/panel/ui";
 import { FilaCliente } from "@/components/panel/Filas";
 import { cn } from "@/lib/cn";
 
@@ -45,11 +45,11 @@ async function Lista({ searchParams }: Pick<PageProps<"/panel/clientes">, "searc
       </form>
       <Tarjeta extra={`${lista.length} de ${clientes.length}`} titulo={q ? "Resultados" : "Todos"}>
         {lista.length ? (
-          <ul>
+          <TablaPanel columnas={["Cliente", "Actividad", "Contacto"]}>
             {lista.map((c) => (
               <FilaCliente key={c.id} c={c} n={cuenta.get(c.id) ?? 0} />
             ))}
-          </ul>
+          </TablaPanel>
         ) : (
           <Vacio>{q ? `Ningún cliente coincide con «${q}».` : "Todavía no hay clientes."}</Vacio>
         )}

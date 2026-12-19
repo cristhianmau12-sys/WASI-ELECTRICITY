@@ -1,0 +1,48 @@
+@reference "../globals.css";
+
+@theme inline {
+  --color-ef-ok: #12643f;
+  --color-ef-ok-bg: #e0f5eb;
+  --color-ef-warn: #804700;
+  --color-ef-warn-bg: #fff1d6;
+  --color-ef-danger: #a32620;
+  --radius-ef: 1rem;
+}
+
+.ef {
+  @apply font-sans text-ink;
+  --ef-card: 0 1px 3px rgb(11 18 32 / .05);
+}
+.ef :is(h1,h2,h3,legend) {font-family:var(--font-jakarta),sans-serif;letter-spacing:-.025em}
+.ef :is(button,a,input,select,textarea,summary):focus-visible {outline:3px solid var(--color-casa-soft);outline-offset:3px}
+.ef :is(input,textarea,select):not([type=checkbox],[type=hidden],[type=radio]) {min-width:0;max-width:100%;border-color:var(--color-mist)}
+.ef :is(button,summary) {min-height:44px}
+.ef :is(button, a) {transition:background-color .18s, color .18s, border-color .18s}
+.ef main :is(h1,h2,h3,p,li) {overflow-wrap:anywhere}
+.ef .ef-card {@apply rounded-ef; box-shadow:var(--ef-card)}
+.ef .ef-card > header {padding-bottom:.85rem}
+.ef .ef-grid > li {display:grid;gap:.5rem;padding:1rem 0;border-bottom:1px solid var(--color-line)}
+.ef .ef-grid > li:last-child {border:0}
+@media(min-width: 800px) {
+  .ef .ef-grid > li {grid-template-columns:minmax(0,1fr) 10rem 12rem;align-items:center}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .ef .ef-sheet {animation:ef-enter .18s ease-out}
+  @keyframes ef-enter {from{opacity:0;transform:translateY(12px)}}
+}
+@media print {
+  .ef .ef-card {box-shadow:none}
+  .ef main {max-width:none}
+}
+/* Utilidades limitadas al panel, sin extender la hoja pública. */
+.ef .bg-ef-ok-bg { @apply bg-ef-ok-bg; }
+.ef .text-ef-ok { @apply text-ef-ok; }
+.ef .bg-ef-warn-bg { @apply bg-ef-warn-bg; }
+.ef .text-ef-warn { @apply text-ef-warn; }
+.ef .text-ef-danger { @apply text-ef-danger; }
+.ef .ef-grid > li:first-child { display:none; }
+@media (min-width:800px) {
+  .ef .ef-grid > li:first-child {display:grid}
+}
+.ef main :is(button,a,input,textarea,select) {scroll-margin-block:6rem}
+.ef main .ef-sheet {z-index:45}

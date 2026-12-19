@@ -42,10 +42,11 @@ async function Tablero() {
           {tb.atrasados.length === 1 ? "Un trabajo programado ya pasó su día" : `${tb.atrasados.length} trabajos programados ya pasaron su día`}: empiézalo o reprográmalo.
         </Aviso>
       )}
-      <Tarjeta titulo="Esta semana" extra={tb.semana.length}>
+      <details className="rounded-xl border border-line bg-white px-4">
+        <summary className="cursor-pointer py-3 font-semibold">Esta semana · {tb.semana.length}</summary>
         {lista(tb.semana, "Nada programado para los próximos 7 días.")}
-      </Tarjeta>
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-3">
+      </details>
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
         <Tarjeta titulo="Por programar" extra={c.Pendiente.length}>
           {lista(c.Pendiente, "Ninguno.", true)}
         </Tarjeta>

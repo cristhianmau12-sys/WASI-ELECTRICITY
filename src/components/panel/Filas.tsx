@@ -1,8 +1,17 @@
+import { AccionesTrabajo } from "./Trabajos";
 import Link from "next/link";
 import type { Cliente, Cotizacion, Solicitud, Trabajo } from "@/lib/electroflow/domain";
 import { fDinero, telefonoLegible } from "@/lib/electroflow/domain";
 import { fDiaRelativo, fRelativa } from "@/lib/electroflow/formato";
-import { ChipEstado, Codigo } from "./ui";
+import { Enlace, ChipEstado, Codigo } from "./ui";
+
+export function Contacto({ cliente }: { cliente?: Cliente }) {
+  if (!cliente?.telefono) return null;
+  return <a href={`https://wa.me/${cliente.telefono}`} target="_blank" rel="noopener noreferrer"
+    aria-label={`WhatsApp de ${cliente.nombre}`} className="inline-flex min-h-11 items-center rounded-xl bg-ef-ok-bg px-3 text-sm font-semibold text-ef-ok hover:underline">
+    WhatsApp
+  </a>;
+}
 
 export function FilaSolicitud({ s, c }: { s: Solicitud; c?: Cliente }) {
   return (
@@ -16,11 +25,16 @@ export function FilaSolicitud({ s, c }: { s: Solicitud; c?: Cliente }) {
         </div>
         <div className="flex flex-wrap items-center gap-x-2 text-right sm:block">
           <ChipEstado estado={s.estado} />
-          <div className="mt-1 text-xs text-ink/60">
+          <div className="mt-1 text-xs text-ink/70">
             {fRelativa(s.recibida)} · <Codigo>{s.codigo}</Codigo>
           </div>
         </div>
       </Link>
+      <div className="flex flex-wrap gap-2 pb-3">
+        <Contacto cliente={c} />
+        {s.estado !== "Descartada" && s.estado !== "Perdida" &&
+          <Enlace href={`/panel/cotizaciones/nueva?solicitud=${s.codigo}`} chico>Cotizar</Enlace>}
+      </div>
     </li>
   );
 }
@@ -28,20 +42,14 @@ export function FilaSolicitud({ s, c }: { s: Solicitud; c?: Cliente }) {
 export function FilaCliente({ c, n }: { c: Cliente; n: number }) {
   return (
     <li className="border-t border-line first:border-t-0">
-      <Link href={`/panel/clientes/${c.id}`} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg px-1 py-3 hover:bg-paper">
-        <div className="min-w-0 flex-[1_1_10rem]">
-          <div className="font-semibold [overflow-wrap:anywhere]">{c.nombre}</div>
-          <div className="text-sm text-ink/75 [overflow-wrap:anywhere]">
-            {c.comunidad} · {c.tipo}
-          </div>
-        </div>
-        <div className="shrink-0 text-right text-sm text-ink/65">
-          <div className="font-semibold text-ink">
-            {n} {n === 1 ? "solicitud" : "solicitudes"}
-          </div>
-          {c.telefono ? telefonoLegible(c.telefono) : "Sin teléfono"}
-        </div>
+      <Link href={`/panel/clientes/${c.id}`} className="grid min-h-11 content-center hover:text-casa">
+        <span className="font-semibold">{c.nombre}</span>
+        <span className="text-sm text-ink/75">{c.comunidad} · {c.tipo}</span>
       </Link>
+      <span className="text-sm">{n} {n === 1 ? "solicitud" : "solicitudes"}</span>
+      <div>{c.telefono ? <Contacto cliente={c} /> : "Sin teléfono"}
+        <div className="text-sm text-ink/75">{telefonoLegible(c.telefono)}</div>
+      </div>
     </li>
   );
 }
@@ -58,13 +66,17 @@ export function FilaCotizacion({ c, cliente, vencio }: { c: Cotizacion; cliente?
         </div>
         <div className="flex flex-wrap items-center gap-x-2 text-right sm:block">
           <ChipEstado estado={c.estado} />
-          <div className="mt-1 text-xs text-ink/60">
+          <div className="mt-1 text-xs text-ink/70">
             {vencio && <span className="font-semibold text-[#8a5200]">Pasó la validez · </span>}
             <Codigo>{c.id}</Codigo>
             {c.version > 1 && ` v${c.version}`}
           </div>
         </div>
       </Link>
+      <div className="flex flex-wrap gap-2 pb-3">
+        {c.estado === "Borrador" && <Enlace href={`/panel/cotizaciones/${c.id}/editar`} chico>Editar</Enlace>}
+        <Contacto cliente={cliente} />
+      </div>
     </li>
   );
 }
@@ -91,7 +103,7 @@ export function FilaTrabajo({ t, cliente, hoy, enColumna }: { t: Trabajo; client
           <div className="text-sm text-ink/65">
             {cliente?.nombre ?? t.clienteId} · {t.lugar}
           </div>
-          <div className="mt-0.5 text-xs text-ink/60">{meta}</div>
+          <div className="mt-0.5 text-xs text-ink/70">{meta}</div>
         </Link>
       ) : (
         <Link href={`/panel/trabajos/${t.id}`} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg px-1 py-3 hover:bg-paper">
@@ -103,10 +115,16 @@ export function FilaTrabajo({ t, cliente, hoy, enColumna }: { t: Trabajo; client
           </div>
           <div className="flex flex-wrap items-center gap-x-2 text-right sm:block">
             <ChipEstado estado={t.estado} />
-            <div className="mt-1 text-xs text-ink/60">{meta}</div>
+            <div className="mt-1 text-xs text-ink/70">{meta}</div>
           </div>
         </Link>
       )}
+      {!cerrado && <div className="flex flex-wrap gap-2 pb-3">
+        <Contacto cliente={cliente} />
+        {t.estado === "En curso"
+          ? <AccionesTrabajo id={t.id} estado={t.estado} pasos={["Terminado"]} fecha={t.fecha} hoy={hoy}/>
+          : <Enlace href={`/panel/trabajos/${t.id}`} chico>Gestionar</Enlace>}
+      </div>}
     </li>
   );
 }
