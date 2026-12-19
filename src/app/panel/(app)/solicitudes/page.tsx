@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Plus, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { ESTADOS_CERRADOS, SOLICITUD_ESTADOS, buscarSolicitudes } from "@/lib/electroflow/domain";
 import { exigirSesion, repositorio } from "@/lib/electroflow/server";
-import { Cargando, Encabezado, Enlace, Tarjeta, Vacio, campoBase } from "@/components/panel/ui";
+import { Cargando, Encabezado, Tarjeta, Vacio, campoBase } from "@/components/panel/ui";
 import { FilaSolicitud } from "@/components/panel/Filas";
 import { cn } from "@/lib/cn";
 
@@ -18,11 +18,6 @@ export default function SolicitudesPage({ searchParams }: PageProps<"/panel/soli
       <Encabezado
         titulo="Solicitudes"
         bajada="Todo lo que entra por la web, WhatsApp, el local o por llamada."
-        acciones={
-          <Enlace href="/panel/solicitudes/nueva" variante="primario">
-            <Plus className="size-4" aria-hidden /> Nueva solicitud
-          </Enlace>
-        }
       />
       <Suspense fallback={<Cargando />}>
         <Lista searchParams={searchParams} />

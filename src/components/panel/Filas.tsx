@@ -41,20 +41,14 @@ export function FilaSolicitud({ s, c }: { s: Solicitud; c?: Cliente }) {
 export function FilaCliente({ c, n }: { c: Cliente; n: number }) {
   return (
     <li className="border-t border-line first:border-t-0">
-      <Link href={`/panel/clientes/${c.id}`} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg px-1 py-3 hover:bg-paper">
-        <div className="min-w-0 flex-[1_1_10rem]">
-          <div className="font-semibold [overflow-wrap:anywhere]">{c.nombre}</div>
-          <div className="text-sm text-ink/75 [overflow-wrap:anywhere]">
-            {c.comunidad} · {c.tipo}
-          </div>
-        </div>
-        <div className="shrink-0 text-right text-sm text-ink/65">
-          <div className="font-semibold text-ink">
-            {n} {n === 1 ? "solicitud" : "solicitudes"}
-          </div>
-          {c.telefono ? telefonoLegible(c.telefono) : "Sin teléfono"}
-        </div>
+      <Link href={`/panel/clientes/${c.id}`} className="grid min-h-11 content-center hover:text-casa">
+        <span className="font-semibold">{c.nombre}</span>
+        <span className="text-sm text-ink/75">{c.comunidad} · {c.tipo}</span>
       </Link>
+      <span className="text-sm">{n} {n === 1 ? "solicitud" : "solicitudes"}</span>
+      <div>{c.telefono ? <Contacto cliente={c} /> : "Sin teléfono"}
+        <div className="text-sm text-ink/75">{telefonoLegible(c.telefono)}</div>
+      </div>
     </li>
   );
 }

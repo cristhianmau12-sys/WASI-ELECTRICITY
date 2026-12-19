@@ -16,6 +16,12 @@ Las entradas anteriores al 2026-12-17 están resumidas en la tabla de PRs de `CL
 
 ---
 
+## 2026-12-19 · Codex · `codex/panel-pro` (base PR 11) · Solicitudes y clientes
+- Qué cambió: Anticipé el reconocimiento de clientes por teléfono, validé formatos ecuatorianos solo en el panel y organicé las fichas en columnas adaptables.
+- Archivos: page.tsx, acciones.ts, Filas.tsx, FormSolicitud.tsx, domain.ts, panel-pro.test.mjs.
+- Por qué: No volver a escribir datos ni crear duplicados.
+- Pendientes / riesgos: Los números internacionales captados en la web requieren revisión manual al editar la ficha.
+
 ## 2026-12-19 · Codex · `codex/panel-pro` (base PR 11) · Hoy y acciones directas
 - Qué cambió: Puse las solicitudes y la agenda en paralelo, separé cotizaciones por revisar y agregué accesos rápidos por fila.
 - Archivos: page.tsx, Filas.tsx.

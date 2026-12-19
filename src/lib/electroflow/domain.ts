@@ -1748,3 +1748,12 @@ export function buscarPanel(q: string, clientes: Cliente[], solicitudes: Solicit
   ].flatMap(grupo => grupo.filter(r => r.prioridad < 2).sort((a,b) => a.prioridad-b.prioridad).slice(0,6))
     .sort((a,b) => a.prioridad-b.prioridad);
 }
+
+/** La captación pública conserva su política internacional. En mostrador se pide el prefijo. */
+export function telefonoPanel(valor: unknown) {
+  const texto = String(valor ?? "").trim();
+  if (!texto) return "";
+  const limpio = texto.replace(/[\s().-]/g, "");
+  const partes = /^(?:(?:\+|00)?593|0)?(9\d{8}|[2-7]\d{7})$/.exec(limpio);
+  return partes ? "593"+partes[1] : null;
+}

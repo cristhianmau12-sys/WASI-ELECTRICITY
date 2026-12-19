@@ -17,7 +17,7 @@ import {
   editarTrabajo,
   crearSeguimiento,
   editarCotizacion,
-  normalizarTelefono,
+  telefonoPanel,
   registrarSolicitud,
   resolverSeguimiento,
 } from "@/lib/electroflow/domain";
@@ -53,6 +53,9 @@ export async function salirAccion() {
 export async function crearSolicitudAccion(_: Estado, fd: FormData): Promise<Estado> {
   const s = await exigirSesion();
   const valores = comoTexto(fd);
+  const telefono = telefonoPanel(valores.telefono);
+  if (telefono === null) return { error: "Revisa el teléfono.", errores: {telefono: "Usa 09 y ocho dígitos, o el código de área y siete dígitos."}, valores };
+  valores.telefono = telefono;
   let codigo: string;
   try {
     const r = await registrarSolicitud({ repo: repositorio(), usuario: s.u }, { ...valores, consentimiento: fd.get("consentimiento") === "on" });
@@ -77,6 +80,9 @@ export async function cambiarEstadoAccion(_: Estado, fd: FormData): Promise<Esta
 export async function actualizarClienteAccion(_: Estado, fd: FormData): Promise<Estado> {
   const s = await exigirSesion();
   const valores = comoTexto(fd);
+  const telefono = telefonoPanel(valores.telefono);
+  if (telefono === null) return { error: "Revisa el teléfono.", errores: {telefono: "Usa 09 y ocho dígitos, o el código de área y siete dígitos."}, valores };
+  valores.telefono = telefono;
   try {
     await actualizarCliente({ repo: repositorio(), usuario: s.u }, String(fd.get("id")), valores);
   } catch (e) {
@@ -89,7 +95,7 @@ export async function actualizarClienteAccion(_: Estado, fd: FormData): Promise<
 /** Para el formulario de nueva solicitud: avisa si el teléfono ya es de un cliente. */
 export async function clientePorTelefono(telefono: string): Promise<{ id: string; nombre: string; comunidad: string } | null> {
   await exigirSesion();
-  const t = normalizarTelefono(telefono);
+  const t = telefonoPanel(telefono);
   if (!t) return null;
   const c = await buscarPorTelefono(repositorio(), t);
   return c ? { id: c.id, nombre: c.nombre, comunidad: c.comunidad } : null;
