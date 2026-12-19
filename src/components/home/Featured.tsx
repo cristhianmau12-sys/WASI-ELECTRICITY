@@ -118,13 +118,15 @@ function AddButton({ product, dark }: { product: Product; dark?: boolean }) {
   const [added, setAdded] = useState(false);
   return (
     <button
+      data-added={added}
+      aria-live="polite"
       onClick={() => {
         add({ slug: product.slug, name: product.name });
         setAdded(true);
         window.setTimeout(() => setAdded(false), 1600);
       }}
       className={cn(
-        "flex min-h-12 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition",
+        "flex min-h-12 min-w-32 justify-center items-center gap-2 rounded-full border px-4 text-sm font-semibold",
         added
           ? "border-whatsapp bg-whatsapp text-ink"
           : dark

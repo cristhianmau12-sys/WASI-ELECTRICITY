@@ -25,7 +25,7 @@ export function Footer() {
             <p className="mt-2 text-white/65">Escríbenos y te ayudamos a cotizar, sin costo.</p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <a
+            <a data-contact data-magnet
               href={waLink(`Hola ${business.name}, quisiera una cotización.`)}
               target="_blank"
               rel="noopener noreferrer"

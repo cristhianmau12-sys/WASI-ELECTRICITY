@@ -102,7 +102,7 @@ export function Header() {
           )}
         >
           <div className="mx-auto flex max-w-7xl items-center justify-between gap-1 px-3 sm:gap-4 sm:px-8">
-            <Link href="/" className="shrink-0 rounded-md max-[360px]:origin-left max-[360px]:scale-90 max-[360px]:-mr-4">
+            <Link href="/" className="shrink-0 rounded-md max-[360px]:origin-left max-[360px]:scale-90 max-[360px]:-mr-6">
               <Logo tone="light" />
               <span className="sr-only">, ir al inicio</span>
             </Link>
@@ -123,7 +123,7 @@ export function Header() {
                     aria-expanded={more}
                     aria-controls="menu-mas"
                     className={cn(
-                      "relative inline-flex items-center gap-1 rounded-full px-4 py-2 text-sm font-medium transition-colors",
+                      "relative inline-flex min-h-11 items-center gap-1 rounded-full px-3 xl:px-4 py-2 text-sm font-medium transition-colors",
                       moreActive || more ? "text-white" : "text-white/70 hover:text-white",
                     )}
                   >
@@ -163,7 +163,7 @@ export function Header() {
             <div className="flex items-center gap-0 sm:gap-2">
               <button
                 onClick={() => setOpen(true)}
-                className="relative inline-flex h-11 items-center gap-2 rounded-full px-2 sm:px-3 text-sm font-medium text-white transition-colors hover:bg-white/10"
+                className="relative inline-flex h-11 min-w-11 justify-center items-center gap-2 rounded-full px-2 sm:px-3 text-sm font-medium text-white transition-colors hover:bg-white/10"
                 aria-label={`Abrir mi lista de pedido, ${count} productos`}
               >
                 <ClipboardList className="size-5" />
@@ -279,7 +279,7 @@ function NavLink({ href, active, children }: { href: string; active: boolean; ch
       href={href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "relative block rounded-full px-4 py-2 text-sm font-medium transition-colors",
+        "relative flex min-h-11 items-center rounded-full px-3 xl:px-4 py-2 text-sm font-medium transition-colors",
         active ? "text-white" : "text-white/70 hover:bg-white/[0.06] hover:text-white",
       )}
     >

@@ -74,7 +74,8 @@ tests/                  pruebas node --test
 - **Vista previa estática**: `build-preview.mjs` aparta `src/app/panel`, `src/components/panel` y `src/proxy.ts`. Después de correrlo, volver a hacer `npm run build` antes de `next start`. Antes de re-probar con `next start`, matar el servidor anterior (`pkill -f next-server`) o sirve chunks viejos.
 - **Contraste**: blanco sobre el naranja de marca no pasa AA; los botones usan el naranja oscuro (`wasi-deep`).
 - Portada en seis bloques en `src/app/(sitio)/page.tsx`. Hero con la fachada nocturna real, categorías, destacados, casa solar, compra con asesoría y servicios. El contacto cierra en Footer.
-- `ScrollScene.tsx` carga GSAP al aproximarse al bloque. La foto y los enlaces se renderizan visibles. Categorías solo usa CSS progresivo. Con movimiento reducido, foto fija y casa encendida. Verificar 390 y 1440 px y LCP móvil menor de 2,5 s.
+- `ScrollScene.tsx` y `Current.tsx` importan GSAP de forma diferida. Las tarjetas se revelan con CSS y el circuito SVG mide sus posiciones al cambiar el tamaño. Fijación breve en la casa solar solo si hay espacio. Con movimiento reducido, foto fija y circuito y casa encendidos. Transiciones progresivas de rutas públicas en `(sitio)/template.tsx`.
+- Guion y capturas en `docs/wow`. Verificar 320, 390, 768, 1024 y 1440 px con y sin movimiento. Presupuestos móviles de laboratorio por mediana de tres pruebas: LCP < 2,5 s, CLS < 0,05 e INP < 200 ms en un recorrido interactivo.
 
 ## Reglas de diseño y contenido
 
@@ -101,6 +102,9 @@ Cadena de PRs abiertos, ninguno fusionado. Orden de integración: por número, 1
 | 5 | `claude/project-thread-vayyf9` | ElectroFlow fases 3 a 5 |
 | 6 | `claude/project-thread-82hjdj` | Contexto para agentes (`CLAUDE.md`, `AGENTS.md`, `docs/BITACORA.md`) |
 | 7 | `claude/project-thread-avzyxf` | Catálogo: 11 productos vistos en Facebook (sin precios) |
+| 8 | `codex/portada-wasi` | Portada en seis bloques y scroll nativo |
+| 9 | `codex/diseno-wasi` | Diseño de portada y panel Hoy |
+| 10 | `codex/wow-wasi` | Circuito de categorías, encendido de fachada y escena solar |
 
 Cada PR se apoya en el anterior. Trabajo nuevo va sobre la rama del PR más reciente salvo que se indique otra cosa. Hosting y dominio sin decidir (Vercel Hobby no permite uso comercial). Google Sheets, GA4 y el píxel aún no están conectados: necesitan las cuentas del dueño.
 

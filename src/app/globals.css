@@ -210,12 +210,13 @@ html[data-dueno] body {
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     .category-card {
+      transform-origin: top;
       animation: category-entry linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 70%;
     }
     @keyframes category-entry {
-      from { transform: translateY(12px); opacity: .9; }
+      from { transform: scaleY(.97); opacity: .9; }
       to { transform: none; opacity: 1; }
     }
   }
