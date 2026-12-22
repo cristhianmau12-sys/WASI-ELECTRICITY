@@ -67,6 +67,7 @@ tests/                  pruebas node --test
 - **Autenticación del panel**: un solo dueño. Hash `scrypt:N:r:p:salt:hash` separado por `:` (el cargador de `.env` de Next rompe los `$`). Cookie firmada con HMAC; `proxy.ts` más verificación en cada acción de servidor. `exigirSesion` llama a `await connection()`.
 - **Modo dueño en el sitio público**: cookie no-httpOnly `ef_dueno` como pista; la barra (`components/layout/OwnerBar.tsx`) solo aparece si `/panel/resumen` lo confirma. Las páginas públicas siguen estáticas.
 - **CSP en `next.config.ts`** (sin nonce). Cualquier servicio externo (GA4, píxel de Meta, Apps Script) necesita su dominio en la CSP o queda bloqueado.
+- **Permiso de cookies** (`src/lib/consent.ts`, `CookieNotice.tsx`): nada de terceros se carga sin `useConsent() === "todo"`. Todo servicio externo nuevo debe respetarlo y sumarse a `/privacidad#cookies`.
 - **Modales**: usar siempre `src/lib/useDialog.ts` (foco, Escape, bloqueo de scroll compartido mediante useScrollLock).
 - **SEO**: envolver la metadata de cada página con `withSeo()` (`src/lib/seo.ts`); JSON-LD con `jsonLdString()`.
 - **Service worker**: subir `VERSION` en `public/sw.js` al cambiarlo; nunca cachear respuestas RSC (`_rsc`).

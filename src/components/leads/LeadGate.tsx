@@ -6,6 +6,7 @@ import { CheckCircle2, X } from "lucide-react";
 import { business } from "@/data/business";
 import { waLink } from "@/lib/whatsapp";
 import { track } from "@/lib/analytics";
+import { useConsent } from "@/lib/consent";
 import { esDueno } from "@/lib/dueno";
 import {
   KIND_LABEL,
@@ -112,8 +113,11 @@ export function LeadGate({ children }: { children: React.ReactNode }) {
     [dispatch],
   );
 
+  // También al cambiar el permiso de cookies: decide si el origen dura la visita o 30 días.
+  const consent = useConsent();
+  useEffect(captureOrigin, [consent]);
+
   useEffect(() => {
-    captureOrigin();
     const onClick = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;

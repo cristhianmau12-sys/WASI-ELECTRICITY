@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { CheckCircle2, Mail } from "lucide-react";
 import { business } from "@/data/business";
+import { LIMITS, phoneError } from "@/lib/leads/core";
 import { useLeadGate } from "@/components/leads/LeadGate";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 
@@ -26,8 +27,13 @@ export function ContactForm() {
   const validate = () => {
     const e: Record<string, string> = {};
     if (!data.name.trim()) e.name = "Escribe tu nombre.";
+    const phone = phoneError(data.phone);
+    if (phone) e.phone = phone;
     if (data.message.trim().length < 5) e.message = "Cuéntanos un poco más sobre lo que necesitas.";
     setErrors(e);
+    // El foco va al primer campo con error (los id del formulario coinciden con las claves).
+    const first = ["name", "phone", "message"].find((k) => e[k]);
+    if (first) document.getElementById(first)?.focus();
     return Object.keys(e).length === 0;
   };
 
@@ -80,6 +86,7 @@ export function ContactForm() {
         <input
           id="name"
           autoComplete="name"
+          maxLength={LIMITS.name}
           value={data.name}
           onChange={(e) => setData({ ...data, name: e.target.value })}
           aria-invalid={!!errors.name}
@@ -102,10 +109,18 @@ export function ContactForm() {
             type="tel"
             inputMode="tel"
             autoComplete="tel"
+            maxLength={LIMITS.phone}
             value={data.phone}
             onChange={(e) => setData({ ...data, phone: e.target.value })}
-            className={`${field} border-ink/15`}
+            aria-invalid={!!errors.phone}
+            aria-describedby={errors.phone ? "phone-err" : undefined}
+            className={`${field} ${errors.phone ? "border-red-500" : "border-ink/15"}`}
           />
+          {errors.phone && (
+            <p id="phone-err" className="mt-1.5 text-sm text-red-600">
+              {errors.phone}
+            </p>
+          )}
         </div>
         <div>
           <label htmlFor="topic" className="font-medium">
@@ -130,6 +145,7 @@ export function ContactForm() {
         <textarea
           id="message"
           rows={5}
+          maxLength={1500}
           value={data.message}
           onChange={(e) => setData({ ...data, message: e.target.value })}
           aria-invalid={!!errors.message}

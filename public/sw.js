@@ -10,7 +10,7 @@
 // - Todo lo demás: red primero, con copia de respaldo.
 // - /panel (ElectroFlow) y /api/: nunca pasan por la caché.
 // Subir VERSION al cambiar este archivo para descartar las cachés anteriores.
-const VERSION = "v3";
+const VERSION = "v4";
 const PAGES = `wasi-pages-${VERSION}`;
 const ASSETS = `wasi-assets-${VERSION}`;
 const CORE = ["/", "/catalogo", "/herramientas", "/energia-solar", "/contacto"];

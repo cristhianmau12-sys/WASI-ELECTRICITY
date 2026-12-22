@@ -12,6 +12,7 @@ import { AutoReveal } from "@/components/motion/AutoReveal";
 import { jsonLdString } from "@/lib/seo";
 import { LeadGate } from "@/components/leads/LeadGate";
 import { Analytics } from "@/components/leads/Analytics";
+import { CookieNotice } from "@/components/layout/CookieNotice";
 import { OwnerBar } from "@/components/layout/OwnerBar";
 
 /**
@@ -63,6 +64,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
           <SharedListPrompt />
           <RegisterSW />
           <QuoteDrawer />
+          <CookieNotice />
         </QuoteProvider>
       </LeadGate>
       <Analytics />

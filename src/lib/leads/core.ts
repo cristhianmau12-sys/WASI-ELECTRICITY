@@ -151,12 +151,18 @@ export const normalizePhone = (v: string) => v.replace(/[^\d+]/g, "").slice(0, L
 
 export type FieldErrors = Partial<Record<"name" | "community" | "phone" | "consent", string>>;
 
+/** Teléfono opcional: vacío vale; si hay algo, entre 7 y 15 dígitos y sin letras. */
+export function phoneError(v: string): string | undefined {
+  const digits = v.replace(/\D/g, "");
+  if (v.trim() && (digits.length < 7 || digits.length > 15 || /[a-z]/i.test(v))) return "Revisa el número (o déjalo vacío).";
+}
+
 export function validateContact(input: { name: string; community: string; phone: string; consent: boolean }): FieldErrors {
   const e: FieldErrors = {};
   if (clean(input.name, LIMITS.name).length < 2) e.name = "Escribe tu nombre.";
   if (clean(input.community, LIMITS.community).length < 2) e.community = "Escribe tu comunidad o sector.";
-  const digits = input.phone.replace(/\D/g, "");
-  if (input.phone.trim() && (digits.length < 7 || digits.length > 15)) e.phone = "Revisa el número (o déjalo vacío).";
+  const phone = phoneError(input.phone);
+  if (phone) e.phone = phone;
   if (!input.consent) e.consent = "Necesitamos tu permiso para registrar la solicitud.";
   return e;
 }
@@ -189,6 +195,16 @@ export function parseLead(raw: unknown): Lead | null {
     },
     createdAt: Number.isNaN(Date.parse(createdAt)) ? "" : createdAt,
   };
+}
+
+/**
+ * Señales claras de publicidad automática: un enlace en el nombre o la
+ * comunidad, o tres o más enlaces en el mensaje. Los mensajes propios de la
+ * web no llevan enlaces.
+ */
+export function looksLikeSpam(lead: Pick<Lead, "name" | "community" | "message">): boolean {
+  const links = (s: string) => s.match(/https?:\/\/|www\.|\[url/gi)?.length ?? 0;
+  return links(lead.name) > 0 || links(lead.community) > 0 || links(lead.message) > 2;
 }
 
 /**

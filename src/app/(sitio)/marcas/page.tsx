@@ -33,22 +33,22 @@ export default function BrandsPage() {
         crumbs={[{ href: "/marcas", label: "Marcas" }]}
       />
       <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-24">
-        <Reveal className="grid gap-5 md:grid-cols-2">
+        <Reveal className="grid grid-cols-1 gap-5 md:grid-cols-2">
           {brands.map((b) => (
             <Link
               key={b.name}
               href={b.href}
               data-reveal
-              className="group flex min-h-72 flex-col justify-between rounded-[28px] border border-ink/10 bg-white p-10 transition hover:border-wasi"
+              className="group flex min-h-72 flex-col justify-between rounded-[28px] border border-ink/10 bg-white p-7 sm:p-10 transition hover:border-wasi"
             >
               <p className="font-mono text-xs uppercase tracking-widest text-wasi-deep">{b.line}</p>
-              <p className="font-wide text-[clamp(3rem,7vw,5rem)] font-black leading-none tracking-tight transition group-hover:text-wasi">
+              <p className="font-wide text-[clamp(2.5rem,7vw,5rem)] font-black leading-none tracking-tight transition group-hover:text-wasi">
                 {b.name}
               </p>
               <p className="max-w-sm text-ink/65">{b.text}</p>
             </Link>
           ))}
-          <div data-reveal className="flex min-h-72 flex-col justify-between rounded-[28px] bg-ink p-10 text-white">
+          <div data-reveal className="flex min-h-72 flex-col justify-between rounded-[28px] bg-ink p-7 sm:p-10 text-white">
             <p className="font-mono text-xs uppercase tracking-widest text-white/60">¿Buscas otra marca?</p>
             <p className="font-wide text-3xl font-black leading-tight">Pregúntanos y te confirmamos si la tenemos.</p>
             <div>

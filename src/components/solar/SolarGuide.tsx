@@ -174,7 +174,7 @@ export function SolarGuide() {
 
       {/* 3. Proceso */}
       <section className="bg-paper py-[clamp(3.5rem,7vw,6rem)]">
-        <div className="mx-auto grid max-w-7xl gap-10 px-5 sm:px-8 lg:grid-cols-[1fr_1.4fr]">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-5 sm:px-8 lg:grid-cols-[1fr_1.4fr]">
           <div className="lg:sticky lg:top-28 lg:self-start">
             <Eyebrow className="text-ink/60">Instalación</Eyebrow>
             <h2 className="mt-4 font-wide text-[clamp(1.9rem,4.2vw,3.4rem)] font-extrabold leading-[1]">

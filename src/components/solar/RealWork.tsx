@@ -27,7 +27,7 @@ export function RealWork() {
             { id: "trabajo-techo" as const, cls: "aspect-[4/3]", tag: "En techo", text: "Paneles sobre techo de zinc" },
             { id: "trabajo-campo" as const, cls: "aspect-[4/5]", tag: "En el campo", text: "Estructura sobre postes de madera" },
           ].map((p) => (
-            <Photo key={p.id} id={p.id} priority reveal={false} position="50% 35%" className={`${p.cls} min-h-[16rem] rounded-[1.5rem] sm:aspect-auto sm:h-full`}>
+            <Photo key={p.id} id={p.id} priority reveal={false} position="50% 35%" className={`${p.cls} sm:min-h-[16rem] rounded-[1.5rem] sm:aspect-auto sm:h-full`}>
               <div className="absolute inset-x-0 bottom-0 bg-[linear-gradient(180deg,transparent,rgba(11,18,32,0.85))] p-5 pt-16 text-white">
                 <span className="rounded-full bg-wasi-deep px-2.5 py-1 font-mono text-[0.65rem] uppercase tracking-widest">{p.tag}</span>
                 <p className="mt-2 font-wide text-lg font-bold">{p.text}</p>

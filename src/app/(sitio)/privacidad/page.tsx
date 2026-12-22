@@ -1,3 +1,4 @@
+import { CookiePreferencesButton } from "@/components/layout/CookieNotice";
 import { PageHero } from "@/components/ui/PageHero";
 import { business } from "@/data/business";
 import { withSeo } from "@/lib/seo";
@@ -53,11 +54,21 @@ export default function PrivacyPage() {
             para no escribirlos otra vez; puedes borrarlos con &quot;Cambiar mis datos&quot;.
           </p>
 
-          <h2 className={h}>Estadísticas de visitas</h2>
+          <h2 id="cookies" className={`${h} scroll-mt-28`}>Cookies y datos en tu teléfono</h2>
           <p className="mt-3">
-            Podemos medir cuántas personas visitan la página y cuántas piden una cotización con Google Analytics y el píxel de
-            Meta. A esas herramientas no les enviamos tu nombre, teléfono ni mensaje.
+            <strong className="text-ink">Lo necesario.</strong> Tu lista de pedido, tus datos si pediste recordarlos y tu elección
+            sobre cookies se guardan en tu propio teléfono o computadora. También anotamos, solo durante la visita, desde dónde llegaste.
           </p>
+          <p className="mt-3">
+            <strong className="text-ink">Solo si aceptas.</strong> El mapa de Google, que usa cookies de Google; la medición de
+            visitas con Google Analytics y el píxel de Meta, si el negocio los tiene activos; y recordar por 30 días desde dónde
+            llegaste. A esas herramientas no les enviamos tu nombre, teléfono ni mensaje.
+          </p>
+          <p className="mt-3">
+            Hasta que elijas no cargamos nada de eso, y la página funciona igual si no aceptas. El mapa también se carga si tocas
+            &quot;Ver mapa aquí&quot;.
+          </p>
+          <CookiePreferencesButton className="mt-4 min-h-11 rounded-full border border-ink/20 px-5 text-sm font-semibold text-ink transition hover:border-ink" />
 
           <h2 className={h}>Tus derechos</h2>
           <p className="mt-3">

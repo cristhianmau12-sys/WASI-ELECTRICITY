@@ -8,7 +8,7 @@ import { ProductActions } from "@/components/catalog/ProductActions";
 import { ProductCard } from "@/components/catalog/ProductCard";
 import { Reveal } from "@/components/motion/Reveal";
 import { business } from "@/data/business";
-import { jsonLdString, withSeo } from "@/lib/seo";
+import { jsonLdString, localTitle, withSeo } from "@/lib/seo";
 
 export function generateStaticParams() {
   return products.map((p) => ({ slug: p.slug }));
@@ -17,9 +17,9 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/producto/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const p = getProduct(slug);
-  if (!p) return {};
+  if (!p) return { title: "Producto no encontrado", robots: { index: false } };
   return withSeo({
-    title: `${p.name} en Shushufindi`,
+    title: localTitle(p.name),
     description: `${p.summary} Consulta disponibilidad en WASI Electricidad, Shushufindi.`,
     alternates: { canonical: `/producto/${p.slug}` },
   });

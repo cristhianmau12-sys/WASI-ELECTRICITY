@@ -1,4 +1,4 @@
-import { parseLead, KIND_LABEL } from "@/lib/leads/core";
+import { looksLikeSpam, parseLead, KIND_LABEL } from "@/lib/leads/core";
 import { registrarLeadWeb } from "@/lib/electroflow/domain";
 import { avisarSolicitudWeb, modo, repositorio } from "@/lib/electroflow/server";
 
@@ -14,7 +14,7 @@ import { avisarSolicitudWeb, modo, repositorio } from "@/lib/electroflow/server"
  * En modo demostración se guarda en memoria (ver src/lib/electroflow/server.ts).
  *
  * Controles contra spam: tamaño máximo, campo trampa, formato de código,
- * origen del navegador y límite de solicitudes por IP.
+ * enlaces publicitarios, origen del navegador y límite de solicitudes por IP.
  */
 
 const MAX_BODY = 8 * 1024;
@@ -37,7 +37,8 @@ const json = (status: number, body: Record<string, unknown>) =>
 export async function POST(req: Request) {
   const origin = req.headers.get("origin");
   const host = req.headers.get("host");
-  if (origin && host && new URL(origin).host !== host) return json(403, { ok: false });
+  // Los navegadores siempre mandan Origin en un POST; sin él (o si es de otra web) es un programa.
+  if (!origin || !host || !URL.canParse(origin) || new URL(origin).host !== host) return json(403, { ok: false });
 
   const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "local";
   if (limited(ip)) return json(429, { ok: false, error: "Demasiadas solicitudes. Intenta en unos minutos." });
@@ -55,6 +56,7 @@ export async function POST(req: Request) {
 
   const lead = parseLead(body);
   if (!lead) return json(400, { ok: false });
+  if (looksLikeSpam(lead)) return json(202, { ok: true });
 
   if (modo() === "sin-configurar") return json(503, { ok: false, configured: false });
 
