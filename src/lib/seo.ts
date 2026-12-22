@@ -15,6 +15,12 @@ type PageMeta = {
   alternates: { canonical: string };
 };
 
+/** Agrega la ciudad al título solo si entra en lo que Google muestra (unos 60 caracteres con la marca). */
+export function localTitle(name: string) {
+  const local = `${name} en Shushufindi`;
+  return `${local} | ${business.name}`.length <= 60 ? local : name;
+}
+
 /**
  * Completa los metadatos de una página con su vista previa para redes (Open Graph y Twitter).
  *

@@ -27,12 +27,12 @@ export function Hero() {
           Material eléctrico, iluminación LED y paneles solares. Te asesoramos sin costo.
         </p>
         <div className="mt-7 grid grid-cols-2 gap-3 font-semibold sm:flex">
-          <a href={waLink("Hola WASI Electricidad, quisiera hacer una consulta.")} target="_blank" rel="noopener noreferrer"
+          <a href={waLink("Hola WASI Electricidad, quisiera una cotización.")} target="_blank" rel="noopener noreferrer"
             className="inline-flex min-h-13 items-center justify-center gap-2 rounded-full bg-wasi-deep px-2 hover:bg-wasi-deeper sm:px-7">
-            <WhatsAppIcon className="size-5" /> WhatsApp
+            <WhatsAppIcon className="size-5" /> <span>Cotizar<span className="max-sm:sr-only"> por WhatsApp</span></span>
           </a>
           <Link href="/catalogo" className="inline-flex items-center justify-center gap-2 rounded-full border border-white/60 px-2 hover:bg-white hover:text-ink sm:px-7">
-            Catálogo <ArrowUpRight className="size-5" />
+            <span className="whitespace-nowrap">Ver catálogo</span> <ArrowUpRight className="size-5 max-[359px]:hidden" />
           </Link>
         </div>
         <a href="#categorias" className="absolute bottom-4 hidden min-h-11 items-center gap-3 text-sm text-white/85 [@media(min-height:741px)]:flex lg:bottom-8">

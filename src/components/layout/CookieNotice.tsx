@@ -1,0 +1,74 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { useQuote } from "@/components/catalog/QuoteProvider";
+import { reopenConsent, setConsent, useConsent, useConsentReopened } from "@/lib/consent";
+import { cn } from "@/lib/cn";
+
+/**
+ * Aviso de cookies. Las dos opciones pesan lo mismo y, hasta elegir, no se carga nada de terceros
+ * (ver src/lib/consent.ts). Aparece al empezar a bajar para no tapar los botones de la portada en
+ * el celular; no bloquea la página.
+ */
+export function CookieNotice() {
+  const consent = useConsent();
+  const reopened = useConsentReopened();
+  const { count, open } = useQuote();
+  const [scrolled, setScrolled] = useState(false);
+  const ref = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (consent) return;
+    const onScroll = () => window.scrollY > 320 && setScrolled(true);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [consent]);
+
+  // Si lo pidió desde el pie, el foco va al aviso.
+  useEffect(() => {
+    if (reopened) ref.current?.focus();
+  }, [reopened]);
+
+  if (open || !(reopened || (!consent && scrolled))) return null;
+
+  const btn = "min-h-11 rounded-full border border-white/40 px-4 text-sm font-semibold transition hover:bg-white hover:text-ink";
+  return (
+    <section
+      ref={ref}
+      tabIndex={-1}
+      aria-label="Preferencias de cookies"
+      className={cn(
+        "fixed inset-x-4 z-[65] mx-auto max-w-xl rounded-2xl bg-ink sm:left-7 sm:right-auto sm:mx-0 p-4 text-white shadow-2xl ring-1 ring-white/15 outline-none sm:p-5",
+        // Con productos en la lista, sube para no tapar la barra "Mi lista de pedido".
+        count > 0 ? "bottom-24" : "bottom-4 sm:bottom-7",
+      )}
+    >
+      <p className="text-sm leading-relaxed text-white/80">
+        Usamos lo necesario para que la web funcione. Con tu permiso, también cargamos el mapa de Google y contamos las visitas para
+        mejorarla.{" "}
+        <Link href="/privacidad#cookies" className="font-semibold text-white underline underline-offset-4">
+          Ver detalle
+        </Link>
+      </p>
+      <div className="mt-3 grid grid-cols-2 gap-2">
+        <button type="button" onClick={() => setConsent("necesario")} className={btn}>
+          Solo lo necesario
+        </button>
+        <button type="button" onClick={() => setConsent("todo")} className={btn}>
+          Aceptar todo
+        </button>
+      </div>
+    </section>
+  );
+}
+
+/** Enlace del pie para cambiar de opinión cuando quiera. */
+export function CookiePreferencesButton({ className }: { className?: string }) {
+  return (
+    <button type="button" onClick={reopenConsent} className={className}>
+      Preferencias de cookies
+    </button>
+  );
+}

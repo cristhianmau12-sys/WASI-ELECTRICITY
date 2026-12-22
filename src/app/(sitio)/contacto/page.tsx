@@ -32,7 +32,7 @@ export default function ContactPage() {
         crumbs={[{ href: "/contacto", label: "Contacto" }]}
       />
       <div className="bg-sand">
-        <div className="mx-auto grid max-w-7xl gap-10 px-5 py-16 sm:px-8 sm:py-24 lg:grid-cols-5">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-5 py-16 sm:px-8 sm:py-24 lg:grid-cols-5">
           <div className="space-y-3 lg:col-span-2">
             {channels.map(({ icon: Icon, label, value, href, ext }) => (
               <a
@@ -46,7 +46,7 @@ export default function ContactPage() {
                 </span>
                 <span className="min-w-0">
                   <span className="block font-mono text-xs uppercase tracking-widest text-ink/65">{label}</span>
-                  <span className="block break-words font-semibold">{value}</span>
+                  <span className="block [overflow-wrap:anywhere] font-semibold">{value}</span>
                 </span>
               </a>
             ))}

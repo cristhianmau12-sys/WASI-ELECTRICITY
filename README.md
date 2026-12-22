@@ -46,6 +46,7 @@ Nada de esto se inventó. Hasta que se confirme, el sitio usa estas soluciones:
 - [ ] **Otras marcas** además de Sylvania.
 - [ ] **Servicios adicionales** (instalaciones eléctricas, automatización, etc.) y zona de cobertura.
 - [ ] **Precios**: no se muestran. Se pueden agregar con el campo `price`.
+- [ ] **Términos y privacidad** (`/terminos`, `/privacidad`): confirmar garantía, cambios, pagos y envíos, y hacerlos revisar por un abogado.
 - [ ] **Dominio**: `siteUrl` en `business.ts` (se usa para SEO y el mapa del sitio).
 
 ## Accesibilidad y rendimiento

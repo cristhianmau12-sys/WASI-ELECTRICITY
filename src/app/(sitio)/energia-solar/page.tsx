@@ -12,7 +12,7 @@ import { solarFaq } from "@/data/faq";
 import { withSeo } from "@/lib/seo";
 
 export const metadata: Metadata = withSeo({
-  title: "Paneles solares en Shushufindi: venta e instalación",
+  title: "Instalación de paneles solares en Shushufindi",
   description:
     "Paneles solares para hogar y negocio en Shushufindi, Sucumbíos. Asesoría, instalación por personal calificado y cotización sin costo en WASI Electricidad.",
   alternates: { canonical: "/energia-solar" },

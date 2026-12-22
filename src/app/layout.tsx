@@ -12,7 +12,7 @@ const mono = localFont({ preload: false, src: "./fonts/jetbrains-mono.woff2", va
 export const metadata: Metadata = {
   metadataBase: new URL(business.siteUrl),
   title: {
-    default: "WASI Electricidad | Material eléctrico y paneles solares en Shushufindi",
+    default: "Material eléctrico y paneles solares en Shushufindi | WASI",
     template: "%s | WASI Electricidad",
   },
   description:
