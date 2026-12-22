@@ -74,9 +74,10 @@ tests/                  pruebas node --test
 - **`window.open(url, "_blank", "noopener")` siempre devuelve null**: no usar esa opción; poner `w.opener = null`.
 - **Vista previa estática**: `build-preview.mjs` aparta `src/app/panel`, `src/components/panel` y `src/proxy.ts`. Después de correrlo, volver a hacer `npm run build` antes de `next start`. Antes de re-probar con `next start`, matar el servidor anterior (`pkill -f next-server`) o sirve chunks viejos.
 - **Contraste**: blanco sobre el naranja de marca no pasa AA; los botones usan el naranja oscuro (`wasi-deep`).
-- Portada en seis bloques en `src/app/(sitio)/page.tsx`. Portada inmersiva (la esquina de WASI en 3D y la navegación de lámparas), categorías, destacados, casa solar, compra con asesoría y servicios. El contacto cierra en Footer.
+- Inicio en `src/app/(sitio)/page.tsx`: portada inmersiva (esquina 3D y lámparas) y cinco secciones de venta en `src/components/home/ventas/`: buscar, cambio de foco a LED, solar, ayuda y visita al local. El contacto cierra en Footer.
+- **Efectos de `ventas/`**: solo CSS ligado al scroll (`ventas.css`, `view-timeline`), sin JavaScript, moviendo `transform` y `opacity`. El estado base es el final encendido (navegadores sin soporte y movimiento reducido). Un ancestro con `overflow: hidden` rompe la línea de tiempo: usar `overflow: clip`.
 - **Portada inmersiva** en `src/components/home/inmersiva/`: `Inmersiva.tsx` tiene el HTML, `portada.ts` y `lamparas.ts` el WebGL2 (sin dependencias), `productos.ts` los ejemplos, `escena.json` las posiciones. Imágenes en `public/img/inmersiva/`; al reemplazarlas, copiar también `scene.json` y subir `VERSION` en `util.ts` (el service worker guarda `/img/`). Se generan con `demos/portada-inmersiva/fuentes-3d/`. La primera imagen es fija para no retrasar la carga; sin WebGL o con movimiento reducido quedan imágenes quietas.
-- `ScrollScene.tsx` (casa solar) carga GSAP al aproximarse al bloque. La foto y los enlaces se renderizan visibles. Categorías solo usa CSS progresivo. Con movimiento reducido, foto fija y casa encendida. Verificar 390 y 1440 px y LCP móvil menor de 2,5 s.
+- Verificar el inicio a 390, 1366 × 650 (notebook) y 1440 px, y LCP móvil menor de 2,5 s.
 
 ## Reglas de diseño y contenido
 
@@ -106,6 +107,7 @@ Cadena de PRs abiertos, ninguno fusionado. Orden de integración: por número, 1
 | 8 a 13 | ver `docs/BITACORA.md` | Portada en seis bloques, diseño, WOW, imágenes, ElectroFlow Pro e identidad del panel |
 | 14 | `claude/project-thread-szy95v` | Lista previa a publicar (términos, cookies, HTTPS) |
 | 15 | `claude/project-thread-pr1osk` | Portada inmersiva: esquina de WASI en 3D y navegación de lámparas |
+| 16 | `claude/project-thread-w5lamh` | Inicio orientado a vender: cinco secciones nuevas con efectos de scroll |
 
 Cada PR se apoya en el anterior. Trabajo nuevo va sobre la rama del PR más reciente salvo que se indique otra cosa. Hosting y dominio sin decidir (Vercel Hobby no permite uso comercial). Google Sheets, GA4 y el píxel aún no están conectados: necesitan las cuentas del dueño.
 

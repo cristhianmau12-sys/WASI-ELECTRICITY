@@ -22,6 +22,18 @@ Las entradas anteriores al 2026-12-17 están resumidas en la tabla de PRs de `CL
 - Por qué: pedido del usuario.
 - Pendientes / riesgos: LUZ y el alto de #inm-portada van juntos. La demo suelta de demos/ sigue con la versión automática. Al abrir, el letrero se ve apagado hasta que se baja.
 
+## 2026-12-22 · Claude · `claude/project-thread-w5lamh` (base PR 15) · Efectos en las secciones nuevas del inicio
+- Qué cambió: aprobada la propuesta con la condición de no perder los efectos ni verse genérica. Un cable baja por la página y la corriente avanza con el scroll; las categorías se encienden, el foco se arma pieza por pieza y se prende, el sol pasa por los paneles y el letrero de la foto real se enciende antes que el local. Se borraron Categories, Featured, SolarHouse, HowToBuy y ScrollScene, ya sin uso.
+- Archivos: src/components/home/ventas/ (ventas.css, Hilo.tsx y secciones), public/img/wow/foco-*.webp, public/img/local-*.webp, src/data/photos.ts, globals.css, CLAUDE.md.
+- Por qué: pedido del usuario; animaciones solo con CSS para que no se traben.
+- Pendientes / riesgos: probar en un teléfono físico y en el notebook del usuario. Firefox y Safari anteriores a 26 muestran todo encendido, sin animación. El foco es una imagen de ejemplo.
+
+## 2026-12-22 · Claude · `claude/project-thread-w5lamh` (sin PR, base PR 15) · Propuesta: nuevo orden del inicio
+- Qué cambió: cinco secciones nuevas debajo de la lámpara: buscador + categorías + foto de la lista, cambio de foco a LED, solar con trabajos reales, ayuda técnica y visita al local. Reemplazan en la página a Categories, Featured, SolarHouse, HowToBuy y Servicios (los archivos siguen en el repo).
+- Archivos: src/components/home/ventas/, src/app/(sitio)/page.tsx.
+- Por qué: el usuario pidió un inicio más útil y que venda, sin saturar de información ni efectos.
+- Pendientes / riesgos: es una propuesta sin aprobar. Al aprobarla, borrar los componentes en desuso y actualizar CLAUDE.md. Confirmar con el dueño el armado de tableros y las potencias LED disponibles.
+
 ## 2026-12-22 · Claude · `claude/project-thread-pr1osk` (PR 15) · Transición suave del local a la lámpara y menos trabas
 - Qué cambió: al bajar, la foto fija de la esquina volvía a verse cuando se fundía la portada; ahora se oculta en cuanto la animación está en marcha. El paso a la lámpara es continuo: la cámara entra al local, se desenfoca, se apaga y ahí se prende la lámpara. Para que no se trabe: el desenfoque usa siempre una copia chica, no se leen capas apagadas, los programas de GPU se compilan sin bloquear, las imágenes suben de a una por cuadro y antes de bajar, y la resolución baja sola si el equipo no llega. La cabecera ya no desenfoca el fondo.
 - Archivos: src/components/home/inmersiva/ (portada.ts, lamparas.ts, util.ts, inmersiva.css, Inmersiva.tsx), src/components/layout/Header.tsx.

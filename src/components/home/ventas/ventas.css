@@ -1,0 +1,81 @@
+/*
+ * Efectos de las secciones de venta. Todo son animaciones CSS ligadas al scroll que solo mueven
+ * transform y opacity, así las resuelve la GPU sin trabar la página. El estado base es el final
+ * (todo encendido): lo ven los navegadores sin animation-timeline y quien pide menos movimiento.
+ */
+.venta { position: relative; view-timeline: --venta block; }
+
+.hilo { position: absolute; inset: 0; z-index: 5; overflow: clip; pointer-events: none; }
+.hilo > div { position: relative; height: 100%; max-width: 80rem; margin-inline: auto; --hilo: var(--color-wasi); }
+.hilo-claro > div { --hilo: var(--color-sun); }
+.hilo i, .hilo > div::before { content: ""; position: absolute; top: 0; bottom: 0; left: 7px; width: 3px; }
+.hilo > div::before { background: currentColor; opacity: .12; }
+.hilo i { background: var(--hilo); transform-origin: top; }
+.hilo b { position: absolute; inset: 0; opacity: 0; }
+.hilo b::before { content: ""; position: absolute; left: -11.5px; top: -20px; width: 40px; height: 40px; border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 9%, var(--hilo) 17%, color-mix(in srgb, var(--hilo) 35%, transparent) 34%, transparent 68%); }
+
+/* Foco: el cuadro repite el encuadre 16:9 de la foto, y las piezas usan sus mismas coordenadas. */
+.foco-cuadro { position: absolute; top: 0; left: 50%; height: 100%; aspect-ratio: 16 / 9; transform: translateX(-50%); container-type: size; }
+.foco-cuadro img { position: absolute; max-width: none; }
+.foco-luz { inset: 0; width: 100%; height: 100%; }
+.foco-pieza { display: none; }
+.foco-brillo { position: absolute; inset: 0; background: radial-gradient(circle at 74% 38%, rgb(255 206 140 / .2), transparent 55%); }
+
+.casilla-sombra { opacity: 0; }
+.local-capas { position: relative; }
+.local-capas > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 30% 50%; }
+
+.placa-sol { position: absolute; inset: 0; opacity: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) and (animation-range: entry 0% exit 100%) {
+    .hilo i { animation: hilo-largo linear both; animation-timeline: --venta; animation-range: cover 60vh cover calc(100% - 40vh); }
+    .hilo b { animation: hilo-cabeza linear both; animation-timeline: --venta; animation-range: cover 60vh cover calc(100% - 40vh); }
+
+    .casilla { view-timeline: --casilla block; }
+    .casilla-sombra { animation: prender linear both reverse; animation-timeline: --casilla; animation-range: entry calc(30% + var(--n) * 14%) cover calc(26% + var(--n) * 4%); }
+
+    .foco-marco { view-timeline: --foco block; }
+    .local-capas { view-timeline: --local block; }
+    .foco-pieza { display: block; animation: armar linear both; animation-timeline: --foco; animation-range: var(--foco-rango); will-change: transform; }
+    .foco-luz { animation: encender linear both; animation-timeline: --foco; animation-range: var(--foco-rango); }
+    .foco-brillo { animation: encender linear both; animation-timeline: --foco; animation-range: var(--foco-rango); }
+
+    .placa-sol::before { content: ""; position: absolute; inset: 0 -60%; background: linear-gradient(105deg, transparent 38%, rgb(255 236 190 / .95) 50%, transparent 62%);
+      animation: barrido linear both; animation-timeline: --venta; animation-range: cover 22% cover 66%; }
+    .placa-sol { opacity: 1; }
+
+    .foto-viva { animation: acercar linear both; animation-timeline: --venta; animation-range: cover 0% cover 100%; }
+
+    .local-letrero { animation: encender-letrero linear both; animation-timeline: --local; animation-range: var(--local-rango); }
+    .local-prendido { animation: encender-local linear both; animation-timeline: --local; animation-range: var(--local-rango); }
+  }
+}
+:root { --foco-rango: cover 22% cover 62%; --local-rango: entry 40% cover 56%; }
+@media (min-width: 1024px) and (min-height: 600px) {
+  :root { --foco-rango: contain 0% contain 88%; }
+  .foco { height: 240vh; view-timeline: --foco block; }
+  .foco .foco-marco { view-timeline: none; }
+  .foco-escena { position: sticky; top: 0; height: 100vh; }
+  .foco-cuadro { top: 4.25rem; height: calc(100% - 4.25rem); }
+}
+@media (min-width: 1024px) and (min-height: 600px) and (prefers-reduced-motion: reduce) {
+  :root { --foco-rango: normal; }
+  .foco { height: auto; }
+  .foco-escena { position: relative; }
+}
+
+/* Notebooks con poca altura: el texto del foco entra completo bajo el menú. */
+@media (min-width: 1024px) and (max-height: 760px) { .foco-texto { zoom: .84; } }
+
+@keyframes hilo-largo { from { transform: scaleY(0); } to { transform: none; } }
+@keyframes hilo-cabeza { 0% { transform: none; opacity: 0; } 1%, 99% { opacity: 1; } 100% { transform: translateY(100%); opacity: 0; } }
+/* Se usa al revés: la sombra se va con dos parpadeos, como un tubo que arranca. */
+@keyframes prender { 0%, 30% { opacity: 0; } 42% { opacity: .5; } 50% { opacity: .15; } 100% { opacity: .82; } }
+@keyframes armar { 0%, 6% { transform: none; } 64%, 100% { transform: translateY(var(--y)) scale(var(--s)); } }
+@keyframes encender { 0%, 68% { opacity: 0; } 72% { opacity: .55; } 75% { opacity: .12; } 84%, 100% { opacity: 1; } }
+@keyframes barrido { from { transform: translateX(-45%); } to { transform: translateX(45%); } }
+@keyframes acercar { from { transform: scale(1.16); } to { transform: none; } }
+@keyframes encender-letrero { 0%, 12% { opacity: 0; } 18% { opacity: .8; } 23% { opacity: .2; } 34%, 100% { opacity: 1; } }
+@keyframes encender-local { 0%, 52% { opacity: 0; } 60% { opacity: .5; } 65% { opacity: .2; } 86%, 100% { opacity: 1; } }

@@ -206,17 +206,3 @@ html[data-dueno] body {
 .home-title {
   @apply font-wide text-[clamp(2rem,4vw,3.25rem)] font-extrabold leading-[1.08] tracking-tight;
 }
-
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .category-card {
-      animation: category-entry linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 70%;
-    }
-    @keyframes category-entry {
-      from { transform: translateY(12px); opacity: .9; }
-      to { transform: none; opacity: 1; }
-    }
-  }
-}
