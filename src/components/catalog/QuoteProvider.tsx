@@ -52,7 +52,10 @@ export function QuoteProvider({ children }: { children: React.ReactNode }) {
       // Lo guardado puede venir de una versión anterior o estar dañado: se valida antes de usarlo.
       if (raw) setItems(sanitize(JSON.parse(raw)));
     } catch {
-      localStorage.removeItem(KEY);
+      // Con el almacenamiento bloqueado borrar también lanza error: sin este try se cae toda la página.
+      try {
+        localStorage.removeItem(KEY);
+      } catch {}
     }
     try {
       const m = location.hash.match(/lista=([^&]+)/);

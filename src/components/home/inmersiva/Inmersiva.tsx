@@ -53,7 +53,9 @@ export function Inmersiva() {
     };
   }, []);
 
-  const fondos = { "--inm-noche": `url("${imagen("portada-noche")}")`, "--inm-casa": `url("${imagen("casa-noche")}")` } as CSSProperties;
+  // La usa inmersiva.css: en la vista previa la ruta es relativa y se resuelve desde assets/static/chunks/.
+  const desdeCss = process.env.NEXT_PUBLIC_REL_ASSETS === "1" ? "../../../" : "";
+  const fondos = { "--inm-noche": `url("${desdeCss}${imagen("portada-noche")}")`, "--inm-casa": `url("${desdeCss}${imagen("casa-noche")}")` } as CSSProperties;
 
   return (
     <div ref={raiz} className="inm" style={fondos}>

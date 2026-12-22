@@ -16,6 +16,12 @@ Las entradas anteriores al 2026-12-17 están resumidas en la tabla de PRs de `CL
 
 ---
 
+## 2026-12-22 · Claude · `claude/project-thread-pr1osk` (PR 15) · La web no se cae con el almacenamiento bloqueado
+- Qué cambió: si el navegador bloquea localStorage (marco aislado, cookies bloqueadas), la lista de pedido lanzaba un error al cargar y toda la página mostraba "This page couldn't load". Ahora sigue funcionando sin recordar la lista.
+- Archivos: src/components/catalog/QuoteProvider.tsx, src/components/home/inmersiva/Inmersiva.tsx (ruta de las imágenes fijas en la vista previa).
+- Por qué: el usuario avisó que la vista previa no abría; se reprodujo en un marco aislado.
+- Pendientes / riesgos: ninguno conocido.
+
 ## 2026-12-22 · Claude · `claude/project-thread-pr1osk` (base PR 14) · Portada inmersiva en la web
 - Qué cambió: el inicio abre con la esquina de WASI en 3D (atardecer, noche, rayo, letrero y local) y sigue con la navegación de lámparas. Reemplaza el Hero con foto; mantiene "Cotizar" y "Ver catálogo". La primera imagen es fija y el WebGL se suma después; sin WebGL o con movimiento reducido quedan imágenes quietas. El aviso de cookies espera a que termine la escena para no tapar sus controles. Segunda pasada de parecido del 3D: marcos, semáforo de costado, losa gris, largo del edificio, luz interior, marcas de pared y vecino.
 - Archivos: src/components/home/inmersiva/, public/img/inmersiva/, src/app/(sitio)/page.tsx, src/app/layout.tsx (ancho de Archivo), Categories.tsx, ScrollScene.tsx, SolarHouse.tsx, CookieNotice.tsx, demos/portada-inmersiva/. Se eliminaron Hero.tsx y FacadePhoto.tsx.
