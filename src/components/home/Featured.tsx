@@ -131,7 +131,7 @@ function AddButton({ product, dark }: { product: Product; dark?: boolean }) {
             ? "border-white/25 text-white hover:border-white"
             : "border-ink/15 hover:border-wasi-deep hover:text-wasi-deep",
       )}
-      aria-label={`Agregar ${product.name} a la lista de cotización`}
+      aria-label={`${added ? "Agregado" : "A mi lista"}: ${product.name}`}
     >
       {added ? <Check className="size-4" /> : <Plus className="size-4" />}
       {added ? "Agregado" : "A mi lista"}

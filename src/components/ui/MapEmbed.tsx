@@ -1,14 +1,23 @@
+"use client";
+
+import { useState } from "react";
 import { MapPin, ArrowUpRight } from "lucide-react";
 import { business, mapsEmbed, mapsLink } from "@/data/business";
 import { cn } from "@/lib/cn";
+import { useConsent } from "@/lib/consent";
 
 /**
- * Mapa de ubicación. En el sitio real usa Google Maps embebido.
- * En la vista previa (donde los iframes externos están bloqueados) muestra
- * un plano ilustrado que abre Google Maps al tocarlo.
+ * Mapa de ubicación. Google Maps embebido guarda cookies propias, así que solo se
+ * carga si el visitante aceptó en el aviso de cookies o tocó "Ver mapa aquí".
+ * Mientras tanto (y en la vista previa, donde los iframes externos están
+ * bloqueados) muestra un plano ilustrado que abre Google Maps al tocarlo.
  */
 export function MapEmbed({ dark = false, className }: { dark?: boolean; className?: string }) {
-  if (!process.env.NEXT_PUBLIC_REL_ASSETS) {
+  const consent = useConsent();
+  const [asked, setAsked] = useState(false);
+  const embeddable = !process.env.NEXT_PUBLIC_REL_ASSETS;
+
+  if (embeddable && (asked || consent === "todo")) {
     return (
       <iframe
         title="Ubicación de WASI Electricidad en el mapa"
@@ -31,6 +40,7 @@ export function MapEmbed({ dark = false, className }: { dark?: boolean; classNam
   const label = dark ? "rgba(255,255,255,0.55)" : "rgba(11,18,32,0.55)";
 
   return (
+    <>
     <a
       href={mapsLink}
       target="_blank"
@@ -73,5 +83,15 @@ export function MapEmbed({ dark = false, className }: { dark?: boolean; classNam
       </span>
       <span className="sr-only">{business.address.street}</span>
     </a>
+    {embeddable && (
+      <button
+        type="button"
+        onClick={() => setAsked(true)}
+        className="absolute bottom-4 left-4 inline-flex min-h-11 items-center rounded-full bg-white px-4 text-sm font-semibold text-ink shadow-lg transition hover:bg-sand"
+      >
+        Ver mapa aquí
+      </button>
+    )}
+    </>
   );
 }

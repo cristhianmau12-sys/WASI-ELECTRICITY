@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { business } from "./src/data/business";
 
 /**
  * PREVIEW_EXPORT=1 genera una versión estática para vista previa
@@ -69,6 +70,22 @@ const nextConfig: NextConfig = {
     ? { output: "export", trailingSlash: true, assetPrefix: ".", images: { unoptimized: true } }
     : {
         // Las cabeceras solo aplican con servidor (next start, Vercel); la exportación estática no las usa.
+        // http:// → https:// solo en el dominio real (en local o en una red de prueba no hay certificado).
+        // El alojamiento avisa el protocolo original en x-forwarded-proto; HSTS cubre las visitas siguientes.
+        async redirects() {
+          const host = new URL(business.siteUrl).hostname.replaceAll(".", "\\.");
+          return [
+            {
+              source: "/:path*",
+              has: [
+                { type: "header" as const, key: "x-forwarded-proto", value: "http" },
+                { type: "host" as const, value: `(?:www\\.)?${host}` },
+              ],
+              destination: `${business.siteUrl}/:path*`,
+              permanent: true,
+            },
+          ];
+        },
         async headers() {
           return [
             { source: "/:path*", headers: securityHeaders },

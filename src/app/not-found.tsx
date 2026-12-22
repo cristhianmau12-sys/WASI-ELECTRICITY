@@ -1,6 +1,9 @@
+import type { Metadata } from "next";
 import { Button } from "@/components/ui/Button";
 import { WasiMark } from "@/components/ui/Logo";
 import { SiteChrome } from "@/components/layout/SiteChrome";
+
+export const metadata: Metadata = { title: "Página no encontrada", robots: { index: false } };
 
 export default function NotFound() {
   return (

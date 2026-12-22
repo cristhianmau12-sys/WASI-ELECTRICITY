@@ -1,9 +1,13 @@
+"use client";
+
 import Script from "next/script";
+import { useConsent } from "@/lib/consent";
 
 /**
  * Google Analytics 4 y píxel de Meta. Solo se cargan si sus IDs están
  * configurados (NEXT_PUBLIC_GA_ID, NEXT_PUBLIC_META_PIXEL_ID); sin IDs no se
- * descarga nada de terceros. Con la pista de "modo dueño" (src/lib/dueno.ts) no
+ * descarga nada de terceros. Además hace falta que el visitante acepte en el aviso
+ * de cookies (src/lib/consent.ts). Con la pista de "modo dueño" (src/lib/dueno.ts) no
  * se cuentan las visitas del propio dueño. Los eventos se envían desde `lib/analytics.ts`.
  */
 const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
@@ -11,8 +15,10 @@ const PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID;
 const SAFE_ID = /^[A-Za-z0-9-]{4,30}$/;
 
 export function Analytics() {
+  const consent = useConsent();
   const ga = GA_ID && SAFE_ID.test(GA_ID) ? GA_ID : null;
   const pixel = PIXEL_ID && /^\d{5,20}$/.test(PIXEL_ID) ? PIXEL_ID : null;
+  if (consent !== "todo") return null;
   return (
     <>
       {ga && (

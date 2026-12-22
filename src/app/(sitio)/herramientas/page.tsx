@@ -12,9 +12,9 @@ import { cn } from "@/lib/cn";
 import { withSeo } from "@/lib/seo";
 
 export const metadata: Metadata = withSeo({
-  title: "Herramientas gratis: lista de materiales, ahorro LED y más",
+  title: "Lista de materiales y ahorro LED",
   description:
-    "Arma la lista de materiales de tu instalación por ambientes, calcula cuánto ahorras con focos LED, agenda una visita técnica y recuerda el mantenimiento de tus paneles solares. WASI Electricidad, Shushufindi.",
+    "Herramientas gratis de WASI: arma la lista de materiales por ambientes, calcula tu ahorro con focos LED y agenda una visita técnica en Shushufindi.",
   alternates: { canonical: "/herramientas" },
 });
 

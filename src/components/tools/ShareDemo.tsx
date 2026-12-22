@@ -8,19 +8,19 @@ import { ShareList } from "@/components/catalog/ShareList";
 export function ShareDemo() {
   const { items, count, setOpen } = useQuote();
   return (
-    <div className="grid items-center gap-8 lg:grid-cols-12">
+    <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
       <div className="lg:col-span-7">
-        <div className="relative grid grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-6">
+        <div className="relative grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:gap-6">
           {[
             { icon: HardHat, t: "Electricista", d: "Arma la lista con lo que hace falta." },
             { icon: House, t: "Cliente", d: "La recibe completa y la envía a WASI." },
           ].map(({ icon: Icon, t, d }, i) => (
             <div key={t} className={i ? "col-start-3" : ""}>
-              <div className="rounded-3xl bg-white/[0.05] p-5 text-center ring-1 ring-white/10">
+              <div className="rounded-3xl bg-white/[0.05] px-2 py-5 text-center sm:p-5 ring-1 ring-white/10">
                 <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-wasi/15 text-wasi">
                   <Icon className="size-7" />
                 </span>
-                <p className="mt-3 font-wide text-lg font-bold">{t}</p>
+                <p className="mt-3 font-wide font-bold sm:text-lg">{t}</p>
                 <p className="text-sm text-white/60">{d}</p>
               </div>
             </div>

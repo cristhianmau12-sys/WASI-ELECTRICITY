@@ -34,6 +34,12 @@ Las entradas anteriores al 2026-12-17 están resumidas en la tabla de PRs de `CL
 - Por qué: el usuario quiere evaluar una portada nueva antes de cambiar la web.
 - Pendientes / riesgos: medir fluidez en un teléfono físico; confirmar productos y tonos con el dueño; si se aprueba, portar a un componente de React en la portada.
 
+## 2026-12-22 · Claude Code · `claude/project-thread-szy95v` (base PR 13)
+- Qué cambió: lista de 20 puntos antes de publicar (`docs/antes-de-publicar.md`). Nuevos: `/terminos`, aviso de cookies con permiso previo para mapa de Google, GA4 y píxel, redirección a HTTPS. Corregidos: títulos y descripciones largas, título de la 404, desborde a 320 px en cuatro páginas, teléfono sin validar en Contacto, `/api/leads` exige Origin y descarta publicidad, 22 fotos recomprimidas (4,4 → 2,8 MB). Botón principal de la portada: "Cotizar".
+- Archivos: `src/lib/consent.ts`, `CookieNotice.tsx`, `terminos/page.tsx`, `Analytics.tsx`, `MapEmbed.tsx`, `lib/leads/{core,origin}.ts`, `api/leads/route.ts`, `ContactForm.tsx`, `next.config.ts`, `lib/seo.ts`, `public/img/*`, `public/sw.js` (v4), pruebas de captación.
+- Por qué: pedido del usuario a partir de una lista de revisión previa a publicar.
+- Pendientes / riesgos: el dueño y un abogado deben revisar términos y privacidad. HTTPS y HSTS se comprueban de verdad recién con dominio y alojamiento. GA4 y píxel necesitan los ID del dueño. El PR 10 (portada WOW) toca el Hero: conservar "Cotizar" al combinar.
+
 ## 2026-12-19 · Codex · `codex/panel-identidad` (PR 13, base PR 12)
 - Qué cambió: identidad visual WASI en ingreso, navegación, bandas, indicadores, estados, controles y documentos A4. Logo del sitio, circuito SVG y tokens casa, casa-tint, ink, wasi, wasi-deep y wasi-deeper. Plus Jakarta Sans en cifras y Archivo en el letrero.
 - Archivos: src/app/panel (layouts, páginas y panel.css), src/components/panel (Marca, PanelNav, Buscador, Seguimientos y ui) y docs/panel-identidad con las comparaciones de 12 pantallas en dos anchos.

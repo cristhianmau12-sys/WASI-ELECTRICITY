@@ -77,7 +77,7 @@ export function ProductCard({ product, priority }: { product: Product; priority?
             className={`flex min-h-12 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold transition ${
               added ? "bg-whatsapp text-ink" : "bg-wasi-deep text-white hover:bg-wasi-deeper"
             }`}
-            aria-label={`Agregar ${product.name} a mi lista de pedido`}
+            aria-label={`${added ? "Agregado" : "A mi lista"}: ${product.name}`}
           >
             {added ? <Check className="size-4" /> : <Plus className="size-4" />}
             {added ? "Agregado" : "A mi lista"}

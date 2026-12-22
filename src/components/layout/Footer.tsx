@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
 import { business, mapsLink } from "@/data/business";
+import { CookiePreferencesButton } from "@/components/layout/CookieNotice";
 import { Logo } from "@/components/ui/Logo";
 import { nav } from "@/data/nav";
 import { categories } from "@/data/catalog";
@@ -129,14 +130,18 @@ export function Footer() {
           <p>
             © {business.name}. {business.address.city}, {business.address.country}.
           </p>
-          <p className="flex flex-wrap gap-x-4 gap-y-1">
-            <Link href="/privacidad" className="underline-offset-4 hover:text-white hover:underline">
+          <p className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <Link href="/privacidad" className="inline-flex min-h-8 items-center underline-offset-4 hover:text-white hover:underline">
               Aviso de privacidad
             </Link>
-            <Link href="/pedido" className="underline-offset-4 hover:text-white hover:underline">
+            <Link href="/terminos" className="inline-flex min-h-8 items-center underline-offset-4 hover:text-white hover:underline">
+              Términos y condiciones
+            </Link>
+            <CookiePreferencesButton className="inline-flex min-h-8 items-center underline-offset-4 hover:text-white hover:underline" />
+            <Link href="/pedido" className="inline-flex min-h-8 items-center underline-offset-4 hover:text-white hover:underline">
               Sigue tu pedido
             </Link>
-            <a href="/panel/ingresar" data-acceso-dueno="" rel="nofollow" className="underline-offset-4 hover:text-white hover:underline">
+            <a href="/panel/ingresar" data-acceso-dueno="" rel="nofollow" className="inline-flex min-h-8 items-center underline-offset-4 hover:text-white hover:underline">
               Acceso del dueño
             </a>
             <span>Por tu seguridad, las instalaciones eléctricas deben realizarlas personas calificadas.</span>
