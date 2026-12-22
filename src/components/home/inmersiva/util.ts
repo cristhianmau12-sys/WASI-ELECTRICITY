@@ -57,7 +57,7 @@ export function medir(ms: number) {
 export const densidad = (ancho: number) => Math.min(devicePixelRatio || 1, ancho < 700 ? 2 : 1.5, 1920 / ancho);
 
 /** Compila todo a la vez y espera sin bloquear la página. */
-export async function compilar(gl: WebGL2RenderingContext, fuentes: [string, string][]) {
+export async function compilar(gl: WebGL2RenderingContext, fuentes: [string, string][], signal: AbortSignal) {
   const programas = fuentes.map((par) => {
     const programa = gl.createProgram()!;
     const partes = par.map((codigo, i) => {
@@ -65,19 +65,57 @@ export async function compilar(gl: WebGL2RenderingContext, fuentes: [string, str
       gl.shaderSource(s, codigo);
       gl.compileShader(s);
       gl.attachShader(programa, s);
+      gl.deleteShader(s); // Sigue disponible hasta desvincularlo del programa.
       return s;
     });
     gl.bindAttribLocation(programa, 0, "p");
     gl.linkProgram(programa);
     return { programa, partes };
   });
+  const liberar = () => programas.forEach(({ programa }) => gl.deleteProgram(programa));
+  signal.addEventListener("abort", liberar, { once: true });
   const ext = gl.getExtension("KHR_parallel_shader_compile");
   for (let i = 0; ext && i < 180; i++) {
+    signal.throwIfAborted();
     if (programas.every((p) => gl.getProgramParameter(p.programa, ext.COMPLETION_STATUS_KHR))) break;
     await new Promise((r) => setTimeout(r, 16));
   }
-  for (const { programa, partes } of programas)
-    if (!gl.getProgramParameter(programa, gl.LINK_STATUS))
-      throw new Error(partes.map((s) => gl.getShaderInfoLog(s)).join("") || gl.getProgramInfoLog(programa) || "programa");
+  signal.throwIfAborted();
+  for (const { programa, partes } of programas) {
+    if (!gl.getProgramParameter(programa, gl.LINK_STATUS)) {
+      const error = partes.map((s) => gl.getShaderInfoLog(s)).join("") || gl.getProgramInfoLog(programa);
+      signal.removeEventListener("abort", liberar);
+      liberar();
+      throw new Error(error || "programa");
+    }
+    partes.forEach((s) => gl.detachShader(programa, s));
+  }
   return programas.map((p) => p.programa);
+}
+
+/** Al restaurar WebGL, reconstruye la escena sin reutilizar operaciones asíncronas anteriores. */
+export function montarEscena(cv: HTMLCanvasElement, iniciar: () => () => void) {
+  const control = new AbortController();
+  let limpiar: (() => void) | undefined = iniciar();
+  cv.addEventListener("webglcontextlost", (e) => {
+    e.preventDefault();
+    limpiar?.();
+    limpiar = undefined;
+  }, { signal: control.signal });
+  cv.addEventListener("webglcontextrestored", () => {
+    limpiar ??= iniciar();
+  }, { signal: control.signal });
+  return () => {
+    control.abort();
+    limpiar?.();
+  };
+}
+
+/** Conserva las capas compartidas y descarga las exclusivas de la otra orientación. */
+export function liberarCapas(gl: WebGL2RenderingContext, tex: Record<string, WebGLTexture>, prefijo = "") {
+  for (const nombre in tex) {
+    if (!nombre.startsWith(prefijo)) continue;
+    gl.deleteTexture(tex[nombre]);
+    delete tex[nombre];
+  }
 }

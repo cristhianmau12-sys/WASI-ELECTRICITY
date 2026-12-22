@@ -17,6 +17,9 @@ Las entradas anteriores al 2026-12-17 están resumidas en la tabla de PRs de `CL
 ---
 
 ## 2026-12-22 · Codex · codex/velocidad-wasi (PR 17)
+- En inmersiva/{util,portada,lamparas}.ts cerré bitmaps, liberé recursos al desmontar, reconstruí las dos escenas al restaurar WebGL y mantuve las capas anteriores hasta completar el giro. scripts/webgl.py cuenta llamadas. Antes quedaban 22 texturas sin liberar en la primera salida. Ahora saldo cero en diez salidas, y 23 texturas activas antes y después de girar. Falta contraste en GPU física.
+
+## 2026-12-22 · Codex · codex/velocidad-wasi (PR 17)
 - SolarReal.tsx ajusta sizes a las columnas y Visitanos.tsx sirve las tres capas con Next Image. En 390 px DPR 2, campo bajó de 238964 a 71230 bytes y el local de 186278 a 103518. Comparé capturas en 390 y 1366. Se conserva WebP por el coste de codificar AVIF bajo demanda.
 
 ## 2026-12-22 · Codex · codex/velocidad-wasi (PR 17)

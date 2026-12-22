@@ -1,4 +1,4 @@
-import { bajar, calidad, clamp, compilar, densidad, escena, medir, mix, ss, turno, type Punto } from "./util";
+import { liberarCapas, montarEscena, bajar, calidad, clamp, compilar, densidad, escena, medir, mix, ss, turno, type Punto } from "./util";
 
 /** Capas de luz: tres momentos del cielo, rayo, letras, local y máscara del cielo. */
 const CAPAS = ["gold", "dusk", "night", "bolt", "let", "shop", "mask"];
@@ -51,6 +51,12 @@ c=tm(c);vec2 e=v-.5;c*=1.-dot(e,e)*.35;c=mix(c,vec3(.043,.07,.125),dk);c+=h(gl_F
  * letrero y el local; después la cámara entra. `alFallar` activa la alternativa sin WebGL. Devuelve la limpieza.
  */
 export function iniciarPortada(raiz: HTMLElement, alFallar: () => void) {
+  return montarEscena(raiz.querySelector<HTMLCanvasElement>("#inm-pgl")!, () =>
+    montar(raiz, alFallar),
+  );
+}
+
+function montar(raiz: HTMLElement, alFallar: () => void) {
   const control = new AbortController(),
     { signal } = control;
   const $ = <T extends HTMLElement = HTMLElement>(s: string) => raiz.querySelector<T>(s)!;
@@ -87,12 +93,14 @@ export function iniciarPortada(raiz: HTMLElement, alFallar: () => void) {
   const observador = new ResizeObserver(size);
   let pr: WebGLProgram;
   const U: Record<string, WebGLUniformLocation | null> = {};
+  let vertices: WebGLBuffer | null = null;
   async function build() {
-    [pr] = await compilar(gl, [[VS, FS]]);
+    [pr] = await compilar(gl, [[VS, FS]], signal);
     if (fin) return;
     gl.useProgram(pr);
     for (const n of UNIFORMES) U[n] = gl.getUniformLocation(pr, n);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    vertices = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, vertices);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
@@ -108,27 +116,40 @@ export function iniciarPortada(raiz: HTMLElement, alFallar: () => void) {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     return t;
   }
+  let destino = "";
   async function load(n: string) {
     if (tex[n]) return;
     const b = await bajar(n);
-    await turno();
-    if (fin) return;
-    tex[n] ??= mk(b);
-    // pick dibuja al tener el atardecer y después el conjunto completo.
+    try {
+      await turno();
+      if (fin || (/^v?[pl]-/.test(n) && !n.startsWith(destino + "-"))) return;
+      tex[n] ??= mk(b);
+    } finally {
+      b.close();
+    }
   }
   async function pick() {
     const n = W / H < 0.86 ? "vp" : "vl";
-    if (n === set) return;
+    if (n === destino) return;
+    if (destino && destino !== set) liberarCapas(gl, tex, destino + "-");
+    destino = n;
+    // En un giro, dibujar con las capas anteriores hasta completar las nuevas.
+    if (set && set !== n) {
+      await Promise.all(CAPAS.map((k) => load(n + "-" + k)));
+      if (fin || destino !== n) return;
+      liberarCapas(gl, tex, set + "-");
+    }
     set = n;
     all = RM ? false : all;
     await load(n + "-gold");
+    if (fin || destino !== n) return;
     if (!RM && !ready) {
       ready = true;
       raiz.classList.add("pready");
       wake();
     }
     await Promise.all(CAPAS.slice(1).map((k) => load(`${n}-${k}`)));
-    if (fin) return;
+    if (fin || destino !== n) return;
     all = true;
     ready = true;
     raiz.classList.add("pready");
@@ -140,6 +161,7 @@ export function iniciarPortada(raiz: HTMLElement, alFallar: () => void) {
     W = r.width;
     H = r.height;
     lienzo();
+    near();
     pick().catch(fail);
     wake();
   }
@@ -147,7 +169,7 @@ export function iniciarPortada(raiz: HTMLElement, alFallar: () => void) {
     // ya desenfocada alcanza con la mitad de resolución, y a la vez se dibuja la lámpara
     const d = densidad(W) * calidad.escala * (q > 0.82 && !RM ? 0.5 : 1),
       w = Math.round(W * d);
-    if (cv.width === w) return;
+    if (cv.width === w && cv.height === Math.round(H * d)) return;
     cv.width = w;
     cv.height = Math.round(H * d);
   }
@@ -294,27 +316,24 @@ export function iniciarPortada(raiz: HTMLElement, alFallar: () => void) {
       build()
         .then(() => {
           if (fin) return;
-          near();
-          q = qT;
           size();
+          q = qT;
           observador.observe(st);
         })
         .catch(fail);
     } catch (e) {
       fail(e);
     }
-  cv.addEventListener(
-    "webglcontextlost",
-    (e) => {
-      e.preventDefault();
-      raiz.classList.add("pnogl");
-    },
-    { signal },
-  );
 
   return () => {
+    fin = true;
     control.abort();
     observador.disconnect();
-    fin = true;
+    btn.onclick = null;
+    raiz.classList.remove("pready", "pnogl");
+    if (!gl) return;
+    gl.useProgram(null);
+    liberarCapas(gl, tex);
+    gl.deleteBuffer(vertices);
   };
 }
