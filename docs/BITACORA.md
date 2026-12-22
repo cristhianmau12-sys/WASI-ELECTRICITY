@@ -17,6 +17,9 @@ Las entradas anteriores al 2026-12-17 están resumidas en la tabla de PRs de `CL
 ---
 
 ## 2026-12-22 · Codex · codex/velocidad-wasi (PR 17)
+- Header.tsx activa la precarga de los enlaces del menú móvil solo cuando se abre. WebKit con almacenamiento bloqueado, cuatro cargas separadas 500 ms y SW activo pasó de ocho errores RSC a cero en la primera repetición. Verificar también navegación con enlaces.
+
+## 2026-12-22 · Codex · codex/velocidad-wasi (PR 17)
 - En Inmersiva.tsx y portada.ts quité la espera fija de 1200 ms y los dibujos por capa. Las lámparas se preparan al primer scroll o al restaurar la posición. scripts/recorrido.py comprueba que el rayo aparece al bajar y se oculta al volver. TBT exploratorio de 10109 a 2531 ms con SwiftShader. Pendiente validar en GPU.
 
 ## 2026-12-22 · Codex · codex/velocidad-wasi (PR 17)

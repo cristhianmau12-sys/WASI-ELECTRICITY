@@ -221,6 +221,7 @@ export function Header() {
                 >
                   <Link
                     href={n.href}
+                    prefetch={menu ? null : false}
                     tabIndex={menu ? 0 : -1}
                     aria-current={active ? "page" : undefined}
                     className={cn(
