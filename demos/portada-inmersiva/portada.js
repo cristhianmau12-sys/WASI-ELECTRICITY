@@ -19,7 +19,7 @@ float ds=length((u-sun)*a);c+=m*sd*(vec3(1.,.62,.25)*3.*smoothstep(.034,.026,ds)
 if(stars>0.){vec2 q=u*a*150.,i=floor(q);float r=h(i);vec2 j=vec2(h(i+7.),h(i+13.))*.6+.2;c+=m*stars*step(.955,r)*smoothstep(.16,.02,length(q-i-j))*(r-.95)*16.*smoothstep(.5,.1,u.y);}
 float d=length((u-B)*a),f=smoothstep(wave,wave-.12,d);
 c+=g(bolt,u,k[3])*l.x*1.9+g(let_,u,k[4])*(f*l.y+ring*exp(-pow((d-wave)*14.,2.))*1.6)+g(shop,u,k[5])*l.z;
-c+=vec3(1.,.42,.10)*(l.x*.16*exp(-d*22.)+fl*.30*exp(-d*11.));
+c+=vec3(1.,.42,.10)*(l.x*.16*exp(-d*22.)*smoothstep(.02,.055,d)+fl*.30*exp(-d*11.));
 c=tm(c);vec2 e=v-.5;c*=1.-dot(e,e)*.35;c=mix(c,vec3(.043,.07,.125),dk);c+=h(gl_FragCoord.xy)/255.;o=vec4(c*al,al);}`;
 let pr;const U={};
 function build(){const s=(t,x)=>{const h=gl.createShader(t);gl.shaderSource(h,x);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(h));return h};
@@ -50,7 +50,7 @@ function frame(now){const dt=Math.min(.05,last?(now-last)/1000:.016);last=now;le
  if(busy)requestAnimationFrame(frame);else run=false}
 function draw(){const S=J[set],port=set==='vp',A=S.a,B=[A.bolt[0],1-A.bolt[1]],as=S.size[0]/S.size[1],sc=W/H,D=[port?.30:.44,port?.525:.53];
  const du=ss(.5,1.9,T),ni=ss(1.9,3.5,T),push=RM?0:ss(1.9,3.4,T)*(1-ss(4.0,6.1,T)),k=ss(0,1.15,q);
- let z=(port?1.08:1.02)+push*(port?.42:.55),x=mix(.5,B[0]+(port?.12:.06),push),y=mix(port?.54:.5,B[1]+.05,push);
+ let z=(port?1:1.02)+push*(port?.42:.55),x=mix(port?.54:.5,B[0]+(port?.12:.06),push),y=mix(port?.54:.5,B[1]+.05,push);
  z=mix(z,RM?1.3:3.4,k*k);x=mix(x,D[0],ss(0,.6,q));y=mix(y,D[1],ss(0,.6,q));
  let w=1,h=1;if(sc>as)h=as/sc;else w=sc/as;w/=z;h/=z;x=clamp(x+px*-.008,w/2,1-w/2);y=clamp(y+py*-.005,h/2,1-h/2);
  const live=1-off,b=RM?1:flick(T-ON),wv=RM?1:ss(ON+.55,ON+2,T),sh=RM?1:flick(T-ON-1.35),fl=RM?0:Math.exp(-Math.max(0,T-ON-.3)*4.5)*(T>ON+.3?1:0);

@@ -10,7 +10,7 @@ for t in 'pl':
     L=g['let'];mk=np.clip((L[...,2]-3*np.maximum(L[...,0],L[...,1]))/.12,0,1)[...,None]  # casa del logo: azul de marca
     fix=np.array([.42,1.08,1.0],np.float32)
     for r_ in(g,d,n): r_['sky']=r_['sky']*(1-mk)+r_['sky']*fix*mk
-    b_=L[...,2:3]*np.array([.02,.16,.62],np.float32);g['let']=L*(1-mk)+b_*mk
+    b_=L[...,2:3]*np.array([.002,.12,.60],np.float32);g['let']=L*(1-mk)+b_*mk;g['bolt']=g['bolt']*(1-mk)+g['bolt']*np.array([.10,.22,.6],np.float32)*mk
     k['gold']=enc(g['sky'],f'v{t}-gold',84);k['dusk']=enc(d['sky'],f'v{t}-dusk',84);k['night']=enc(n['sky'],f'v{t}-night',86)
     k['bolt']=enc(g['bolt'],f'v{t}-bolt',88);k['let']=enc(g['let'],f'v{t}-let',90);k['shop']=enc(g['shop'],f'v{t}-shop',88)
     Image.fromarray((np.clip(g['mist'],0,1)*255).astype('u1')).save(f'{dst}/v{t}-mask.webp',quality=80,method=6)
