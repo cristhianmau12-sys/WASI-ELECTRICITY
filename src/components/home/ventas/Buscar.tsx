@@ -5,26 +5,20 @@ import Link from "next/link";
 import { useMemo, useState, type CSSProperties } from "react";
 import { ArrowUpRight, Camera, Search } from "lucide-react";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
-import { categories, getCategory, products } from "@/data/catalog";
+import { buscarCategorias, buscarProductos } from "@/lib/buscar";
+import { categories, products } from "@/data/catalog";
 import { photoSrc } from "@/data/photos";
 import { Hilo } from "./Hilo";
 import { productInquiry, waLink } from "@/lib/whatsapp";
 
-const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 const lista = waLink("Hola WASI Electricidad, tengo una lista de materiales y quiero cotizarla. Les envío la foto aquí:");
 
 /** Tres caminos para comprar: buscar por nombre, entrar por categoría o mandar la foto de la lista. */
 export function Buscar() {
   const [q, setQ] = useState("");
-  const hits = useMemo(() => {
-    const t = norm(q.trim()).split(/\s+/).filter(Boolean);
-    if (!t.length) return [];
-    return products
-      .filter((p) => {
-        const hay = norm([p.name, p.summary, p.brand ?? "", getCategory(p.category)?.name ?? "", ...p.uses].join(" "));
-        return t.every((w) => hay.includes(w));
-      })
-      .slice(0, 4);
+  const { hits, cats } = useMemo(() => {
+    const hits = buscarProductos(q, products, categories).slice(0, 4);
+    return { hits, cats: buscarCategorias(q, categories).slice(0, hits.length ? 1 : 2) };
   }, [q]);
 
   return (
@@ -44,6 +38,12 @@ export function Buscar() {
                 {hits.map((p) => (
                   <Link key={p.slug} href={`/producto/${p.slug}`} className="flex min-h-14 items-center justify-between gap-4 border-b border-line px-5 py-3 hover:bg-casa-tint">
                     <span className="font-semibold">{p.name}</span>
+                    <ArrowUpRight className="size-4 shrink-0 text-wasi-deep" />
+                  </Link>
+                ))}
+                {cats.map((c) => (
+                  <Link key={c.slug} href={`/catalogo/${c.slug}`} className="flex min-h-14 items-center justify-between gap-4 border-b border-line px-5 py-3 hover:bg-casa-tint">
+                    <span>Ver todo en <b className="font-semibold">{c.name}</b></span>
                     <ArrowUpRight className="size-4 shrink-0 text-wasi-deep" />
                   </Link>
                 ))}

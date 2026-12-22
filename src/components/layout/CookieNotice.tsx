@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useQuote } from "@/components/catalog/QuoteProvider";
 import { reopenConsent, setConsent, useConsent, useConsentReopened } from "@/lib/consent";
+import { useLeadGate } from "@/components/leads/LeadGate";
 import { cn } from "@/lib/cn";
 
 /**
@@ -15,6 +16,7 @@ export function CookieNotice() {
   const consent = useConsent();
   const reopened = useConsentReopened();
   const { count, open } = useQuote();
+  const { ocupado } = useLeadGate();
   const [scrolled, setScrolled] = useState(false);
   const ref = useRef<HTMLElement>(null);
 
@@ -35,7 +37,7 @@ export function CookieNotice() {
     if (reopened) ref.current?.focus();
   }, [reopened]);
 
-  if (open || !(reopened || (!consent && scrolled))) return null;
+  if (open || ocupado || !(reopened || (!consent && scrolled))) return null;
 
   const btn = "min-h-11 rounded-full border border-white/40 px-4 text-sm font-semibold transition hover:bg-white hover:text-ink";
   return (
@@ -44,14 +46,15 @@ export function CookieNotice() {
       tabIndex={-1}
       aria-label="Preferencias de cookies"
       className={cn(
-        "fixed inset-x-4 z-[65] mx-auto max-w-xl rounded-2xl bg-ink sm:left-7 sm:right-auto sm:mx-0 p-4 text-white shadow-2xl ring-1 ring-white/15 outline-none sm:p-5",
+        // Mientras se escribe en el buscador se aparta: con el teclado abierto taparía los resultados.
+        "[body:has(input[type=search]:focus)_&]:hidden",
+        "fixed inset-x-4 z-[65] mx-auto max-w-xl rounded-2xl bg-ink sm:left-7 sm:right-auto sm:mx-0 p-3.5 text-white shadow-2xl ring-1 ring-white/15 outline-none sm:p-5",
         // Con productos en la lista, sube para no tapar la barra "Mi lista de pedido".
         count > 0 ? "bottom-24" : "bottom-4 sm:bottom-7",
       )}
     >
       <p className="text-sm leading-relaxed text-white/80">
-        Usamos lo necesario para que la web funcione. Con tu permiso, también cargamos el mapa de Google y contamos las visitas para
-        mejorarla.{" "}
+        ¿Nos permites cargar el mapa de Google y contar las visitas?{" "}
         <Link href="/privacidad#cookies" className="font-semibold text-white underline underline-offset-4">
           Ver detalle
         </Link>

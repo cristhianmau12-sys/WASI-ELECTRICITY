@@ -68,7 +68,7 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
       />
       <div className="mx-auto grid max-w-7xl gap-10 px-5 py-12 sm:px-8 sm:py-16 lg:grid-cols-2 lg:gap-16">
         <Reveal>
-          <div data-reveal className="relative aspect-square overflow-hidden rounded-[28px] bg-ink shadow-lift lg:sticky lg:top-28">
+          <div data-reveal className="relative aspect-[16/10] overflow-hidden rounded-[28px] bg-ink shadow-lift lg:sticky lg:aspect-square lg:top-28">
             {p.image ? (
               <Image src={p.image} alt={p.name} fill sizes="(min-width:1024px) 50vw, 100vw" className="object-cover" priority />
             ) : (
@@ -93,7 +93,7 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
             </p>
           )}
           <div data-reveal className="mt-8">
-            <ProductActions slug={p.slug} name={p.name} />
+            <ProductActions slug={p.slug} name={p.name} opciones={p.opciones} />
           </div>
           <div data-reveal className="mt-10">
             <h2 className="text-[0.75rem] font-semibold uppercase tracking-[0.16em] text-ink/60">Características</h2>

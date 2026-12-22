@@ -75,7 +75,7 @@ export function CambiaTuFoco() {
           </div>
           <p className="mt-7 font-wide text-2xl font-extrabold leading-snug sm:text-3xl">Una luz parecida con {Math.round((1 - led / w) * 100)} % menos consumo.</p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <a href={waLink(`Hola WASI Electricidad, quiero cambiar un foco de ${w} W por LED. ¿Tienen el ${nombre} o uno equivalente, y qué precio tiene?`)} target="_blank" rel="noopener noreferrer"
+            <a href={waLink(`Hola WASI Electricidad, quiero cambiar un foco de ${w} W por LED. ¿Tienen el ${nombre} o uno equivalente, y qué precio tiene?`)} data-lead-kind="consulta" target="_blank" rel="noopener noreferrer"
               className="inline-flex min-h-12 items-center gap-2 rounded-full bg-wasi-deep px-6 font-semibold hover:bg-wasi-deeper"><WhatsAppIcon className="size-5" /> Consultar el de {led} W</a>
             <button type="button" onClick={() => { if (listo) return setOpen(true); add({ slug: `focos-led-sylvania-${led}w`, name: nombre }); setListo(true); }}
               className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/40 px-5 font-semibold hover:border-white">

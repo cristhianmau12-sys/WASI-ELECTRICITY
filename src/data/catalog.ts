@@ -40,6 +40,8 @@ export type Product = {
   description: string;
   specs: { label: string; value: string }[];
   uses: string[];
+  /** Potencias para elegir en la ficha: el pedido sale con el producto exacto. Solo las ya verificadas. */
+  opciones?: { nombre: string; potencias: number[] };
   illustration: IllustrationKey;
   /** Ruta en /public cuando el propietario entregue la foto real. */
   image?: string;
@@ -148,6 +150,7 @@ export const products: Product[] = [
       { label: "Tecnología", value: "LED" },
     ],
     uses: ["Hogar", "Oficina", "Locales comerciales"],
+    opciones: { nombre: "Foco LED Sylvania", potencias: [9, 15, 30] },
     illustration: "led",
     featured: true,
   },
@@ -185,6 +188,7 @@ export const products: Product[] = [
       { label: "Protección", value: "IP65" },
     ],
     uses: ["Patios y fachadas", "Canchas", "Galpones"],
+    opciones: { nombre: "Reflector LED Mercury", potencias: [30, 50, 100, 200] },
     illustration: "led",
   },
   {

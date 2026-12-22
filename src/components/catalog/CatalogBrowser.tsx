@@ -8,14 +8,9 @@ import { categories, products } from "@/data/catalog";
 import { ProductCard } from "./ProductCard";
 import { photos, photoSrc } from "@/data/photos";
 import { Illustration } from "@/components/ui/Illustration";
+import { buscarProductos } from "@/lib/buscar";
 import { productInquiry } from "@/lib/whatsapp";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
-
-const norm = (s: string) =>
-  s
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "");
 
 export function CatalogBrowser({ initialCategory }: { initialCategory?: string }) {
   const [query, setQuery] = useState("");
@@ -23,13 +18,8 @@ export function CatalogBrowser({ initialCategory }: { initialCategory?: string }
   const [cat, setCat] = useState<string | undefined>(initialCategory);
 
   const results = useMemo(() => {
-    const q = norm(query.trim());
-    return products.filter((p) => {
-      if (cat && p.category !== cat) return false;
-      if (!q) return true;
-      const hay = norm([p.name, p.summary, p.description, p.brand ?? "", ...p.specs.map((s) => s.value), ...p.uses].join(" "));
-      return q.split(/\s+/).every((t) => hay.includes(t));
-    });
+    const base = cat ? products.filter((p) => p.category === cat) : products;
+    return query.trim() ? buscarProductos(query, base, categories) : base;
   }, [query, cat]);
 
   const activeCat = categories.find((c) => c.slug === cat);

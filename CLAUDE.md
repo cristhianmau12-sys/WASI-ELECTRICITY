@@ -71,6 +71,7 @@ tests/                  pruebas node --test
 - **Modales**: usar siempre `src/lib/useDialog.ts` (foco, Escape, bloqueo de scroll compartido mediante useScrollLock).
 - **SEO**: envolver la metadata de cada página con `withSeo()` (`src/lib/seo.ts`); JSON-LD con `jsonLdString()`.
 - **Service worker**: subir `VERSION` en `public/sw.js` al cambiarlo; nunca cachear respuestas RSC (`_rsc`).
+- **Vista previa y WhatsApp**: `destinoWhatsApp()` (`src/lib/whatsapp.ts`) quita el número del negocio cuando `NEXT_PUBLIC_VISTA_PREVIA=1`, para no escribirle al dueño en las pruebas. El buscador del inicio y del catálogo comparten `src/lib/buscar.ts`.
 - **`window.open(url, "_blank", "noopener")` siempre devuelve null**: no usar esa opción; poner `w.opener = null`.
 - **Vista previa estática**: `build-preview.mjs` aparta `src/app/panel`, `src/components/panel` y `src/proxy.ts`. Después de correrlo, volver a hacer `npm run build` antes de `next start`. Antes de re-probar con `next start`, matar el servidor anterior (`pkill -f next-server`) o sirve chunks viejos.
 - **Contraste**: blanco sobre el naranja de marca no pasa AA; los botones usan el naranja oscuro (`wasi-deep`).
@@ -108,6 +109,8 @@ Cadena de PRs abiertos, ninguno fusionado. Orden de integración: por número, 1
 | 14 | `claude/project-thread-szy95v` | Lista previa a publicar (términos, cookies, HTTPS) |
 | 15 | `claude/project-thread-pr1osk` | Portada inmersiva: esquina de WASI en 3D y navegación de lámparas |
 | 16 | `claude/project-thread-w5lamh` | Inicio orientado a vender: cinco secciones nuevas con efectos de scroll |
+| 17 | `codex/velocidad-wasi` | Velocidad y transiciones de la portada (base 16) |
+| 18 | `claude/project-thread-zo36gz` | Pedido de punta a punta en el celular (base 16, en paralelo al 17) |
 
 Cada PR se apoya en el anterior. Trabajo nuevo va sobre la rama del PR más reciente salvo que se indique otra cosa. Hosting y dominio sin decidir (Vercel Hobby no permite uso comercial). Google Sheets, GA4 y el píxel aún no están conectados: necesitan las cuentas del dueño.
 
