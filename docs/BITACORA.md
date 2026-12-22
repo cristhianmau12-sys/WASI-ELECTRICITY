@@ -17,6 +17,9 @@ Las entradas anteriores al 2026-12-17 están resumidas en la tabla de PRs de `CL
 ---
 
 ## 2026-12-22 · Codex · codex/velocidad-wasi (PR 17)
+- En Inmersiva.tsx y portada.ts quité la espera fija de 1200 ms y los dibujos por capa. Las lámparas se preparan al primer scroll o al restaurar la posición. scripts/recorrido.py comprueba que el rayo aparece al bajar y se oculta al volver. TBT exploratorio de 10109 a 2531 ms con SwiftShader. Pendiente validar en GPU.
+
+## 2026-12-22 · Codex · codex/velocidad-wasi (PR 17)
 - Integré 074c92c en portada.ts e inmersiva.css. Conservé las dos historias de BITACORA.md y la corrección de la ficha. Repetir pruebas con el nuevo tramo de 1,1 pantallas.
 
 ## 2026-12-22 · Claude · `claude/project-thread-pr1osk` (PR 15) · La esquina se enciende con el scroll

@@ -48,9 +48,9 @@ c=tm(c);vec2 e=v-.5;c*=1.-dot(e,e)*.35;c=mix(c,vec3(.043,.07,.125),dk);c+=h(gl_F
 
 /**
  * Portada: la esquina de WASI en 3D. Al bajar atardece, se hace de noche y se encienden el rayo, el
- * letrero y el local; después la cámara entra. `alListo` avisa que ya cargó (o que no hay WebGL). Devuelve la limpieza.
+ * letrero y el local; después la cámara entra. `alFallar` activa la alternativa sin WebGL. Devuelve la limpieza.
  */
-export function iniciarPortada(raiz: HTMLElement, alListo: () => void) {
+export function iniciarPortada(raiz: HTMLElement, alFallar: () => void) {
   const control = new AbortController(),
     { signal } = control;
   const $ = <T extends HTMLElement = HTMLElement>(s: string) => raiz.querySelector<T>(s)!;
@@ -114,7 +114,7 @@ export function iniciarPortada(raiz: HTMLElement, alListo: () => void) {
     await turno();
     if (fin) return;
     tex[n] ??= mk(b);
-    wake();
+    // pick dibuja al tener el atardecer y después el conjunto completo.
   }
   async function pick() {
     const n = W / H < 0.86 ? "vp" : "vl";
@@ -133,7 +133,6 @@ export function iniciarPortada(raiz: HTMLElement, alListo: () => void) {
     ready = true;
     raiz.classList.add("pready");
     wake();
-    alListo();
   }
   function size() {
     const r = st.getBoundingClientRect();
@@ -287,7 +286,7 @@ export function iniciarPortada(raiz: HTMLElement, alListo: () => void) {
     if (fin) return;
     console.warn("Portada sin WebGL:", e);
     raiz.classList.add("pnogl");
-    alListo();
+    alFallar();
   }
   if (!gl) fail("no disponible");
   else

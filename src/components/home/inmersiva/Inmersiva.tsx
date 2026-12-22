@@ -20,34 +20,25 @@ export function Inmersiva() {
   useEffect(() => {
     const el = raiz.current!;
     let vivo = true;
-    let espera = 0;
     const limpiar: (() => void)[] = [];
 
-    // Las lámparas pesan más que la portada: se cargan al empezar a bajar o cuando el equipo está libre.
+    // El encendido ocupa 1,1 pantallas. Preparar las lámparas en cuanto empiece el recorrido.
     let pedidas = false;
     const cargarLamparas = () => {
       if (pedidas) return;
       pedidas = true;
-      window.clearTimeout(espera);
       window.removeEventListener("scroll", cargarLamparas);
       void import("./lamparas").then(({ iniciarLamparas }) => {
         if (vivo) limpiar.push(iniciarLamparas(el));
       });
     };
+    if (window.scrollY > 0) cargarLamparas();
+    else window.addEventListener("scroll", cargarLamparas, { passive: true });
     void import("./portada").then(({ iniciarPortada }) => {
-      if (!vivo) return;
-      limpiar.push(
-        iniciarPortada(el, () => {
-          if (!vivo || pedidas) return;
-          if (window.scrollY > 0) return cargarLamparas();
-          window.addEventListener("scroll", cargarLamparas, { passive: true });
-          espera = window.setTimeout(cargarLamparas, 1200);
-        }),
-      );
+      if (vivo) limpiar.push(iniciarPortada(el, cargarLamparas));
     });
     return () => {
       vivo = false;
-      window.clearTimeout(espera);
       window.removeEventListener("scroll", cargarLamparas);
       limpiar.forEach((f) => f());
     };

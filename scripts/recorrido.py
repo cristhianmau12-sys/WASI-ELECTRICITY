@@ -18,8 +18,15 @@ with sync_playwright() as pw:
             }).observe({type:'layout-shift', buffered:true});
         """)
         page.goto(os.getenv("WASI_URL", "http://localhost:3000"))
-        page.wait_for_selector(".inm.pready.ready", timeout=60000)
+        page.wait_for_selector(".inm.pready", timeout=60000)
         page.locator('#inm-poster').wait_for(state='hidden')
+        rayo = page.locator("#inm-rayo")
+        assert not rayo.is_visible()
+        page.evaluate("h => scrollTo(0, h)", height)
+        rayo.wait_for(state="visible")
+        page.wait_for_selector(".inm.pready.ready", timeout=60000)
+        page.evaluate("scrollTo(0, 0)")
+        rayo.wait_for(state="hidden")
         end = page.evaluate("document.documentElement.scrollHeight")
         sides = set()
         for y in [*range(0, end, 100), end, 4*height, 0, 4*height]:
