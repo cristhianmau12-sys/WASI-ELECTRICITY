@@ -16,6 +16,12 @@ Las entradas anteriores al 2026-12-17 están resumidas en la tabla de PRs de `CL
 
 ---
 
+## 2026-12-22 · Claude · `claude/project-thread-pr1osk` (sin PR, base PR 13)
+- Qué cambió: demo independiente de portada inmersiva (lámpara gigante delante de WASI, tonos de luz, casa amazónica 3D de día a noche, fichas con WhatsApp). No toca el sitio.
+- Archivos: demos/portada-inmersiva/ (página, imágenes y fuentes 3D de Blender).
+- Por qué: el usuario quiere evaluar una portada nueva antes de cambiar la web.
+- Pendientes / riesgos: medir fluidez en un teléfono físico; confirmar productos y tonos con el dueño; si se aprueba, portar a un componente de React en la portada.
+
 ## 2026-12-19 · Codex · `codex/panel-identidad` (PR 13, base PR 12)
 - Qué cambió: identidad visual WASI en ingreso, navegación, bandas, indicadores, estados, controles y documentos A4. Logo del sitio, circuito SVG y tokens casa, casa-tint, ink, wasi, wasi-deep y wasi-deeper. Plus Jakarta Sans en cifras y Archivo en el letrero.
 - Archivos: src/app/panel (layouts, páginas y panel.css), src/components/panel (Marca, PanelNav, Buscador, Seguimientos y ui) y docs/panel-identidad con las comparaciones de 12 pantallas en dos anchos.
