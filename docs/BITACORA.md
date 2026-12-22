@@ -17,6 +17,9 @@ Las entradas anteriores al 2026-12-17 están resumidas en la tabla de PRs de `CL
 ---
 
 ## 2026-12-22 · Codex · codex/velocidad-wasi (PR 17)
+- SolarReal.tsx ajusta sizes a las columnas y Visitanos.tsx sirve las tres capas con Next Image. En 390 px DPR 2, campo bajó de 238964 a 71230 bytes y el local de 186278 a 103518. Comparé capturas en 390 y 1366. Se conserva WebP por el coste de codificar AVIF bajo demanda.
+
+## 2026-12-22 · Codex · codex/velocidad-wasi (PR 17)
 - Header.tsx activa la precarga de los enlaces del menú móvil solo cuando se abre. WebKit con almacenamiento bloqueado, cuatro cargas separadas 500 ms y SW activo pasó de ocho errores RSC a cero en la primera repetición. Verificar también navegación con enlaces.
 
 ## 2026-12-22 · Codex · codex/velocidad-wasi (PR 17)

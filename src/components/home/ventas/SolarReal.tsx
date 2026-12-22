@@ -37,7 +37,9 @@ export function SolarReal() {
         <div className="grid grid-cols-2 gap-3">
           {fotos.map(({ id, pie, cls, pos }) => (
             <figure key={id} className={cn("relative overflow-hidden rounded-2xl", cls)}>
-              <Image fill src={photoSrc(id)} alt={photos[id].alt} sizes="(min-width:1024px) 55vw, 100vw" className="object-cover" style={{ objectPosition: pos }} />
+              <Image fill src={photoSrc(id)} alt={photos[id].alt} sizes={id === "trabajo-techo"
+                ? "(min-width:1280px) 640px, (min-width:1024px) 55vw, calc(100vw - 40px)"
+                : "(min-width:1280px) 314px, (min-width:1024px) 27vw, calc(50vw - 26px)"} className="object-cover" style={{ objectPosition: pos }} />
               {id === "trabajo-techo" && <div aria-hidden className="placa-sol overflow-hidden mix-blend-screen" style={{ clipPath: paneles }} />}
               <figcaption className="absolute bottom-3 left-3 rounded-full bg-white px-3 py-1 text-sm font-semibold text-ink">{pie}</figcaption>
             </figure>
