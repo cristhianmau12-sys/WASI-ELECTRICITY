@@ -3,9 +3,9 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const WA='593985069761';
 // Productos de ejemplo. vis: metros visibles en el recorte; cz: centro del recorte sobre el punto de luz; S: escala dentro de la casa
 const P=[
- {n:'Lámpara de fibra',d:'Tejida, para la mesa o la sala.',vis:.76,cz:.09,S:1,own:3.4,house:2.6,size:[.94,.60]},
- {n:'Foco LED',d:'Luz pareja para cualquier ambiente.',vis:.145,cz:.045,S:1.35,own:.62,house:1.25,size:[.92,.66]},
- {n:'Reflector LED',d:'Para el patio, el jardín o la fachada.',vis:.42,cz:.035,S:1,own:1.5,house:2.4,size:[.92,.62]}];
+ {n:'Lámpara de fibra',w:'FIBRA',d:'Tejida, para la mesa o la sala.',vis:.76,cz:.09,S:1,own:3.4,house:2.6,size:[.94,.60]},
+ {n:'Foco LED',w:'FOCO',d:'Luz pareja para cualquier ambiente.',vis:.145,cz:.045,S:1.35,own:.62,house:1.25,size:[.92,.66]},
+ {n:'Reflector LED',w:'REFLECTOR',d:'Para el patio, el jardín o la fachada.',vis:.42,cz:.035,S:1,own:1.5,house:2.4,size:[.92,.62]}];
 const T=[
  {n:'cálida',c:'#ffb35c',l:[1,.58,.26]},
  {n:'neutra',c:'#fff0d6',l:[1,.80,.58]},
@@ -13,6 +13,8 @@ const T=[
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>{x=clamp((x-a)/(b-a));return x*x*(3-2*x)};
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const root=document.documentElement,track=$('#track'),stage=$('#stage'),cv=$('#gl');
+// HOLD: tramo en que la portada se funde con esta escena
+const HOLD=root.classList.contains('pnogl')?0:.35;let inView=false;
 let cur=0,prevP=0,swapT=1,tone=0,sel=-1,manual=false,W=1,H=1,dpr=1,s=0,sT=0,run=false,last=0,ready=false,set='',J;
 const lit=[1,0,0],want=[1,0,0],user=[1,1,1],tint=[...T[0].l];
 let ang=0,vel=0,px=0,py=0,pxT=0,pyT=0,cam={x:.5,y:.5,z:1};
@@ -29,7 +31,7 @@ function sync(){
  spots.forEach((b,i)=>b.setAttribute('aria-pressed',i===sel));
 }
 function go(d){
- prevP=cur;cur=(cur+d+P.length)%P.length;swapT=0;dir=d;vel+=RM?0:d*.5;stage.classList.add('swap');
+ prevP=cur;cur=(cur+d+P.length)%P.length;swapT=0;if(ready)drawWord();dir=d;vel+=RM?0:d*.5;stage.classList.add('swap');
  setTimeout(()=>{$('#pname').textContent=P[cur].n;$('#pdesc').textContent=P[cur].d;stage.classList.remove('swap')},230);sync();wake();
 }
 let dir=1;
@@ -40,11 +42,11 @@ stage.addEventListener('click',e=>{const t=e.target.closest('[data-t]'),b=e.targ
  else if(manual&&!e.target.closest('#card')){manual=false;sel=-1;sync();wake()}});
 let manS=0;
 $('#sw').onclick=()=>{user[sel]^=1;sync();wake()};
-$('#go').onclick=()=>scrollTo({top:track.offsetTop+H*1.15,behavior:RM?'auto':'smooth'});
+$('#go').onclick=()=>scrollTo({top:track.offsetTop+H*(HOLD+1.15),behavior:RM?'auto':'smooth'});
 let sx=0,sy=0;
 cv.parentNode.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
 cv.parentNode.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(s<.2&&Math.abs(dx)>48&&Math.abs(dx)>Math.abs(dy)*1.6)go(dx<0?1:-1)},{passive:true});
-addEventListener('keydown',e=>{if(s<.2&&(e.key==='ArrowRight'||e.key==='ArrowLeft'))go(e.key==='ArrowRight'?1:-1);if(e.key==='Escape'&&manual){manual=false;sel=-1;sync();wake()}});
+addEventListener('keydown',e=>{if(!inView)return;if(s<.2&&(e.key==='ArrowRight'||e.key==='ArrowLeft'))go(e.key==='ArrowRight'?1:-1);if(e.key==='Escape'&&manual){manual=false;sel=-1;sync();wake()}});
 if(matchMedia('(hover:hover)').matches&&!RM)stage.addEventListener('pointermove',e=>{pxT=e.clientX/W-.5;pyT=e.clientY/H-.5;wake()});
 
 // ---------- WebGL: cada luz es una capa aparte y se suma en tiempo real
@@ -94,21 +96,21 @@ async function pick(){const n=W/H<.86?'p':'l';if(n===set)return;set=n;
  if(!ready){ready=true;root.classList.add('ready')}
  await load(n+'-day');await Promise.all(['dusk','l2','l3','z'].map(k=>load(`${n}-${k}`)));await Promise.all(['c2-key','c2-own','c3-key','c3-own'].map(load));
 }
-// palabra WASI como textura, para que la lámpara la ilumine
+// nombre del producto como textura, para que la lámpara la ilumine
 let word={w:1,h:1};
 function drawWord(){const port=W/H<.86,c=document.createElement('canvas'),x=c.getContext('2d');const f=q=>`800 ${q}px Archivo`;
  c.width=16;x.fontStretch='normal';const target=W*(port?.955:.86)*dpr;
  const setF=q=>{x.font=f(q);if('fontStretch'in x)x.fontStretch=port?'semi-condensed':'expanded'};
- setF(200);let m=x.measureText('WASI'),q=200*target/m.width;q=Math.min(q,H*dpr*.62);setF(q);m=x.measureText('WASI');
- c.width=Math.ceil(m.width+8);c.height=Math.ceil(q*.80);setF(q);x.fillStyle='#fff';x.textBaseline='alphabetic';x.fillText('WASI',4,q*.74);
+ setF(200);let m=x.measureText(P[cur].w),q=200*target/m.width;q=Math.min(q,H*dpr*(W/H<.86?.24:.50));setF(q);m=x.measureText(P[cur].w);
+ c.width=Math.ceil(m.width+8);c.height=Math.ceil(q*.80);setF(q);x.fillStyle='#fff';x.textBaseline='alphabetic';x.fillText(P[cur].w,4,q*.74);
  if(tex.word)gl.deleteTexture(tex.word);tex.word=mk(c);word={w:c.width/dpr,h:c.height/dpr};
- stage.style.setProperty('--ws',q/dpr+'px');stage.style.setProperty('--wd',port?'87.5%':'125%');stage.style.setProperty('--wy',wordY()*100+'%')}
+}
 const wordY=()=>W/H<.86?.225:.30;
 
 function size(){const r=stage.getBoundingClientRect();if(!r.width)return;const nw=r.width,nh=r.height;if(nw===W&&nh===H)return;
  W=nw;H=nh;dpr=Math.min(devicePixelRatio||1,W<700?2:1.6,2200/W);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);drawWord();pick().catch(fail);wake()}
-const near=()=>{sT=clamp((scrollY-track.offsetTop)/H,0,track.offsetHeight/H-1)};
-addEventListener('scroll',()=>{near();wake()},{passive:true});
+const near=()=>{sT=clamp((scrollY-track.offsetTop)/H-HOLD,0,track.offsetHeight/H-1-HOLD);inView=scrollY>track.offsetTop-H*.5&&scrollY<track.offsetTop+track.offsetHeight};
+addEventListener('scroll',()=>{const a=sT;near();if(a!==sT)wake()},{passive:true});
 
 // de coordenadas de la imagen (u,v desde arriba) a pantalla
 function view(c){const A=J[set].size[0]/J[set].size[1],S=W/H;let w=1,h=1;if(S>A)h=A/S;else w=S/A;w/=c.z;h/=c.z;
@@ -187,7 +189,7 @@ function render(dt){
  const L=[];
  if(show>0){if(swapT<1&&prevP!==cur)L.push(cut(prevP,-dir*e*1.05,show));L.push(cut(cur,swapT<1?dir*(1-e)*1.05:0,show))}
  const M=L[L.length-1];
- const wa=1-ss(.18,.62,s);
+ const wa=(1-ss(.18,.62,s))*ss(.15,1,swapT);
  if(M&&wa>0){const wy=H*wordY()-H*.5*ss(0,.7,s),r=[W/2,wy,word.w,word.h];
   use('word',{a:tex.word,lp:[M.lx,M.ly],ra:W*(port?.62:.36),al:wa,amb:lerp3([.17,.20,.28],[.8,.8,.8],d),tn:mul(tint,lit[cur]*1.5)},r)}
  for(const c of L){const p=P[c.i],q=J['c'+(c.i+1)],K1=tex[`c${c.i+1}-key`],K2=tex[`c${c.i+1}-own`];if(!K1||!K2)continue;
@@ -216,6 +218,7 @@ async function start(){
  }catch(e){fail(e)}}
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();root.classList.remove('ready');ready=false});
 cv.addEventListener('webglcontextrestored',()=>{for(const k in tex)delete tex[k];set='';W=0;start()});
-window.__wasi={K,state:()=>({s,sT,sel,lit:[...lit],run,set}),jump(q){sT=q;s=q;scrollTo(0,track.offsetTop+q*H)}};
-start();
+window.__wasi={K,state:()=>({s,sT,sel,lit:[...lit],run,set}),jump(q){sT=q;s=q;scrollTo(0,track.offsetTop+(q+HOLD)*H)}};
+// la portada carga primero
+if(root.classList.contains('pnogl'))start();else addEventListener('portada-lista',start,{once:true});
 }

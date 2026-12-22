@@ -16,6 +16,12 @@ Las entradas anteriores al 2026-12-17 están resumidas en la tabla de PRs de `CL
 
 ---
 
+## 2026-12-22 · Claude · `claude/project-thread-pr1osk` (sin PR, base PR 13) · Esquina de WASI en 3D
+- Qué cambió: la portada de la demo ahora es la esquina del local en 3D (atardecer, noche, rayo, letrero y local encendidos). La escena de la lámpara pasa a ser la navegación de productos. No toca el sitio.
+- Archivos: demos/portada-inmersiva/ (portada.js, index.html, style.css, app.js, img/v*, fuentes-3d/).
+- Por qué: el usuario pidió que la portada muestre la marca y no un producto.
+- Pendientes / riesgos: ajustar medidas con las fotos nuevas del usuario; medir fluidez en un teléfono físico.
+
 ## 2026-12-22 · Claude · `claude/project-thread-pr1osk` (sin PR, base PR 13)
 - Qué cambió: demo independiente de portada inmersiva (lámpara gigante delante de WASI, tonos de luz, casa amazónica 3D de día a noche, fichas con WhatsApp). No toca el sitio.
 - Archivos: demos/portada-inmersiva/ (página, imágenes y fuentes 3D de Blender).
