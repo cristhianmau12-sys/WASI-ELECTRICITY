@@ -427,6 +427,11 @@
     visibility: hidden;
   }
 
+  /* Con la animación en marcha la foto fija sobra: al fundirse el lienzo volvía a verse la casa. */
+  &.pready:not(.pnogl) #inm-poster {
+    visibility: hidden;
+    transition: visibility 0s 0.6s;
+  }
   #inm-portada {
     height: 235vh;
     height: 235lvh;

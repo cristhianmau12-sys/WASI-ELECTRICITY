@@ -34,20 +34,50 @@ export async function bajar(nombre: string) {
   return createImageBitmap(await r.blob(), { premultiplyAlpha: "none", colorSpaceConversion: "none" });
 }
 
-export function compilar(gl: WebGL2RenderingContext, vertices: string, fragmentos: string) {
-  const programa = gl.createProgram()!;
-  for (const [tipo, codigo] of [
-    [gl.VERTEX_SHADER, vertices],
-    [gl.FRAGMENT_SHADER, fragmentos],
-  ] as const) {
-    const s = gl.createShader(tipo)!;
-    gl.shaderSource(s, codigo);
-    gl.compileShader(s);
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) ?? "shader");
-    gl.attachShader(programa, s);
+/** Cede un cuadro entre subidas a la GPU: varias juntas trabarían el scroll. */
+let cola: Promise<void> = Promise.resolve();
+export const turno = () => (cola = cola.then(() => new Promise((r) => requestAnimationFrame(() => r()))));
+
+/**
+ * Resolución según el equipo: si los cuadros tardan, baja un escalón (la comparten las dos escenas).
+ * `medir` recibe lo que tardó el cuadro y devuelve true cuando hay que ajustar el tamaño.
+ */
+export const calidad = { escala: 1, suma: 0, n: 0 };
+export function medir(ms: number) {
+  if (calidad.escala <= 0.6 || ms <= 0 || ms > 400) return false;
+  calidad.suma += ms;
+  if (++calidad.n < 12) return false;
+  const media = calidad.suma / calidad.n;
+  calidad.suma = calidad.n = 0;
+  if (media < 23) return false;
+  calidad.escala = Math.max(0.6, calidad.escala * (media > 45 ? 0.7 : 0.84));
+  return true;
+}
+/** Píxeles por punto: no más que la resolución de las imágenes. */
+export const densidad = (ancho: number) => Math.min(devicePixelRatio || 1, ancho < 700 ? 2 : 1.5, 1920 / ancho);
+
+/** Compila todo a la vez y espera sin bloquear la página. */
+export async function compilar(gl: WebGL2RenderingContext, fuentes: [string, string][]) {
+  const programas = fuentes.map((par) => {
+    const programa = gl.createProgram()!;
+    const partes = par.map((codigo, i) => {
+      const s = gl.createShader(i ? gl.FRAGMENT_SHADER : gl.VERTEX_SHADER)!;
+      gl.shaderSource(s, codigo);
+      gl.compileShader(s);
+      gl.attachShader(programa, s);
+      return s;
+    });
+    gl.bindAttribLocation(programa, 0, "p");
+    gl.linkProgram(programa);
+    return { programa, partes };
+  });
+  const ext = gl.getExtension("KHR_parallel_shader_compile");
+  for (let i = 0; ext && i < 180; i++) {
+    if (programas.every((p) => gl.getProgramParameter(p.programa, ext.COMPLETION_STATUS_KHR))) break;
+    await new Promise((r) => setTimeout(r, 16));
   }
-  gl.bindAttribLocation(programa, 0, "p");
-  gl.linkProgram(programa);
-  if (!gl.getProgramParameter(programa, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(programa) ?? "programa");
-  return programa;
+  for (const { programa, partes } of programas)
+    if (!gl.getProgramParameter(programa, gl.LINK_STATUS))
+      throw new Error(partes.map((s) => gl.getShaderInfoLog(s)).join("") || gl.getProgramInfoLog(programa) || "programa");
+  return programas.map((p) => p.programa);
 }

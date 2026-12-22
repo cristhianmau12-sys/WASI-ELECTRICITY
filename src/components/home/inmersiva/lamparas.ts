@@ -1,5 +1,5 @@
 import { consulta, lamparas as P, tonos as T } from "./productos";
-import { bajar, clamp, compilar, escena, mix, ss, type Color, type Punto } from "./util";
+import { bajar, calidad, clamp, compilar, densidad, escena, medir, mix, ss, turno, type Color, type Punto } from "./util";
 
 type Rect = [number, number, number, number];
 type Valor = number | number[] | WebGLTexture | null | undefined;
@@ -24,13 +24,14 @@ in vec2 p;out vec2 v;uniform vec4 r;uniform vec3 rot;uniform vec2 res;
 void main(){v=p;vec2 q=r.xy+(p-.5)*r.zw;vec2 d=q-vec2(rot.y,rot.z);float c=cos(rot.x),k=sin(rot.x);q=vec2(rot.y,rot.z)+vec2(d.x*c-d.y*k,d.x*k+d.y*c);gl_Position=vec4(q/res*2.-1.,0,1);gl_Position.y*=-1.;}`;
 const FS: Record<string, string> = {
   scene: `uniform sampler2D sky,day,dusk,l1,l2,l3,dz;uniform float k[6];uniform vec3 cs,cd,cu,t1,t2,t3;uniform vec4 uv;uniform vec2 par;
-vec3 g(sampler2D t,vec2 u,float s){vec3 c=texture(t,u).rgb;return c*c*s;}
+vec3 g(sampler2D t,vec2 u,vec3 s){if(s.r+s.g+s.b<=0.)return vec3(0);vec3 c=texture(t,u).rgb;return c*c*s;}
 void main(){vec2 u=uv.xy+(v-.5)*uv.zw;float d=texture(dz,u).r;u+=par*(d-.45);
-vec3 c=g(sky,u,k[0])*cs+g(day,u,k[1])*cd+g(dusk,u,k[2])*cu+g(l1,u,k[3])*t1+g(l2,u,k[4])*t2+g(l3,u,k[5])*t3;
+vec3 c=g(sky,u,k[0]*cs)+g(day,u,k[1]*cd)+g(dusk,u,k[2]*cu)+g(l1,u,k[3]*t1)+g(l2,u,k[4]*t2)+g(l3,u,k[5]*t3);
 o=vec4(tm(c)+gr(gl_FragCoord.xy),1);}`,
   blur: `uniform sampler2D a;uniform float b;uniform vec2 asp;uniform float vg;
 void main(){vec2 u=vec2(v.x,1.-v.y);float l=max(0.,log2(b*420.)-1.);vec3 c=vec3(0);float w=0.;for(int i=0;i<14;i++){float f=float(i),q=sqrt((f+.5)/14.)*b,an=f*2.39996;c+=textureLod(a,u+vec2(cos(an),sin(an))*q*asp,l).rgb;w++;}
-c/=w;vec2 e=v-.5;c*=1.-vg*dot(e,e)*1.3;c=mix(c,vec3(.043,.07,.125),vg*1.15*smoothstep(.42,.95,v.y));o=vec4(c+gr(gl_FragCoord.xy),1);}`,
+c/=w;vec2 e=v-.5;c*=1.-vg*dot(e,e)*1.3;c=mix(c,vec3(.043,.07,.125),vg*1.15*smoothstep(.42,.95,v.y));o=vec4(c,1);}`,
+  copia: `uniform sampler2D a;uniform float al;void main(){o=vec4((texture(a,vec2(v.x,1.-v.y)).rgb+gr(gl_FragCoord.xy))*al,al);}`,
   word: `uniform sampler2D a;uniform vec2 lp;uniform float ra,al;uniform vec3 amb,tn;uniform vec4 r;
 void main(){float m=texture(a,v).a;vec2 q=r.xy+(v-.5)*r.zw;float d=length((q-lp)/ra);vec3 c=amb+tn*(1.5/(1.+d*d*3.2));o=vec4(tm(c)*m*al,m*al);}`,
   cut: `uniform sampler2D a,b;uniform float ka,kb,al;uniform vec3 ck,co;
@@ -58,7 +59,7 @@ export function iniciarLamparas(raiz: HTMLElement) {
     stage = $("#inm-stage"),
     cv = $<HTMLCanvasElement>("#inm-gl");
   // HOLD: tramo en que la portada se funde con esta escena
-  const HOLD = raiz.classList.contains("pnogl") ? 0 : 0.35;
+  const HOLD = raiz.classList.contains("pnogl") ? 0 : 0.45;
   let inView = false;
   let cur = 0,
     prevP = 0,
@@ -71,6 +72,9 @@ export function iniciarLamparas(raiz: HTMLElement) {
     dpr = 1,
     s = 0,
     sT = 0,
+    // entrada desde la portada: 0 apagada, 1 encendida en su lugar
+    en = HOLD ? 0 : 1,
+    enT = en,
     run = false,
     last = 0,
     ready = false,
@@ -199,7 +203,7 @@ export function iniciarLamparas(raiz: HTMLElement) {
       (e) => {
         pxT = e.clientX / W - 0.5;
         pyT = e.clientY / H - 0.5;
-        wake();
+        if (inView) wake();
       },
       { signal },
     );
@@ -209,18 +213,24 @@ export function iniciarLamparas(raiz: HTMLElement) {
   const G: Record<string, { g: WebGLProgram; u: Record<string, [WebGLUniformLocation | null, number, number]> }> = {};
   let fbo: WebGLFramebuffer | null = null,
     ftx: WebGLTexture | null = null,
+    ftx2: WebGLTexture | null = null,
     fw = 0,
     fh = 0;
   const tex: Record<string, WebGLTexture> = {};
-  function build() {
-    for (const n in FS) {
-      const g = compilar(
-        gl,
+  async function build() {
+    const nombres = Object.keys(FS);
+    const programas = await compilar(
+      gl,
+      nombres.map((n) => [
         VQ,
         `#version 300 es
 precision highp float;in vec2 v;out vec4 o;${TM}
 ${FS[n]}`,
-      );
+      ]),
+    );
+    if (fin) return;
+    for (const [i, n] of nombres.entries()) {
+      const g = programas[i];
       const u: (typeof G)[string]["u"] = {};
       for (let i = 0; i < gl.getProgramParameter(g, gl.ACTIVE_UNIFORMS); i++) {
         const a = gl.getActiveUniform(g, i)!;
@@ -233,7 +243,7 @@ ${FS[n]}`,
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     fbo = gl.createFramebuffer();
-    ftx = null;
+    ftx = ftx2 = null;
     fw = 0;
   }
   function mk(src: TexImageSource) {
@@ -270,9 +280,11 @@ ${FS[n]}`,
   async function load(n: string) {
     if (tex[n]) return;
     const b = await bajar(n);
+    await turno();
     if (fin) return;
     tex[n] ??= mk(b);
-    wake();
+    // fuera de la vista no se dibuja por cada imagen: competiría con la portada
+    if (inView || n.endsWith("-own")) wake();
   }
   async function pick() {
     const n = W / H < 0.86 ? "p" : "l";
@@ -291,6 +303,13 @@ ${FS[n]}`,
   let word = { w: 1, h: 1 };
   // solo la primera familia: la de reserva (Arial) puede no existir y haría fallar la carga
   const letra = getComputedStyle(raiz).getPropertyValue("--font-archivo").split(",")[0] || "sans-serif";
+  function lienzo() {
+    const d = dpr * calidad.escala,
+      w = Math.round(W * d);
+    if (cv.width === w) return;
+    cv.width = w;
+    cv.height = Math.round(H * d);
+  }
   function drawWord() {
     const port = W / H < 0.86,
       c = document.createElement("canvas"),
@@ -329,9 +348,9 @@ ${FS[n]}`,
     if (nw === W && nh === H) return;
     W = nw;
     H = nh;
-    dpr = Math.min(devicePixelRatio || 1, W < 700 ? 2 : 1.6, 2200 / W);
-    cv.width = Math.round(W * dpr);
-    cv.height = Math.round(H * dpr);
+    dpr = densidad(W);
+    cv.width = 0;
+    lienzo();
     drawWord();
     pick().catch(fail);
     wake();
@@ -339,14 +358,16 @@ ${FS[n]}`,
   const near = () => {
     const r = track.getBoundingClientRect();
     sT = clamp(-r.top / H - HOLD, 0, r.height / H - 1 - HOLD);
+    if (HOLD) enT = clamp((-r.top / H - 0.06) / 0.36);
     inView = r.top < H * 0.5 && r.bottom > 0;
   };
   addEventListener(
     "scroll",
     () => {
-      const a = sT;
+      const a = sT,
+        b = enT;
       near();
-      if (a !== sT) wake();
+      if (a !== sT || b !== enT) wake();
     },
     { passive: true, signal },
   );
@@ -387,6 +408,8 @@ ${FS[n]}`,
   function frame(now: number) {
     if (fin) return;
     const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
+    if (last && inView) medir(now - last);
+    lienzo();
     last = now;
     let busy = false;
     const ease = (a: number, b: number, r: number) => {
@@ -397,6 +420,7 @@ ${FS[n]}`,
     };
     const s0 = s;
     s = RM ? sT : ease(s, sT, 11);
+    en = RM ? enT : ease(en, enT, 9);
     for (let i = 0; i < 3; i++) tint[i] = ease(tint[i], T[tone].luz[i], 6);
     px = ease(px, pxT, 4);
     py = ease(py, pyT, 4);
@@ -429,7 +453,7 @@ ${FS[n]}`,
     }
     const card = s > K.night && sel >= 0;
     $("#inm-card").classList.toggle("on", card);
-    const heroIn = 1 - ss(0.02, 0.3, s);
+    const heroIn = (1 - ss(0.02, 0.3, s)) * ss(0.45, 1, en);
     P.forEach((p, i) => {
       want[i] = s < 0.55 ? (i === cur && s < 0.42 ? 1 : 0) : s > K.on[i] && user[i] ? 1 : 0;
       const up = want[i] > lit[i];
@@ -437,7 +461,7 @@ ${FS[n]}`,
     });
     render(dt);
     if (moving) busy = true;
-    op($("#inm-hero"), heroIn, (1 - heroIn) * -30);
+    op($("#inm-hero"), heroIn, (1 - heroIn) * (en < 1 ? 26 : -30));
     $("#inm-hero").style.pointerEvents = heroIn > 0.6 ? "" : "none";
     $("#inm-hero").inert = heroIn < 0.4;
     const c1 = ss(0.92, 1.05, s) * (1 - ss(1.28, 1.45, s)),
@@ -448,10 +472,13 @@ ${FS[n]}`,
     op($("#inm-cap3"), c3, (1 - c3) * 18);
     $("#inm-cap3").classList.toggle("on", c3 > 0.5);
     $("#inm-note").style.opacity = String(ss(0.8, 1, s));
-    stage.style.setProperty("--sh", mix(34, 14, heroIn) + "%");
+    const sombra = Math.round(mix(34, 14, heroIn)) + "%";
+    if (sombra !== sh) shade.style.setProperty("--sh", (sh = sombra));
     if (busy) requestAnimationFrame(frame);
     else run = false;
   }
+  const shade = $("#inm-stage .shade");
+  let sh = "";
   let cx = 0.5,
     cy = 0.5,
     cz = 1,
@@ -505,7 +532,8 @@ ${FS[n]}`,
     cd = mul(cd, 1 - du);
     cu = mul([1.45, 0.6, 0.19], du * (1 - ni));
     cs = lerp3(cs, [0.042, 0.072, 0.155], ni);
-    const li = P.map((p, i) => mul(tint, lit[i] * p.house * (s < 1 ? mix(i === cur ? 0.75 : 0, 1, d) : 1)));
+    const prende = ss(0.1, 0.75, en);
+    const li = P.map((p, i) => mul(tint, prende * lit[i] * p.house * (s < 1 ? mix(i === cur ? 0.75 : 0, 1, d) : 1)));
     const U = {
       sky: tex[set + "-sky"],
       day: tex[set + "-day"],
@@ -527,28 +555,44 @@ ${FS[n]}`,
     gl.disable(gl.BLEND);
     const full: Rect = [W / 2, H / 2, W, H];
     if (blur > 0.004) {
-      const nw = Math.round(cv.width * (blur > 0.3 ? 0.42 : 1)),
-        nh = Math.round(cv.height * (blur > 0.3 ? 0.42 : 1));
+      // El desenfoque siempre sale de una copia chica; al final se funde con la escena nítida.
+      const nw = Math.round(cv.width * 0.42),
+        nh = Math.round(cv.height * 0.42),
+        al = ss(0, 0.3, blur);
       if (fw !== nw || fh !== nh) {
         if (ftx) gl.deleteTexture(ftx);
-        ftx = gl.createTexture();
-        gl.bindTexture(gl.TEXTURE_2D, ftx);
+        if (ftx2) gl.deleteTexture(ftx2);
         fw = nw;
         fh = nh;
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, nw, nh, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        const lienzoChico = (filtro: number) => {
+          const t = gl.createTexture();
+          gl.bindTexture(gl.TEXTURE_2D, t);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, nw, nh, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filtro);
+          return t;
+        };
+        ftx = lienzoChico(gl.LINEAR_MIPMAP_LINEAR);
+        ftx2 = lienzoChico(gl.LINEAR);
       }
       gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
       gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, ftx, 0);
       gl.viewport(0, 0, fw, fh);
       use("scene", U, full);
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, ftx);
       gl.generateMipmap(gl.TEXTURE_2D);
-      gl.viewport(0, 0, cv.width, cv.height);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, ftx2, 0);
       use("blur", { a: ftx, b: blur * 0.02 + 0.0001, asp: [Math.max(1, H / W), Math.max(1, W / H)], vg: 0.7 * blur }, full);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.viewport(0, 0, cv.width, cv.height);
+      if (al < 1) {
+        use("scene", U, full);
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      }
+      use("copia", { a: ftx2, al }, full);
     } else {
       gl.viewport(0, 0, cv.width, cv.height);
       use("scene", U, full);
@@ -565,7 +609,7 @@ ${FS[n]}`,
       const asp = 1100 / 900,
         hh = p.vis * asp * m,
         hc = a[1] - p.cz * m;
-      const w0 = Math.min(W * (port ? p.size[0] : 9), H * (port ? 0.62 : 0.7) * (port ? p.size[1] / 0.62 : 1)),
+      const w0 = Math.min(W * (port ? p.size[0] : 9), H * (port ? 0.62 : 0.7) * (port ? p.size[1] / 0.62 : 1)) * mix(1.16, 1, ss(0, 1, en)),
         h0 = w0 * asp,
         x0 = W * 0.5 + off * W,
         y0 = H * (port ? 0.415 : 0.47) + (i === 1 ? -H * 0.02 : 0);
@@ -596,7 +640,7 @@ ${FS[n]}`,
       L.push(cut(cur, swapT < 1 ? dir * (1 - e) * 1.05 : 0, show));
     }
     const M = L[L.length - 1];
-    const wa = (1 - ss(0.18, 0.62, s)) * ss(0.15, 1, swapT);
+    const wa = (1 - ss(0.18, 0.62, s)) * ss(0.15, 1, swapT) * ss(0.3, 0.95, en);
     if (M && wa > 0) {
       const wy = H * wordY() - H * 0.5 * ss(0, 0.7, s),
         r: Rect = [W / 2, wy, word.w, word.h];
@@ -608,7 +652,7 @@ ${FS[n]}`,
           ra: W * (port ? 0.62 : 0.36),
           al: wa,
           amb: lerp3([0.17, 0.2, 0.28], [0.8, 0.8, 0.8], d),
-          tn: mul(tint, lit[cur] * 1.5),
+          tn: mul(tint, prende * lit[cur] * 1.5),
         },
         r,
       );
@@ -619,7 +663,7 @@ ${FS[n]}`,
         K1 = tex[`c${c.i + 1}-key`],
         K2 = tex[`c${c.i + 1}-own`];
       if (!K1 || !K2) continue;
-      const on = lit[c.i];
+      const on = prende * lit[c.i];
       gl.blendFunc(gl.ONE, gl.ONE);
       const gs = c.w * (c.i === 1 ? 2.6 : 1.9);
       use("glow", { co: mul(tint, on * c.al * 0.3) }, [c.lx, c.ly, gs, gs], c.rot);
@@ -667,7 +711,8 @@ ${FS[n]}`,
   async function start() {
     if (!gl) return fail("no disponible");
     try {
-      build();
+      await build();
+      if (fin) return;
       tex.black = mk(new ImageData(1, 1));
       await Promise.race([document.fonts.load(`800 100px ${letra}`).catch(() => []), new Promise((r) => setTimeout(r, 1500))]);
       if (fin) return;

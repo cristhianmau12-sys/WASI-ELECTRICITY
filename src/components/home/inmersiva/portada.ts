@@ -1,4 +1,4 @@
-import { bajar, clamp, compilar, escena, mix, ss, type Punto } from "./util";
+import { bajar, calidad, clamp, compilar, densidad, escena, medir, mix, ss, turno, type Punto } from "./util";
 
 /** Capas de luz: tres momentos del cielo, rayo, letras, local y máscara del cielo. */
 const CAPAS = ["gold", "dusk", "night", "bolt", "let", "shop", "mask"];
@@ -24,22 +24,25 @@ const UNIFORMES = [
   "dk",
   "al",
   "stars",
+  "bl",
 ];
 
 const VS = `#version 300 es
 in vec2 p;out vec2 v;void main(){v=vec2(p.x,1.-p.y);gl_Position=vec4(p*2.-1.,0,1);}`;
 const FS = `#version 300 es
 precision highp float;in vec2 v;out vec4 o;
-uniform sampler2D gold,dusk,night,bolt,let_,shop,mask;uniform float k[6];uniform vec4 uv;uniform vec3 w,l;uniform vec2 B,sun;uniform float asp,wave,ring,fl,sd,dk,al,stars;
-vec3 g(sampler2D t,vec2 u,float s){vec3 c=texture(t,u).rgb;return c*c*s;}
+uniform sampler2D gold,dusk,night,bolt,let_,shop,mask;uniform float k[6];uniform vec4 uv;uniform vec3 w,l;uniform vec2 B,sun;uniform float bl,asp,wave,ring,fl,sd,dk,al,stars;
+vec3 g(sampler2D t,vec2 u,float s){if(s<=0.)return vec3(0);if(bl>.0005){float L=log2(bl*1500.);vec3 r=vec3(0);
+for(int i=0;i<6;i++){float f=float(i),a=f*2.39996,q=sqrt((f+.5)/6.)*bl;vec3 e=textureLod(t,u+vec2(cos(a),sin(a)*asp)*q,max(0.,L)).rgb;r+=e*e;}return r*s/6.;}
+vec3 c=texture(t,u).rgb;return c*c*s;}
 vec3 tm(vec3 x){x=max(x,0.);return pow(clamp(x*(2.51*x+.03)/(x*(2.43*x+.59)+.14),0.,1.),vec3(1./2.2));}
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 void main(){vec2 u=uv.xy+(v-.5)*uv.zw;vec2 a=vec2(asp,1.);float m=texture(mask,u).r;
-vec3 c=g(gold,u,k[0])*w.x+g(dusk,u,k[1])*w.y+g(night,u,k[2])*w.z;
+vec3 c=g(gold,u,k[0]*w.x)+g(dusk,u,k[1]*w.y)+g(night,u,k[2]*w.z);
 float ds=length((u-sun)*a);c+=m*sd*(vec3(1.,.62,.25)*3.*smoothstep(.034,.026,ds)+vec3(1.,.42,.14)*.55*exp(-ds*9.));
 if(stars>0.){vec2 q=u*a*150.,i=floor(q);float r=h(i);vec2 j=vec2(h(i+7.),h(i+13.))*.6+.2;c+=m*stars*step(.955,r)*smoothstep(.16,.02,length(q-i-j))*(r-.95)*16.*smoothstep(.5,.1,u.y);}
 float d=length((u-B)*a),f=smoothstep(wave,wave-.12,d);
-c+=g(bolt,u,k[3])*l.x*1.9+g(let_,u,k[4])*(f*l.y+ring*exp(-pow((d-wave)*14.,2.))*1.6)+g(shop,u,k[5])*l.z;
+c+=g(bolt,u,k[3]*l.x*1.9)+g(let_,u,k[4]*step(.0001,l.y+ring))*(f*l.y+ring*exp(-pow((d-wave)*14.,2.))*1.6)+g(shop,u,k[5]*l.z);
 c+=vec3(1.,.42,.10)*(l.x*.16*exp(-d*22.)*smoothstep(.02,.055,d)+fl*.30*exp(-d*11.));
 c=tm(c);vec2 e=v-.5;c*=1.-dot(e,e)*.35;c=mix(c,vec3(.043,.07,.125),dk);c+=h(gl_FragCoord.xy)/255.;o=vec4(c*al,al);}`;
 
@@ -80,8 +83,9 @@ export function iniciarPortada(raiz: HTMLElement, alListo: () => void) {
   const observador = new ResizeObserver(size);
   let pr: WebGLProgram;
   const U: Record<string, WebGLUniformLocation | null> = {};
-  function build() {
-    pr = compilar(gl, VS, FS);
+  async function build() {
+    [pr] = await compilar(gl, [[VS, FS]]);
+    if (fin) return;
     gl.useProgram(pr);
     for (const n of UNIFORMES) U[n] = gl.getUniformLocation(pr, n);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
@@ -103,6 +107,7 @@ export function iniciarPortada(raiz: HTMLElement, alListo: () => void) {
   async function load(n: string) {
     if (tex[n]) return;
     const b = await bajar(n);
+    await turno();
     if (fin) return;
     tex[n] ??= mk(b);
     wake();
@@ -131,11 +136,17 @@ export function iniciarPortada(raiz: HTMLElement, alListo: () => void) {
     if (!r.width || (r.width === W && r.height === H)) return;
     W = r.width;
     H = r.height;
-    const d = Math.min(devicePixelRatio || 1, W < 700 ? 2 : 1.6, 2200 / W);
-    cv.width = Math.round(W * d);
-    cv.height = Math.round(H * d);
+    lienzo();
     pick().catch(fail);
     wake();
+  }
+  function lienzo() {
+    // ya desenfocada alcanza con la mitad de resolución, y a la vez se dibuja la lámpara
+    const d = densidad(W) * calidad.escala * (q > 0.82 && !RM ? 0.5 : 1),
+      w = Math.round(W * d);
+    if (cv.width === w) return;
+    cv.width = w;
+    cv.height = Math.round(H * d);
   }
   function wake() {
     if (!run && ready && !fin && !document.hidden) {
@@ -145,7 +156,7 @@ export function iniciarPortada(raiz: HTMLElement, alListo: () => void) {
     }
   }
   const near = () => {
-    qT = clamp(-trk.getBoundingClientRect().top / H, 0, 1.35);
+    qT = clamp(-trk.getBoundingClientRect().top / H, 0, 1.4);
   };
   addEventListener(
     "scroll",
@@ -182,6 +193,8 @@ export function iniciarPortada(raiz: HTMLElement, alListo: () => void) {
   function frame(now: number) {
     if (fin) return;
     const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
+    if (last && all) medir(now - last);
+    lienzo();
     last = now;
     let busy = false;
     const ea = (a: number, b: number, r: number) => {
@@ -199,7 +212,7 @@ export function iniciarPortada(raiz: HTMLElement, alListo: () => void) {
       if (all) T = Math.min(END, T + dt * (q > 0.15 ? 3 : 1));
       busy = all;
     }
-    draw();
+    if (q < 1.36) draw();
     const u = 1 - ss(0.08, 0.38, q),
       ui = $("#inm-pui");
     ui.style.opacity = String(u);
@@ -207,7 +220,7 @@ export function iniciarPortada(raiz: HTMLElement, alListo: () => void) {
     ui.inert = u < 0.4;
     btn.style.visibility = u > 0.4 && T > ON ? "visible" : "hidden";
     $("#inm-pshade").style.opacity = String(u);
-    const al = 1 - ss(1, 1.3, q);
+    const al = 1 - ss(1.02, 1.36, q);
     st.style.visibility = al > 0.001 ? "visible" : "hidden";
     raiz.classList.toggle("dentro", q > 0.7);
     if (busy) requestAnimationFrame(frame);
@@ -224,7 +237,8 @@ export function iniciarPortada(raiz: HTMLElement, alListo: () => void) {
       D = [port ? 0.3 : 0.44, port ? 0.525 : 0.53];
     const du = ss(0.5, 1.9, T),
       ni = ss(1.9, 3.5, T),
-      push = RM ? 0 : ss(1.9, 3.4, T) * (1 - ss(4.0, 6.1, T)),
+      // al bajar, el acercamiento al rayo cede: si no, la cámara retrocede mientras se entra al local
+      push = RM ? 0 : ss(1.9, 3.4, T) * (1 - ss(4.0, 6.1, T)) * (1 - ss(0, 0.35, q)),
       k = ss(0, 1.15, q);
     let z = (port ? 1 : 1.02) + push * (port ? 0.42 : 0.55),
       x = mix(port ? 0.54 : 0.5, B[0] + (port ? 0.12 : 0.06), push),
@@ -264,8 +278,10 @@ export function iniciarPortada(raiz: HTMLElement, alListo: () => void) {
     gl.uniform1f(U.wave, wv * 1.9);
     gl.uniform1f(U.ring, wv > 0 && wv < 1 ? live : 0);
     gl.uniform1f(U.fl, fl * live);
-    gl.uniform1f(U.dk, ss(0.75, 1.1, q) * 0.5);
-    gl.uniform1f(U.al, 1 - ss(1, 1.3, q));
+    // salida: se entra al local, se desenfoca y se apaga; ahí se prende la lámpara
+    gl.uniform1f(U.dk, ss(0.78, 1.2, q) * 0.86);
+    gl.uniform1f(U.al, 1 - ss(1.02, 1.36, q));
+    gl.uniform1f(U.bl, RM ? 0 : (ss(0.62, 1.16, q) * 0.055) / z);
     gl.uniform1f(U.stars, ni);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     btn.style.transform = `translate(${((B[0] - x) / w + 0.5) * W}px,${((B[1] - y) / h + 0.5) * H}px)`;
@@ -279,11 +295,15 @@ export function iniciarPortada(raiz: HTMLElement, alListo: () => void) {
   if (!gl) fail("no disponible");
   else
     try {
-      build();
-      near();
-      q = qT;
-      size();
-      observador.observe(st);
+      build()
+        .then(() => {
+          if (fin) return;
+          near();
+          q = qT;
+          size();
+          observador.observe(st);
+        })
+        .catch(fail);
     } catch (e) {
       fail(e);
     }

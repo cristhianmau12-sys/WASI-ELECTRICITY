@@ -41,7 +41,7 @@ export function Inmersiva() {
           if (!vivo || pedidas) return;
           if (window.scrollY > 0) return cargarLamparas();
           window.addEventListener("scroll", cargarLamparas, { passive: true });
-          espera = window.setTimeout(cargarLamparas, 5000);
+          espera = window.setTimeout(cargarLamparas, 1200);
         }),
       );
     });

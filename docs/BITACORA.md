@@ -16,6 +16,12 @@ Las entradas anteriores al 2026-12-17 están resumidas en la tabla de PRs de `CL
 
 ---
 
+## 2026-12-22 · Claude · `claude/project-thread-pr1osk` (PR 15) · Transición suave del local a la lámpara y menos trabas
+- Qué cambió: al bajar, la foto fija de la esquina volvía a verse cuando se fundía la portada; ahora se oculta en cuanto la animación está en marcha. El paso a la lámpara es continuo: la cámara entra al local, se desenfoca, se apaga y ahí se prende la lámpara. Para que no se trabe: el desenfoque usa siempre una copia chica, no se leen capas apagadas, los programas de GPU se compilan sin bloquear, las imágenes suben de a una por cuadro y antes de bajar, y la resolución baja sola si el equipo no llega. La cabecera ya no desenfoca el fondo.
+- Archivos: src/components/home/inmersiva/ (portada.ts, lamparas.ts, util.ts, inmersiva.css, Inmersiva.tsx), src/components/layout/Header.tsx.
+- Por qué: el usuario mandó fotos del corte y avisó que algunas transiciones se trababan.
+- Pendientes / riesgos: medido sin placa de video real; confirmar en la notebook del usuario y en un teléfono. La demo suelta de demos/ no lleva estos cambios.
+
 ## 2026-12-22 · Claude · `claude/project-thread-pr1osk` (PR 15) · La web no se cae con el almacenamiento bloqueado
 - Qué cambió: si el navegador bloquea localStorage (marco aislado, cookies bloqueadas), la lista de pedido lanzaba un error al cargar y toda la página mostraba "This page couldn't load". Ahora sigue funcionando sin recordar la lista.
 - Archivos: src/components/catalog/QuoteProvider.tsx, src/components/home/inmersiva/Inmersiva.tsx (ruta de las imágenes fijas en la vista previa).
