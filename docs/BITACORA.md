@@ -17,6 +17,9 @@ Las entradas anteriores al 2026-12-17 están resumidas en la tabla de PRs de `CL
 ---
 
 ## 2026-12-22 · Codex · codex/velocidad-wasi (PR 17)
+- Header.tsx, Inmersiva.tsx y QuoteDrawer.tsx evitan precargas de inicio y catálogo innecesarias. RegisterSW.tsx registra tras load cuando no hay controlador. scripts/navegacion.py pasó 4 casos en WebKit. Catálogo sin conexión comprobado. docs/rendimiento/RESULTADOS.md recoge el nuevo encendido y los resultados. TBT de 10109 a 1890 ms y peso inicial de 1710976 a 673166 B. Pendientes TBT, peso completo, GPU física y vigilar errores intermitentes de WebKit.
+
+## 2026-12-22 · Codex · codex/velocidad-wasi (PR 17)
 - En inmersiva/{util,portada,lamparas}.ts cerré bitmaps, liberé recursos al desmontar, reconstruí las dos escenas al restaurar WebGL y mantuve las capas anteriores hasta completar el giro. scripts/webgl.py cuenta llamadas. Antes quedaban 22 texturas sin liberar en la primera salida. Ahora saldo cero en diez salidas, y 23 texturas activas antes y después de girar. Falta contraste en GPU física.
 
 ## 2026-12-22 · Codex · codex/velocidad-wasi (PR 17)

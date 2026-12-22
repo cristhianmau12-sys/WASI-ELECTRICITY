@@ -67,7 +67,7 @@ export function Inmersiva() {
               <a className="wa" href={waLink("Hola WASI Electricidad, quisiera una cotización.")} target="_blank" rel="noopener noreferrer">
                 <WhatsAppIcon /> <span>Cotizar<span className="max-sm:sr-only"> por WhatsApp</span></span>
               </a>
-              <Link className="sec" href="/catalogo">
+              <Link className="sec" href="/catalogo" prefetch={false}>
                 Ver catálogo
               </Link>
             </div>
