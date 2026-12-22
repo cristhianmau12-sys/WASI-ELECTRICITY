@@ -16,6 +16,15 @@ Las entradas anteriores al 2026-12-17 están resumidas en la tabla de PRs de `CL
 
 ---
 
+## 2026-12-22 · Codex · codex/velocidad-wasi (PR 17)
+- Integré 074c92c en portada.ts e inmersiva.css. Conservé las dos historias de BITACORA.md y la corrección de la ficha. Repetir pruebas con el nuevo tramo de 1,1 pantallas.
+
+## 2026-12-22 · Claude · `claude/project-thread-pr1osk` (PR 15) · La esquina se enciende con el scroll
+- Qué cambió: el atardecer, la noche, el rayo, el letrero y el local ya no corren solos al abrir: avanzan (y vuelven) con el scroll durante 1,1 pantallas, y después la cámara entra al local. Se quitó el acercamiento de ida y vuelta al rayo. El texto y los botones quedan visibles durante el encendido.
+- Archivos: src/components/home/inmersiva/portada.ts (LUZ), inmersiva.css (alto de #inm-portada).
+- Por qué: pedido del usuario.
+- Pendientes / riesgos: LUZ y el alto de #inm-portada van juntos. La demo suelta de demos/ sigue con la versión automática. Al abrir, el letrero se ve apagado hasta que se baja.
+
 ## 2026-12-22 · Codex · codex/velocidad-wasi
 - Cambié las anclas laterales de la ficha por translate en src/components/home/inmersiva/inmersiva.css. En notebook los dos saltos de la ficha desaparecieron en el recorrido medido. Suma total de 0,46285 a 0,00065.
 - Añadí scripts/recorrido.py para comprobar desplazamientos y visibilidad de la esquina, y docs/rendimiento/RESULTADOS.md con método y límites.
