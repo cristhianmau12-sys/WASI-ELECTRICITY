@@ -8,7 +8,7 @@ import { WasiMark } from "@/components/ui/Logo";
  * naranjas, la esquina que dobla a la derecha y la vereda.
  *
  * La vitrina [data-door] queda vacía: el interior que se ve ahí es la capa
- * "portal" del Hero, que crece hasta llenar la pantalla al hacer scroll.
+ * "portal" de la antigua portada, que crece hasta llenar la pantalla al hacer scroll.
  */
 export function Facade() {
   const wasi = "WASI".split("");

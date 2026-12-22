@@ -6,7 +6,7 @@ import { photoSrc } from "@/data/photos";
 
 export function Categories() {
   return (
-    <section id="categorias" className="relative scroll-mt-16 rounded-t-[2rem] bg-paper motion-safe:-mt-[40svh]">
+    <section id="categorias" className="relative scroll-mt-16 rounded-t-[2rem] bg-paper -mt-8">
       <div className="mx-auto max-w-7xl px-5 py-12 sm:px-8 lg:py-16">
         <h2 className="home-title">¿Qué necesitas hoy?</h2>
         <div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:gap-5">

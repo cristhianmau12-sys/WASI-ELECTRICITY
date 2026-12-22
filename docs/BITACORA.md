@@ -16,6 +16,12 @@ Las entradas anteriores al 2026-12-17 están resumidas en la tabla de PRs de `CL
 
 ---
 
+## 2026-12-22 · Claude · `claude/project-thread-pr1osk` (base PR 14) · Portada inmersiva en la web
+- Qué cambió: el inicio abre con la esquina de WASI en 3D (atardecer, noche, rayo, letrero y local) y sigue con la navegación de lámparas. Reemplaza el Hero con foto; mantiene "Cotizar" y "Ver catálogo". La primera imagen es fija y el WebGL se suma después; sin WebGL o con movimiento reducido quedan imágenes quietas. El aviso de cookies espera a que termine la escena para no tapar sus controles. Segunda pasada de parecido del 3D: marcos, semáforo de costado, losa gris, largo del edificio, luz interior, marcas de pared y vecino.
+- Archivos: src/components/home/inmersiva/, public/img/inmersiva/, src/app/(sitio)/page.tsx, src/app/layout.tsx (ancho de Archivo), Categories.tsx, ScrollScene.tsx, SolarHouse.tsx, CookieNotice.tsx, demos/portada-inmersiva/. Se eliminaron Hero.tsx y FacadePhoto.tsx.
+- Por qué: el usuario aprobó pasar la demo a la web y pidió seguir mejorando el parecido.
+- Pendientes / riesgos: el inicio es más largo antes de las categorías (hay acceso directo a "Ver catálogo"); las lámparas son ejemplos sin confirmar; medidas del local estimadas; medir fluidez en un teléfono físico. El PR 10 también cambia la portada y chocaría con este.
+
 ## 2026-12-22 · Claude · `claude/project-thread-pr1osk` (sin PR, base PR 13) · Esquina 3D con más detalle
 - Qué cambió: la esquina de la demo se rehízo comparándola con las fotos reales: letras y casita del letrero, juntas, columnas, vanos, losa, brazos de luz, semáforo, tacho, bordillo, pasto, local vecino e interior (mostradores, herramientas, rollos, parlante, cajas sin marca). Imágenes regeneradas. No toca el sitio.
 - Archivos: demos/portada-inmersiva/ (img/v*, img/portada.jpg, img/scene.json, fuentes-3d/, README.md).

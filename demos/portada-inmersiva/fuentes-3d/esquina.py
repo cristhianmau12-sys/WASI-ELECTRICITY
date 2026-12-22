@@ -11,7 +11,7 @@ def paint(name,c,rough=.7,var=.12,bump=.12,sc=3):
     r=k.ramp([(.3,tuple(a*(1-var) for a in c)),(.7,tuple(min(1,a*(1+var*.4)) for a in c))]);k.ln(n.outputs[0],r.inputs[0]);k.ln(r.outputs[0],k.b.inputs['Base Color'])
     b=k.add('ShaderNodeBump',i_Strength=bump,i_Distance=.01);k.ln(n.outputs[0],b.inputs['Height']);k.ln(b.outputs[0],k.b.inputs['Normal']);k.b.inputs['Roughness'].default_value=rough;return k.m
 F0_=2.92
-ora=paint('franja',(.80,.115,.018),.38,.10,.03,1.2);wall=paint('pared',(.74,.74,.72),.8,.12,.1);orp=paint('columna',(.83,.27,.025),.5);trim=paint('marco',(.72,.20,.03),.5)
+ora=paint('franja',(.80,.115,.018),.38,.10,.03,1.2);wall=paint('pared',(.74,.74,.72),.8,.12,.1);orp=paint('columna',(.82,.33,.03),.5);trim=paint('marco',(.72,.20,.03),.5)
 cap=paint('losa',(.06,.06,.06),.9,.4);con=paint('vereda',(.27,.26,.24),.85,.35,.4,1.4);curb=paint('bordillo',(.42,.32,.10),.85,.55,.4,2.2);sof=paint('cielo raso',(.78,.78,.76),.8,.05)
 def worn(name,c,dirt,rough=.8,z0=.05,z1=.75,amt=.5,streak=0,bump=.12,r0=.60,r1_=.98):
     # pared con zócalo sucio (z0..z1) y chorreaduras verticales
@@ -23,16 +23,16 @@ def worn(name,c,dirt,rough=.8,z0=.05,z1=.75,amt=.5,streak=0,bump=.12,r0=.60,r1_=
     mx=k.add('ShaderNodeMath',operation='MAXIMUM');k.ln(r1.outputs[0],mx.inputs[0]);k.ln(r2.outputs[0],mx.inputs[1])
     m=k.add('ShaderNodeMix',data_type='RGBA');k.ln(mx.outputs[0],m.inputs[0]);m.inputs[6].default_value=(*c,1);m.inputs[7].default_value=(*dirt,1);k.ln(m.outputs[2],k.b.inputs['Base Color']);k.b.inputs['Roughness'].default_value=rough
     b=k.add('ShaderNodeBump',i_Strength=bump,i_Distance=.01);k.ln(n.outputs[0],b.inputs['Height']);k.ln(b.outputs[0],k.b.inputs['Normal']);return k.m
-wall=worn('pared',(.78,.78,.76),(.20,.19,.13),streak=.10);cap=worn('losa',(.21,.21,.20),(.035,.036,.03),.95,F0_+1.0,F0_+1.9,.95,.95,.5)
+wall=worn('pared',(.78,.78,.76),(.20,.19,.13),streak=.10);cap=worn('losa',(.30,.31,.31),(.035,.036,.03),.95,F0_+1.0,F0_+1.55,.95,.9,.5);capA=worn('losaA',(.27,.29,.30),(.07,.075,.075),.9,F0_+1.0,F0_+1.3,.5,.35,.2)
 curb=worn('bordillo',(.52,.36,.07),(.075,.075,.05),.9,-.22,.14,.95,1,.7,.50,.74)
 con=worn('vereda',(.31,.30,.28),(.10,.10,.075),.9,-3,-2,0,.7,.5)
-dark=simple('perfil',(.02,.02,.022),.4,.4);gal=simple('galv',(.35,.36,.38),.4,.8)
+brn=paint('marco viejo',(.30,.085,.03),.55,.3);dark=simple('perfil',(.02,.02,.022),.4,.4);gal=simple('galv',(.35,.36,.38),.4,.8)
 def tile():
     k=M('ceramica');tc=k.add('ShaderNodeTexCoord');b=k.add('ShaderNodeTexBrick',i_Scale=1.0,i_Mortar_Size=.006);b.offset=0
     b.inputs['Brick Width'].default_value=.45;b.inputs['Row Height'].default_value=.45;b.inputs['Color1'].default_value=(.72,.72,.70,1);b.inputs['Color2'].default_value=(.66,.66,.65,1);b.inputs['Mortar'].default_value=(.35,.35,.34,1)
     k.ln(tc.outputs['Object'],b.inputs['Vector']);k.ln(b.outputs[0],k.b.inputs['Base Color']);k.b.inputs['Roughness'].default_value=.16;return k.m
 tl=tile()
-F0,F1=2.92,4.02;Rr=1.0;LA,LB=13.0,12.5
+F0,F1=2.92,4.02;Rr=1.0;LA,LB=13.0,17.0
 arc=[(-Rr+Rr*math.sin(a),Rr-Rr*math.cos(a)) for a in [math.pi/2*i/20 for i in range(21)]]
 path=[(-LA,0)]+arc+[(0,LB)]
 def strip(name,pth,z0,z1,m):
@@ -43,13 +43,15 @@ st_.data.set_sharp_from_angle(angle=.3) if hasattr(st_.data,'set_sharp_from_angl
 def grow(d): return [(-LA,-d)]+[(-Rr+(Rr+d)*math.sin(a),Rr-(Rr+d)*math.cos(a)) for a in [math.pi/2*i/20 for i in range(21)]]+[(d,LB)]
 def slab(name,pth,z0,z1,m):
     q=pth+[(-LA,LB)];n=len(q);v=[(x,y,z0) for x,y in q]+[(x,y,z1) for x,y in q];return obj(name,mesh(name,v,[tuple(reversed(range(n))),tuple(range(n,2*n))]+[(k,(k+1)%n,n+(k+1)%n,n+k) for k in range(n)],m,False))
-slab('remate',grow(.015),F1,F1+.035,dark);slab('losa',grow(-.10),F1,F1+.20,cap);[box('esc',(x,.75,F1+.2+h_/2),(l_,1.1,h_),cap,.01) for x,l_,h_ in((-11.6,3.6,.07),(-7.6,4.4,.17),(-3.6,3.6,.10))];[box('esc',(-.75,y,F1+.2+h_/2),(1.1,l_,h_),cap,.01) for y,l_,h_ in((3.4,3.2,.08),(7.0,4.0,.13),(11,4,.05))];strip('perf',grow(.012),F0-.03,F0+.02,dark)
+slab('remate',grow(.015),F1,F1+.035,dark);o_=slab('losa',grow(-.10),F1,F1+.20,cap);o_.data.materials.append(capA)
+for p_ in o_.data.polygons: p_.material_index=1 if p_.center.x<-.75 and p_.center.y<1 else 0
+[box('esc',(x,.75,F1+.2+h_/2),(l_,1.1,h_),capA,.01) for x,l_,h_ in((-11.6,3.6,.07),(-7.6,4.4,.17),(-3.6,3.6,.10))];[box('esc',(-.75,y,F1+.2+h_/2),(1.1,l_,h_),cap,.01) for y,l_,h_ in((3.4,3.2,.08),(7.0,4.0,.13),(11,4,.05),(15,3,.10))];strip('perf',grow(.012),F0-.03,F0+.02,dark)
 # cielo raso del alero (deja libre el interior)
 AW,BW=1.65,-1.05   # pared A en y=AW, pared B en x=BW
 obj('raso',mesh('raso',[(-LA,.0,F0),(-1.0,0,F0),(0,1.0,F0),(0,LB,F0),(BW-.1,LB,F0),(BW-.1,AW+.1,F0),(-LA,AW+.1,F0)],[(0,1,5,6),(1,2,5),(2,3,4,5)],sof,False))
 # juntas de los paneles
 for x in(-.98,-3.6,-6.15,-6.53,-8.98,-11.4): box('j',(x,-.002,(F0+F1)/2),(.014,.012,F1-F0),dark,0)
-for y in(1.02,1.24,3.75,6.05,8.35,10.7): box('j',(.002,y,(F0+F1)/2),(.012,.014,F1-F0),dark,0)
+for y in(1.02,1.24,3.75,6.05,8.35,10.7,13.1,15.4): box('j',(.002,y,(F0+F1)/2),(.012,.014,F1-F0),dark,0)
 glass=M('vidrio');glass.b.inputs['Base Color'].default_value=(.9,.95,.95,1);tb_=glass.add('ShaderNodeBsdfTransparent');gb=glass.add('ShaderNodeBsdfGlossy',i_Roughness=.02);fr=glass.add('ShaderNodeFresnel',i_IOR=1.45);mx_=glass.add('ShaderNodeMixShader');glass.ln(fr.outputs[0],mx_.inputs[0]);glass.ln(tb_.outputs[0],mx_.inputs[1]);glass.ln(gb.outputs[0],mx_.inputs[2]);glass.ln(mx_.outputs[0],glass.out.inputs['Surface']);glass=glass.m
 # paredes con vanos
 def wallA(x0,x1): box('pa',((x0+x1)/2,AW,F0/2),(x1-x0,.18,F0),wall,.004)
@@ -59,16 +61,15 @@ for i in range(0,len(xs),2): wallA(xs[i],xs[i+1])
 for a,b in A_:
     box('dn',((a+b)/2,AW,(OP+F0)/2),(b-a,.18,F0-OP),wall,0);box('mt',((a+b)/2,AW-.04,OP-.03),(b-a+.06,.24,.16),trim,.006);[box('lama',((a+b)/2,AW+.02,OP-.13-.055*k_),(b-a-.12,.03,.048),trim,.012) for k_ in range(3 if a<-8 else 1)]
     box('mp',((a+b)/2+.15,AW-.02,OP/2),(.075,.075,OP),orp,.006);box('riel',((a+b)/2,AW,.166),(b-a,.10,.012),gal,.002)
-    for x in(a+.03,b-.03): box('mj',(x,AW-.02,OP/2),(.06,.2,OP),trim,.004)
 B_=[(2.75,5.55),(6.35,8.75)];ys=[AW-.084]+[a for p in B_ for a in p]+[LB]
 for i in range(0,len(ys),2): box('pb',(BW,(ys[i]+ys[i+1])/2,F0/2),(.18,ys[i+1]-ys[i],F0),wall,.004)
 for a,b in B_:
-    c=(a+b)/2;box('dn',(BW,c,(OP+F0)/2+.04),(.18,b-a,F0-OP-.08),wall,0);box('zo',(BW,c,.13),(.24,b-a,.10),trim,.004);box('mt',(BW+.01,c,OP+.03),(.2,b-a,.10),trim,.004)
-    for y in(a+.03,b-.03): box('mj',(BW+.01,y,OP/2),(.2,.06,OP),trim,.004)
-    box('ma',(BW,c,1.2),(.05,.045,2.1),dark,0);obj('v',mesh('v',[(BW,a,.18),(BW,b,.18),(BW,b,OP),(BW,a,OP)],[(0,1,2,3)],glass,False))
+    c=(a+b)/2;box('dn',(BW,c,(OP+F0)/2+.04),(.18,b-a,F0-OP-.08),wall,0);box('zo',(BW+.10,c,.085),(.20,b-a+.22,.11),trim,.012);box('zo2',(BW,c,.15),(.10,b-a,.05),brn,.004);box('mt',(BW+.01,c,OP+.03),(.2,b-a,.10),trim,.004)
+    box('mj',(BW-.03,a+.02,OP/2),(.08,.035,OP),brn,.003);box('mj',(BW-.01,b-.05,OP/2),(.13,.10,OP),brn,.004)
+    box('ma',(BW-.03,c+.12,1.2),(.03,.03,2.1),gal,0);obj('v',mesh('v',[(BW,a,.18),(BW,b,.18),(BW,b,OP),(BW,a,OP)],[(0,1,2,3)],glass,False))
 # columnas
 lathe('col',[(.175,0),(.175,F0)],orp,48,(-6.5,.42,0));box('col',(-1.35,.42,F0/2),(.30,.30,F0),orp,.012)
-pvc=simple('pvc',(.62,.62,.58),.45);tube('baj',[[(-1.57,.33,.16),(-1.57,.33,F0)]],.045,pvc,res=4);[box('abr',(-1.57,.33,z),(.11,.11,.03),gal,.004) for z in(.7,1.7,2.6)]
+pvc=simple('pvc',(.80,.80,.77),.45);tube('baj',[[(-1.57,.33,.16),(-1.57,.33,F0)]],.045,pvc,res=4);[box('abr',(-1.57,.33,z),(.11,.11,.03),gal,.004) for z in(.7,1.7,2.6)]
 tube('esc1',[[(-1.3,.3,F0-.32),(-.35,.12,F0-.02)]],.028,dark,res=3)
 def tex(name,f,rough=.5):
     k=M(name);t=k.add('ShaderNodeTexImage');t.image=bpy.data.images.load(f);k.ln(t.outputs[0],k.b.inputs['Base Color']);k.b.inputs['Roughness'].default_value=rough;return k.m
@@ -79,6 +80,7 @@ for p in o.data.polygons:
 paper=simple('papel',(.80,.79,.74),.7);box('aviso',(-6.42,.235,1.62),(.15,.012,.21),paper,0,(0,0,.4));box('aviso',(-6.32,AW-.095,1.72),(.20,.006,.24),paper,0);box('aviso2',(-10.72,AW-.095,1.55),(.16,.006,.22),paper,0)
 # cajas con empaque genérico: todas en una sola malla
 BV=[];BF=[];BU=[]
+_im=bpy.data.images['atlas.png'];_px=__import__('numpy').array(_im.pixels[:]).reshape(1280,1280,4)[::-1];CL=[i for i in range(64) if _px[i//8*160:i//8*160+160,i%8*160:i%8*160+160,:3].mean()>.62] or [0]
 rb=random.Random(11)
 def tb(c,s_,cell=None,rot=0):
     cell=rb.randrange(64) if cell is None else cell;cu,cv=(cell%8)/8,(7-cell//8)/8;i=len(BV);co=[(a*s_[0]/2,b*s_[1]/2,d*s_[2]/2) for a in(-1,1) for b in(-1,1) for d in(-1,1)];q0,q1=math.cos(rot),math.sin(rot)
@@ -107,7 +109,8 @@ for i in range(44):
             x=-11.9+i*.123;z=2.25-j*.32;hh=rb.uniform(.12,.26);m_=rb.choice(hc)
             box('hm',(x,6.43,z-hh/2),(rb.uniform(.025,.05),.03,hh),m_,.006)
             if rb.random()<.6: box('hm2',(x,6.42,z-.02),(rb.uniform(.07,.10),.035,rb.uniform(.03,.06)),rb.choice(hc),.008)
-def shelf(x0,x1,y,ax=0,zs=(.22,.62,1.02,1.42,1.82,2.22),dn=.95,big=1):
+grc=simple('estante claro',(.50,.52,.54),.4,.3)
+def shelf(x0,x1,y,ax=0,zs=(.22,.62,1.02,1.42,1.82,2.22),dn=.95,big=1,gr=gr):
     pr=lambda u,d:((u,y+d) if ax==0 else (y+d,u))
     for z in zs:
         c=pr((x0+x1)/2,0);box('e',(*c,z),((x1-x0),.38,.03) if ax==0 else (.38,(x1-x0),.03),gr,0);u=x0+.05
@@ -120,7 +123,7 @@ def shelf(x0,x1,y,ax=0,zs=(.22,.62,1.02,1.42,1.82,2.22),dn=.95,big=1):
             u+=a+rb.uniform(.004,.03)
     for u in(x0,x1):
         for d in(-.17,.17): c=pr(u,d);box('m',(*c,1.2),(.035,.035,2.4),gr,0)
-shelf(-6.4,-5.1,6.25);shelf(-4.6,-1.5,8.9);shelf(3.0,5.5,-2.55,1,dn=.8);shelf(6.4,8.7,-2.2,1,dn=.9);shelf(2.4,3.6,-3.6,1)
+shelf(-6.4,-5.1,6.25);shelf(-4.6,-1.5,8.9);shelf(3.0,5.5,-2.55,1,dn=.8,gr=grc);shelf(6.4,8.7,-2.2,1,dn=.9,gr=grc);shelf(2.4,3.6,-3.6,1,gr=grc)
 # mostradores de vidrio con marco negro y tres repisas
 def vit(x0,x1,y,h_=.98,d=.5):
     for x in(x0,x1):
@@ -132,7 +135,7 @@ def vit(x0,x1,y,h_=.98,d=.5):
         box('vr',((x0+x1)/2,y,z),(x1-x0-.02,d-.04,.012),wht if z<.3 else gal,0);u=x0+.05
         while u<x1-.12:
             a=rb.uniform(.07,.17);hh=rb.uniform(.06,.19)
-            if rb.random()<.95: tb((u+a/2,y+rb.uniform(-.09,-.02),z+.01+hh/2),(a,.2,hh),None,rb.uniform(-.06,.06))
+            if rb.random()<.95: tb((u+a/2,y+rb.uniform(-.09,-.02),z+.01+hh/2),(a,.2,hh),rb.choice(CL) if rb.random()<.7 else None,rb.uniform(-.06,.06))
             u+=a+.012
     obj('vv',mesh('vv',[(x0,y-d/2-.01,.2),(x1,y-d/2-.01,.2),(x1,y-d/2-.01,.14+h_),(x0,y-d/2-.01,.14+h_)],[(0,1,2,3)],glass,False))
     obj('vl',mesh('vl',[(x1+.01,y-d/2,.2),(x1+.01,y+d/2,.2),(x1+.01,y+d/2,.14+h_),(x1+.01,y-d/2,.14+h_)],[(0,1,2,3)],glass,False));box('vt',((x0+x1)/2,y,.17+h_),(x1-x0,d,.012),simple('cristal',(.55,.62,.62),.06),0)
@@ -161,9 +164,9 @@ for j in range(6):
 for i in range(9): tb((-1.42-rb.uniform(0,.12),3.45+(i%4)*.44,.33+.29*(i//4)),(.36,.42,.28),rb.choice((2, 5, 10, 11, 13, 15, 17, 19, 21, 22, 24, 31, 33, 34, 36, 38, 39, 44, 45, 50, 51, 52, 54, 60)),rb.uniform(-.05,.05))
 for y0 in(3.05,): tube('cab',[[(-1.9,y0,.16),(-1.75,y0+.28,1.25),(-1.9,y0+.56,.16)],[(-1.5,y0,.16),(-1.75,y0+.28,1.25),(-1.5,y0+.56,.16)],[(-1.9,y0+.1,.5),(-1.5,y0+.1,.5)],[(-1.9,y0+.17,.85),(-1.5,y0+.17,.85)]],.018,alu,res=2)
 k=M('solar');tc=k.add('ShaderNodeTexCoord');b_=k.add('ShaderNodeTexBrick',i_Scale=1.0,i_Mortar_Size=.004);b_.offset=0;b_.inputs['Brick Width'].default_value=.16;b_.inputs['Row Height'].default_value=.16;b_.inputs['Color1'].default_value=(.006,.012,.045,1);b_.inputs['Color2'].default_value=(.008,.016,.06,1);b_.inputs['Mortar'].default_value=(.45,.47,.5,1);mp_=k.add('ShaderNodeMapping');mp_.inputs['Rotation'].default_value=(0,math.pi/2,0);k.ln(tc.outputs['Object'],mp_.inputs['Vector']);sx=k.add('ShaderNodeSeparateXYZ');cx=k.add('ShaderNodeCombineXYZ');k.ln(tc.outputs['Object'],sx.inputs[0]);k.ln(sx.outputs[1],cx.inputs[0]);k.ln(sx.outputs[2],cx.inputs[1]);k.ln(cx.outputs[0],b_.inputs['Vector']);k.ln(b_.outputs[0],k.b.inputs['Base Color']);k.b.inputs['Roughness'].default_value=.12
-box('solar',(-1.45,7.0,1.08),(.035,1.0,1.75),k.m,0,(0,-.08,0));[box('sm',(-1.45+.08*(.0 if abs(z)<.5 else z*1.0),7.0+y,1.08+z),(.045,sy_,sz_),alu,.002,(0,-.08,0)) for y,z,sy_,sz_ in((0,.875,1.03,.035),(0,-.875,1.03,.035),(.5,0,.035,1.78),(-.5,0,.035,1.78))]
+box('solar',(-1.24,7.0,1.08),(.035,1.0,1.75),k.m,0,(0,-.08,0));[box('sm',(-1.24+.08*(.0 if abs(z)<.5 else z*1.0),7.0+y,1.08+z),(.045,sy_,sz_),alu,.002,(0,-.08,0)) for y,z,sy_,sz_ in((0,.875,1.03,.035),(0,-.875,1.03,.035),(.5,0,.035,1.78),(-.5,0,.035,1.78))]
 cin=simple('cinta',(.75,.76,.78),.6)
-for y in(3.45,4.85,6.95,8.15):
+for y in(4.15,7.6):
     for s_ in(-1,1): box('cx',(BW+.012,y,1.42),(.004,.045,.62),cin,0,(s_*.72,0,0))
 # piso, vereda, calle
 box('piso',(-LA/2-.55,5.72,.09),(LA-1.0,7.94,.14),tl,0);box('portal',(-LA/2-.4,.95,.09),(LA-.8,1.6,.14),tl,0);box('canto',(-LA/2-.4,.14,.085),(LA-.8,.07,.15),trim,.004)
@@ -183,17 +186,17 @@ cr=k.ramp([(.40,(.012,.012,.014)),(.62,(.045,.044,.043))]);k.ln(n.outputs[0],cr.
 ml=k.add('ShaderNodeMath',operation='MULTIPLY');k.ln(n2.outputs[0],ml.inputs[0]);k.ln(rr.outputs[0],ml.inputs[1]);bp=k.add('ShaderNodeBump',i_Strength=.5,i_Distance=.012);k.ln(ml.outputs[0],bp.inputs['Height']);k.ln(bp.outputs[0],k.b.inputs['Normal'])
 obj('calle',mesh('c',[(-90,-90,-.13),(90,-90,-.13),(90,90,-.13),(-90,90,-.13)],[(0,1,2,3)],k.m,False))
 # juntas de vereda y señalización gastada
-for i in range(26): box('jv',(-26+i*1.5-.9,-.85,.018),(.018,1.72,.008),dark,0) if -26+i*1.5<0 else None
-for i in range(16): box('jv',(.85,2+i*1.5,.018),(1.72,.018,.008),dark,0)
+for i in range(26): box('jv',(-26+i*2.6-.9,-.85,.018),(.018,1.72,.008),dark,0) if -26+i*2.6<0 else None
+for i in range(16): box('jv',(.85,2+i*2.6,.018),(1.72,.018,.008),dark,0)
 k=M('pintura');tc=k.add('ShaderNodeTexCoord');n=k.add('ShaderNodeTexNoise',i_Scale=2.6,i_Detail=9,i_Roughness=.75);k.ln(tc.outputs['Object'],n.inputs['Vector']);rr=k.ramp([(.46,(0,0,0)),(.62,(.8,.8,.8))]);k.ln(n.outputs[0],rr.inputs[0]);k.ln(rr.outputs[0],k.b.inputs['Alpha']);k.b.inputs['Base Color'].default_value=(.42,.42,.40,1);k.b.inputs['Roughness'].default_value=.5
 for i in range(7): obj('z',mesh('z',[(-7.5+i*.95,-5.6,-.126),(-7.05+i*.95,-5.6,-.126),(-7.05+i*.95,-2.7,-.126),(-7.5+i*.95,-2.7,-.126)],[(0,1,2,3)],k.m,False))
 uvm=mesh('cajas',BV,BF,ca_,False);u_=uvm.uv_layers.new(name='UVMap');u_.data.foreach_set('uv',[a for p in BU for a in p]);obj('cajas',uvm)
 # sol de vereda: semáforo, tacho, rejilla, pasto en el bordillo
-verde=simple('poste verde',(.008,.045,.03),.4,.2,0,.3);sx_,sy_=.92,-.62
+verde=simple('poste verde',(.008,.045,.03),.4,.2,0,.3);sx_,sy_=.74,-.86
 lathe('sem',[(.001,.02),(.20,.02),(.20,.07),(.13,.12),(.10,.34),(.052,.42),(.052,3.66),(.063,3.68),(.001,3.74)],verde,40,(sx_,sy_,0))
-sm=obj('semr',None,(sx_,sy_,3.2),(0,0,.95),.84)
+sm=obj('semr',None,(sx_+.12,sy_+.09,3.2),(0,0,.76+1.95),.84)
 def ch(o): o.parent=sm;return o
-ch(box('sb',(.0,-.24,0),(.34,.20,.98),blk,.02));ch(box('sv',(0,-.12,0),(.46,.02,1.10),verde,.01));[ch(box('sa',(0,-.07,z),(.05,.14,.04),verde,0)) for z in(-.36,.36)]
+ch(box('sb',(.0,-.24,0),(.34,.20,.98),blk,.02));ch(box('sv',(0,-.128,0),(.30,.02,.92),simple('chapa',(.05,.15,.07),.6),.004));ch(box('svm',(0,-.135,0),(.40,.02,1.04),blk,.01));[ch(box('sa',(0,-.07,z),(.05,.14,.04),verde,0)) for z in(-.36,.36)]
 for z,c in((.31,(.16,.008,.006)),(0,(.18,.09,.006)),(-.31,(.006,.10,.05))):
     ch(lathe('lente',[(.001,.012),(.09,.006),(.115,0)],simple('l',c,.12,0,0,.6),32,(0,-.342,z),rot=(math.pi/2,0,0)))
     ch(obj('vis',mesh('vis',[(.135*math.cos(a),y,z+.135*math.sin(a)) for a in [math.pi*(-.08+1.16*i/16) for i in range(17)] for y in(-.34,-.52)],[(2*i,2*i+2,2*i+3,2*i+1) for i in range(16)],blk)))
@@ -222,6 +225,12 @@ for _ in range(16):
     x,y=(rg.uniform(-11,.2),rg.uniform(-1.6,-.1)) if rg.random()<.6 else (rg.uniform(.1,1.6),rg.uniform(1,9));p=[(x,y,.0215)];a=rg.uniform(0,6.28)
     for _ in range(9): a+=rg.uniform(-.7,.7);x+=math.cos(a)*.11;y+=math.sin(a)*.11;p.append((x,y,.0215))
     tube('gr',[p],.0035,blk,res=0)
+rm_=random.Random(3)
+for x in(-10.6,-9.1,-7.6,-5.4,-4.0,-2.6): box('her',(x,.05,F0-.045),(.36,.05,.02),blk,0);box('her2',(x-.17,.02,F0-.05),(.03,.07,.09),gal,0)
+for y in(1.9,3.9,5.9,8.0,10.2,12.4): box('her',(-.05,y,F0-.045),(.05,.36,.02),blk,0);box('her2',(-.02,y+.17,F0-.05),(.07,.03,.09),gal,0)
+for _ in range(16): x=rm_.uniform(-11,-1.4);box('marca',(x,AW-.093,rm_.uniform(2.42,2.8)),(.018,.004,rm_.uniform(.03,.10)),brn if rm_.random()<.3 else blk,0,(0,rm_.uniform(-.5,.5),0))
+for _ in range(18): y=rm_.uniform(1.9,12);box('marca',(BW+.093,y,rm_.uniform(2.42,2.82)),(.004,.016,rm_.uniform(.02,.08)),blk,0,(rm_.uniform(-.5,.5),0,0))
+azs=simple('azul gastado',(.05,.20,.42),.7);obj('tri',mesh('tri',[(-1.42,AW-.094,1.62),(-1.17,AW-.094,1.62),(-1.19,AW-.094,1.98)],[(0,1,2)],azs,False))
 # ---------- letrero
 face=emis('cara',2.6);face.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value=(.86,.86,.84,1);side=emis('canto',.6);side.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value=(.7,.7,.69,1)
 blue=simple('azul',(.008,.045,.40),.6);blue.node_tree.nodes['Principled BSDF'].inputs['Specular IOR Level'].default_value=.12;_b=blue.node_tree.nodes['Principled BSDF'].inputs;_b['Emission Color'].default_value=(.012,.06,.75,1);_b['Emission Strength'].default_value=1.0;bolt=emis('rayo',5.5,(1,.36,.045));bolt.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value=(.85,.40,.06,1);led=emis('led',4)
@@ -244,7 +253,7 @@ def off(pts,d):
 mW=text('WASI',2.95,1.11);mE=text('Electricidad',3.7,1.26,fo2,.032);mH=poly(loc(HS),-.062,.03,blue);mO=poly(off(loc(HS),.055),-.05,.04,face);mB=poly([(a*1.12-.0,b*.98-.012) for a,b in loc(BO)],-.085,-.05,bolt)
 hl=bpy.data.curves.new('hl','CURVE');hl.dimensions='3D';hl.bevel_depth=.018;sp_=hl.splines.new('POLY');sp_.points.add(6);sp_.points.foreach_set('co',[a for x,z in loc(HS,1.05) for a in(x,.0,z-.004,1)]);sp_.use_cyclic_u=True;hl.materials.append(led)
 bs=mesh('bs',[(-.46,-.06,-.462),(.46,-.06,-.462),(.46,-.06,-.415),(-.46,-.06,-.415)],[(0,1,2,3)],face,False)
-zb=F0+.21;zc=(F0+F1)/2
+az2=simple('azul2',(.008,.05,.36),.6);o=obj('casita',poly(loc(HS,.72),-.02,.02,az2),(-9.6,6.36,2.12));o=obj('calco',poly(loc(HS,.20),-.003,.003,az2),(-6.35,AW-.099,1.76));zb=F0+.21;zc=(F0+F1)/2
 def sign(o,ang,place):
     MM=Matrix.Translation((*o,0))@Matrix.Rotation(ang,4,'Z')
     for m,g,u,z in place: a=obj('s',m);a.matrix_world=MM@Matrix.Translation((u,-.09,z));a.lightgroup=g or ''
@@ -257,7 +266,7 @@ for x,y,h_ in((-1.7,6.4,1.5),(-2.0,10.2,2.1),(-7.0,2.5,1.0)): tube('ant',[[(x,y,
 g1=leafmat('h1',(.012,.05,.012),(.05,.14,.03));g2=leafmat('h2',(.02,.07,.014),(.08,.18,.035));tr=simple('tronco',(.09,.065,.045),.9)
 pal=[leaf_palm(g1,1.7,34,d,i) for i,d in enumerate((.6,.9,1.15))];ban=[leaf_banana(g2,1.5,.2,d,i) for i,d in enumerate((.7,1.0,1.25))]
 rosette('p',pal,(-7.6,12.4,0),26,1.55,6.9,(-.35,1.0),tr,2);mon=[leaf_banana(g2,.5,.09,d,i) for i,d in enumerate((.6,.9))];[rosette('m',mon,(-.75-.2*(i%2),5.6+.32*i,F1+.2),9,rb.uniform(.55,.95),.05,(.2,1.2),None,i) for i in range(5)]
-r=random.Random(9);box('edif',(-6,16,2.1),(11,7,4.2),wall,.01);box('vecino',(-22.1,6.2,1.7),(18,7,3.4),paint('vec',(.24,.25,.24),.9),.01)
+r=random.Random(9);box('edif',(-7,21,1.6),(11,7,3.2),con,.01);box('vecino',(-22.1,6.2,1.7),(18,7,3.4),paint('vec',(.24,.25,.24),.9),.01)
 # local vecino: franja más clara, afiches sin texto, heladera
 vo=paint('franja vecina',(.86,.34,.05),.5,.1,.03);box('fv',(-17.0,.15,(F0+F1)/2),(8.0,.28,F1-F0),vo,.004);box('fv2',(-17.0,.3,F1+.1),(8,.5,.2),cap,0);box('rv',(-17,1.4,F0+.02),(8,2.6,.04),sof,0);box('pv',(-17,2.7,F0/2),(8,.12,F0),paint('fv',(.10,.11,.11),.7),0);box('hel',(-13.7,2.2,1.0),(.75,.65,1.75),wht,.02);box('pis',(-17,1.2,.09),(8,2.4,.14),tl,0)
 o=box('ban',(-15.2,1.55,2.45),(4.2,.04,.62),af,0);u_=o.data.uv_layers.new(name='UVMap')
@@ -274,12 +283,13 @@ mix_=lambda a,b,t:a+(b-a)*t
 for k_,z in enumerate((7.6,7.9,8.4)): wire((-30,-3.6,z),(5.5,14,z-.4),.7+.1*k_)
 tube('poste',[[(5.4,14,-.2),(5.4,14,9)]],.13,con,res=4);box('cru',(5.4,14,8.3),(1.9,.10,.12),con,.01,(0,0,.6));box('cru',(5.4,14,7.6),(1.5,.10,.10),con,.01,(0,0,.6));lathe('trafo',[(.001,.8),(.24,.8),(.26,.74),(.26,.04),(.001,0)],gal,32,(5.05,13.8,6.2));[lathe('ais',[(.04,0),(.055,.05),(.03,.1),(.05,.14),(.001,.17)],wht,16,(5.4+u*math.cos(.6),14+u*math.sin(.6),8.36)) for u in(-.85,-.4,.4,.85)];wire((5.4,14,6.4),(-.6,9,F1+.3),.35);wire((5.4,14,7.6),(-16,1,F1+.5),.7)
 # luz del local
-def area(p,sx,sy,e,c=(1,.93,.82)):
+def area(p,sx,sy,e,c=(1,.97,.89)):
     l=bpy.data.lights.new('a','AREA');l.shape='RECTANGLE';l.size=sx;l.size_y=sy;l.energy=e;l.color=c;o=obj('a',l,p);o.lightgroup='shop';o.visible_camera=False;return o
-for x in(-10,-7.4,-4.8,-2.6): area((x,4.6,F0-.1),1.2,.5,52)
-area((-2.2,7.4,F0-.1),1.2,.5,52);dl=emis('dl',14,(1,.95,.86))
+for x in(-10,-7.4,-4.8,-2.6): area((x,4.6,F0-.1),1.2,.5,95)
+area((-2.2,7.4,F0-.1),1.2,.5,95);dl=emis('dl',14,(1,.95,.86))
 for x,y in((-8.8,.75),(-4.2,.75),(-1.3,1.0),(-.5,4.2),(-.5,7.6)):
     area((x,y,F0-.06),.3,.3,26);lg(box('dl',(x,y,F0-.015),(.36,.16,.02) if y<2 else (.16,.36,.02),dl,0),'shop')
+area((-15,1.4,F0-.1),2.4,.5,34,(.86,1,.95));area((-13.7,1.8,1.4),.5,1.2,5,(.85,1,.95)).rotation_euler=(-math.pi/2,0,0)
 # ---------- cielo
 Wd=bpy.data.worlds.new('w');S.world=Wd;Wd.use_nodes=True;Wd.lightgroup='sky';Wd.mist_settings.start=300;Wd.mist_settings.depth=10;Wd.mist_settings.falloff='LINEAR';nt=Wd.node_tree;nd=nt.nodes;bg=nd['Background']
 def add(t,**kw):
