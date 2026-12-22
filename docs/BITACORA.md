@@ -16,6 +16,12 @@ Las entradas anteriores al 2026-12-17 están resumidas en la tabla de PRs de `CL
 
 ---
 
+## 2026-12-22 · Claude · `claude/project-thread-w5lamh` (base PR 15) · Efectos en las secciones nuevas del inicio
+- Qué cambió: aprobada la propuesta con la condición de no perder los efectos ni verse genérica. Un cable baja por la página y la corriente avanza con el scroll; las categorías se encienden, el foco se arma pieza por pieza y se prende, el sol pasa por los paneles y el letrero de la foto real se enciende antes que el local. Se borraron Categories, Featured, SolarHouse, HowToBuy y ScrollScene, ya sin uso.
+- Archivos: src/components/home/ventas/ (ventas.css, Hilo.tsx y secciones), public/img/wow/foco-*.webp, public/img/local-*.webp, src/data/photos.ts, globals.css, CLAUDE.md.
+- Por qué: pedido del usuario; animaciones solo con CSS para que no se traben.
+- Pendientes / riesgos: probar en un teléfono físico y en el notebook del usuario. Firefox y Safari anteriores a 26 muestran todo encendido, sin animación. El foco es una imagen de ejemplo.
+
 ## 2026-12-22 · Claude · `claude/project-thread-w5lamh` (sin PR, base PR 15) · Propuesta: nuevo orden del inicio
 - Qué cambió: cinco secciones nuevas debajo de la lámpara: buscador + categorías + foto de la lista, cambio de foco a LED, solar con trabajos reales, ayuda técnica y visita al local. Reemplazan en la página a Categories, Featured, SolarHouse, HowToBuy y Servicios (los archivos siguen en el repo).
 - Archivos: src/components/home/ventas/, src/app/(sitio)/page.tsx.

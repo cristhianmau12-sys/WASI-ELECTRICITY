@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { photos, photoSrc } from "@/data/photos";
+import { Hilo } from "./Hilo";
 import { waLink } from "@/lib/whatsapp";
 
 const casos = [
@@ -12,10 +13,11 @@ const casos = [
 /** Los servicios dichos como los diría el cliente; cada fila abre WhatsApp con el mensaje empezado. */
 export function Ayuda() {
   return (
-    <section className="bg-casa text-white">
+    <section className="venta bg-casa text-white">
+      <Hilo claro />
       <div className="mx-auto grid max-w-7xl lg:grid-cols-[0.8fr_1.2fr] lg:gap-16 lg:px-8">
         <div className="relative h-96 overflow-hidden lg:my-16 lg:h-auto lg:min-h-[36rem] lg:rounded-3xl">
-          <Image fill src={photoSrc("real-dueno-tablero")} alt={photos["real-dueno-tablero"].alt} sizes="(min-width:1024px) 38vw, 100vw" className="object-cover object-[50%_12%]" />
+          <Image fill src={photoSrc("real-dueno-tablero")} alt={photos["real-dueno-tablero"].alt} sizes="(min-width:1024px) 38vw, 100vw" className="foto-viva origin-[50%_20%] object-cover object-[50%_12%]" />
         </div>
         <div className="px-5 py-12 sm:px-8 lg:self-center lg:px-0 lg:py-20">
           <h2 className="home-title">Cuéntanos qué pasa y te ayudamos</h2>

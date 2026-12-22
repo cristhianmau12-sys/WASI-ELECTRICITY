@@ -42,3 +42,6 @@ export type PhotoId = keyof typeof photos;
 const base = process.env.NEXT_PUBLIC_REL_ASSETS === "1" ? "" : "/";
 /** Tamaños: 160 (miniaturas), 400 (solo fotos cat-*), 800 y full. */
 export const photoSrc = (id: PhotoId, size: "160" | "400" | "800" | "full" = "full") => `${base}img/${id}-${size}.webp`;
+
+/** Ruta de un archivo suelto de public/img (capas y recortes que no son fotos del sitio). */
+export const archivo = (nombre: string) => `${base}img/${nombre}`;

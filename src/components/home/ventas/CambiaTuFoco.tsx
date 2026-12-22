@@ -1,17 +1,32 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { Check, Plus } from "lucide-react";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 import { useQuote } from "@/components/catalog/QuoteProvider";
+import { archivo } from "@/data/photos";
+import { Hilo } from "./Hilo";
 import { waLink } from "@/lib/whatsapp";
 import { cn } from "@/lib/cn";
 
 /** Equivalencias típicas por flujo luminoso; el LED se limita a potencias Sylvania vistas en el local. */
 const focos = [{ w: 60, led: 9 }, { w: 100, led: 15 }, { w: 150, led: 30 }];
 
+/**
+ * Piezas recortadas de la vista despiezada: posición en la foto (1920 × 1080) y a dónde va el centro
+ * de cada una (y) y con qué escala (s) para coincidir con el foco armado.
+ */
+const piezas = [
+  { n: "rosca", x: 892, t: 870, w: 135, h: 152, y: 852, s: 1.64 },
+  { n: "driver", x: 856, t: 557, w: 207, h: 103, y: 620, s: 1.3 },
+  { n: "disipador", x: 829, t: 396, w: 262, h: 150, y: 550, s: 1.25 },
+  { n: "placa", x: 837, t: 312, w: 246, h: 76, y: 440, s: 1.55 },
+  { n: "cuerpo", x: 845, t: 657, w: 230, h: 206, y: 575, s: 1.82 },
+  { n: "cupula", x: 818, t: 69, w: 283, h: 224, y: 305, s: 1.68 },
+];
+
+/** Al bajar, el foco se arma pieza por pieza y se enciende (ventas.css). */
 export function CambiaTuFoco() {
   const { add, setOpen } = useQuote();
   const [i, setI] = useState(1);
@@ -19,13 +34,25 @@ export function CambiaTuFoco() {
   const { w, led } = focos[i];
   const nombre = `Foco LED Sylvania ${led} W`;
   return (
-    <section className="relative isolate overflow-hidden bg-[#04142f] text-white">
-      <div className="relative h-72 sm:h-96 lg:absolute lg:inset-y-0 lg:right-0 lg:-z-10 lg:h-full lg:w-[62%]">
-        <Image fill src="/img/wow/prod-foco-1920.webp" alt="Foco LED encendido, imagen de ejemplo" sizes="(min-width:1024px) 62vw, 100vw" className="object-cover" />
-        <div aria-hidden className="absolute inset-0 bg-linear-to-t from-[#04142f] to-transparent to-35% lg:bg-linear-to-r lg:to-40%" />
+    <section className="venta bg-[#0d1c2f] text-white">
+      <Hilo />
+      <div className="foco">
+      <div className="foco-escena relative isolate overflow-clip lg:flex lg:items-center">
+      <div className="foco-marco relative h-[62svh] overflow-clip sm:h-[70svh] lg:absolute lg:inset-y-0 lg:right-0 lg:-z-10 lg:h-full lg:w-[62%]" style={{ background: "radial-gradient(circle at 50% 50%, #163a63, #0d1c2f 72%)" }}>
+        <div className="foco-cuadro">
+          {piezas.map((p) => (
+            // eslint-disable-next-line @next/next/no-img-element -- recortes chicos ubicados sobre la foto
+            <img key={p.n} src={archivo(`wow/foco-${p.n}.webp`)} alt="" loading="lazy" className="foco-pieza"
+              style={{ left: `${p.x / 19.2}%`, top: `${p.t / 10.8}%`, width: `${p.w / 19.2}%`, "--y": `${(p.y - p.t - p.h / 2) / 10.8}cqh`, "--s": p.s } as CSSProperties} />
+          ))}
+          {/* eslint-disable-next-line @next/next/no-img-element -- comparte encuadre con las piezas */}
+          <img src={archivo("wow/prod-foco-1920.webp")} srcSet={`${archivo("wow/prod-foco-960.webp")} 960w, ${archivo("wow/prod-foco-1920.webp")} 1920w`} sizes="(min-width:1024px) 1600px, 950px" alt="Foco LED encendido, imagen de ejemplo" loading="lazy" className="foco-luz" />
+        </div>
+        <div aria-hidden className="absolute inset-0 bg-linear-to-t from-[#0d1c2f] to-transparent to-25% lg:bg-linear-to-r lg:to-40%" />
       </div>
-      <div className="mx-auto max-w-7xl px-5 pb-14 sm:px-8 lg:py-24">
-        <div className="lg:w-[46%]">
+      <div aria-hidden className="foco-brillo hidden lg:block" />
+      <div className="relative mx-auto w-full max-w-7xl px-5 pb-14 sm:px-8 lg:pt-24 lg:pb-8">
+        <div className="foco-texto lg:w-[46%]">
           <h2 className="home-title">Cambia tu foco viejo y gasta menos luz</h2>
           <fieldset className="mt-7">
             <legend className="text-white/85">¿De cuántos watts es el que tienes?</legend>
@@ -57,6 +84,8 @@ export function CambiaTuFoco() {
           </div>
           <p className="mt-6 text-sm text-white/80">Equivalencia orientativa, foto de ejemplo. ¿Es para criar pollos? Ahí conviene el <Link href="/producto/foco-pollo-pollero-100w" className="font-semibold text-white underline underline-offset-4">foco de 100 W que da calor</Link>.</p>
         </div>
+      </div>
+      </div>
       </div>
     </section>
   );

@@ -4,6 +4,7 @@ import { CambiaTuFoco } from "@/components/home/ventas/CambiaTuFoco";
 import { SolarReal } from "@/components/home/ventas/SolarReal";
 import { Ayuda } from "@/components/home/ventas/Ayuda";
 import { Visitanos } from "@/components/home/ventas/Visitanos";
+import "@/components/home/ventas/ventas.css";
 
 export default function Home() {
   return (

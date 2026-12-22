@@ -1,7 +1,7 @@
-import Image from "next/image";
 import { MapPin } from "lucide-react";
 import { business, mapsLink } from "@/data/business";
-import { photos, photoSrc } from "@/data/photos";
+import { archivo, photos, photoSrc } from "@/data/photos";
+import { Hilo } from "./Hilo";
 
 const pasos = [
   { t: "Escríbenos", d: "Manda tu lista o el producto que buscas." },
@@ -9,31 +9,40 @@ const pasos = [
   { t: "Retiras o coordinamos", d: "Pasas por el local o consultas el envío." },
 ];
 
-/** Cierre: cómo se compra y dónde está el local, con su foto real. */
+/** Cierre: cómo se compra y dónde está. Al bajar se enciende el letrero de la foto real y después el local. */
 export function Visitanos() {
   return (
-    <section className="bg-paper">
-      <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 lg:py-24">
-        <h2 className="home-title">Comprar es así de simple</h2>
-        <ol className="mt-8 grid gap-6 sm:grid-cols-3 sm:gap-8">
-          {pasos.map((p) => (
-            <li key={p.t} className="border-t-4 border-wasi pt-4">
-              <h3 className="font-wide text-xl font-bold">{p.t}</h3>
-              <p className="mt-1 text-ink/80">{p.d}</p>
-            </li>
-          ))}
-        </ol>
-        <div className="mt-12 grid overflow-hidden rounded-3xl bg-ink text-white lg:grid-cols-[1.9fr_1fr]">
-          <div className="relative aspect-[16/9] lg:aspect-auto lg:min-h-[27rem]">
-            <Image fill src={photoSrc("real-local-noche")} alt={photos["real-local-noche"].alt} sizes="(min-width:1024px) 62vw, 100vw" className="object-cover" />
-          </div>
-          <div className="flex flex-col justify-center p-6 sm:p-9">
-            <h3 className="font-wide text-3xl font-extrabold leading-tight">Te esperamos en el local</h3>
-            <p className="mt-4 text-lg text-white/90">{business.address.street}<br />{business.address.city}, {business.address.region}</p>
-            <a href={mapsLink} target="_blank" rel="noopener noreferrer" className="mt-7 inline-flex min-h-12 items-center justify-center gap-2 self-start rounded-full bg-white px-6 font-semibold text-ink hover:bg-sand"><MapPin className="size-5" /> Cómo llegar</a>
+    <>
+      <section className="venta bg-paper text-ink">
+        <Hilo />
+        <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 lg:py-20">
+          <h2 className="home-title">Comprar es así de simple</h2>
+          <ol className="mt-8 grid gap-6 sm:grid-cols-3 sm:gap-8">
+            {pasos.map((p) => (
+              <li key={p.t} className="border-t-4 border-wasi pt-4">
+                <h3 className="font-wide text-xl font-bold">{p.t}</h3>
+                <p className="mt-1 text-ink/80">{p.d}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+      <section className="venta overflow-clip bg-black text-white">
+        <div className="relative z-10 mx-auto flex max-w-7xl flex-col gap-6 px-5 pt-14 sm:px-8 lg:flex-row lg:items-end lg:justify-between lg:pt-20">
+          <h2 className="home-title">Te esperamos en el local</h2>
+          <div className="flex flex-wrap items-center gap-x-8 gap-y-5">
+            <p className="text-lg text-white/90">{business.address.street}<br />{business.address.city}, {business.address.region}</p>
+            <a href={mapsLink} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-white px-6 font-semibold text-ink hover:bg-sand"><MapPin className="size-5" /> Cómo llegar</a>
           </div>
         </div>
-      </div>
-    </section>
+        <div className="local-capas mx-auto aspect-[4/3] max-w-[1720px] sm:aspect-[1372/766] lg:-mt-6">
+          {/* eslint-disable @next/next/no-img-element -- tres capas con el mismo encuadre */}
+          <img src={archivo("local-apagado.webp")} alt="" loading="lazy" />
+          <img src={archivo("local-letrero.webp")} alt="" loading="lazy" className="local-letrero" />
+          <img src={photoSrc("real-local-noche")} alt={photos["real-local-noche"].alt} loading="lazy" className="local-prendido" />
+          {/* eslint-enable @next/next/no-img-element */}
+        </div>
+      </section>
+    </>
   );
 }

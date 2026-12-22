@@ -2,11 +2,12 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
 import { ArrowUpRight, Camera, Search } from "lucide-react";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 import { categories, getCategory, products } from "@/data/catalog";
 import { photoSrc } from "@/data/photos";
+import { Hilo } from "./Hilo";
 import { productInquiry, waLink } from "@/lib/whatsapp";
 
 const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -27,7 +28,8 @@ export function Buscar() {
   }, [q]);
 
   return (
-    <section id="categorias" className="relative -mt-8 scroll-mt-16 rounded-t-[2rem] bg-paper">
+    <section id="categorias" className="venta -mt-8 scroll-mt-16 rounded-t-[2rem] bg-paper text-ink">
+      <Hilo />
       <div className="mx-auto max-w-7xl px-5 py-12 sm:px-8 lg:py-20">
         <div className="grid gap-6 lg:grid-cols-[1fr_1.15fr] lg:items-end lg:gap-12">
           <h2 className="home-title">¿Qué necesitas hoy?</h2>
@@ -57,10 +59,11 @@ export function Buscar() {
         <div className="mt-8 grid gap-4 lg:grid-cols-[2.6fr_1fr] lg:gap-5">
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:gap-4">
             {categories.map(({ slug, name, photo }, i) => (
-              <li key={slug} className={i === 0 ? "col-span-2" : ""}>
+              <li key={slug} className={i === 0 ? "casilla col-span-2" : "casilla"} style={{ "--n": i % 4 } as CSSProperties}>
                 <Link href={`/catalogo/${slug}`} className="group relative flex h-36 items-end overflow-hidden rounded-2xl bg-ink sm:h-44 lg:h-52">
                   {photo && <Image fill alt="" src={photoSrc(photo, "800")} sizes={i ? "(min-width:1024px) 220px, 46vw" : "(min-width:1024px) 450px, 92vw"} className="object-cover transition-transform duration-500 group-hover:scale-105" />}
                   <span aria-hidden className="absolute inset-0 bg-linear-to-t from-ink via-ink/45 to-ink/0" />
+                  <span aria-hidden className="casilla-sombra absolute inset-0 bg-ink" />
                   <span className="relative p-3.5 font-wide text-[0.95rem] font-bold leading-tight text-white lg:p-4 lg:text-lg">{name}</span>
                 </Link>
               </li>
