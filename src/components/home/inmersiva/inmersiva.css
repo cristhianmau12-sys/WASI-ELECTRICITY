@@ -433,8 +433,9 @@
     transition: visibility 0s 0.6s;
   }
   #inm-portada {
-    height: 235vh;
-    height: 235lvh;
+    /* 110 para encender la esquina (LUZ en portada.ts) y 235 para entrar y fundirse con la lámpara */
+    height: 345vh;
+    height: 345lvh;
     position: relative;
     z-index: 2;
     pointer-events: none;
@@ -540,6 +541,12 @@
   @media (min-width: 700px) {
     #inm-pui {
       padding-bottom: calc(36px + var(--sb));
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #inm-portada {
+      height: 235vh;
+      height: 235lvh;
     }
   }
   &.pnogl #inm-portada {

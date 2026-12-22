@@ -16,6 +16,12 @@ Las entradas anteriores al 2026-12-17 están resumidas en la tabla de PRs de `CL
 
 ---
 
+## 2026-12-22 · Claude · `claude/project-thread-pr1osk` (PR 15) · La esquina se enciende con el scroll
+- Qué cambió: el atardecer, la noche, el rayo, el letrero y el local ya no corren solos al abrir: avanzan (y vuelven) con el scroll durante 1,1 pantallas, y después la cámara entra al local. Se quitó el acercamiento de ida y vuelta al rayo. El texto y los botones quedan visibles durante el encendido.
+- Archivos: src/components/home/inmersiva/portada.ts (LUZ), inmersiva.css (alto de #inm-portada).
+- Por qué: pedido del usuario.
+- Pendientes / riesgos: LUZ y el alto de #inm-portada van juntos. La demo suelta de demos/ sigue con la versión automática. Al abrir, el letrero se ve apagado hasta que se baja.
+
 ## 2026-12-22 · Claude · `claude/project-thread-pr1osk` (PR 15) · Transición suave del local a la lámpara y menos trabas
 - Qué cambió: al bajar, la foto fija de la esquina volvía a verse cuando se fundía la portada; ahora se oculta en cuanto la animación está en marcha. El paso a la lámpara es continuo: la cámara entra al local, se desenfoca, se apaga y ahí se prende la lámpara. Para que no se trabe: el desenfoque usa siempre una copia chica, no se leen capas apagadas, los programas de GPU se compilan sin bloquear, las imágenes suben de a una por cuadro y antes de bajar, y la resolución baja sola si el equipo no llega. La cabecera ya no desenfoca el fondo.
 - Archivos: src/components/home/inmersiva/ (portada.ts, lamparas.ts, util.ts, inmersiva.css, Inmersiva.tsx), src/components/layout/Header.tsx.
