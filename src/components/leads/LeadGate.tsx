@@ -4,7 +4,7 @@ import Link from "next/link";
 import { createContext, useCallback, useContext, useEffect, useId, useRef, useState } from "react";
 import { CheckCircle2, X } from "lucide-react";
 import { business } from "@/data/business";
-import { waLink } from "@/lib/whatsapp";
+import { destinoWhatsApp, waLink } from "@/lib/whatsapp";
 import { track } from "@/lib/analytics";
 import { useConsent } from "@/lib/consent";
 import { esDueno } from "@/lib/dueno";
@@ -27,11 +27,15 @@ import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 type Request = {
   base: string;
   kind: LeadKind;
-  prefill?: Partial<Pick<Profile, "name" | "phone">>;
+  prefill?: Partial<Pick<Profile, "name" | "community" | "phone">>;
   /** Se llama cuando WhatsApp se abrió (no si el cliente cerró el formulario). */
   onSent?: () => void;
 };
-type Ctx = { openLead: (base: string, opts?: Partial<Omit<Request, "base">>) => void };
+type Ctx = {
+  openLead: (base: string, opts?: Partial<Omit<Request, "base">>) => void;
+  /** Hay un formulario o aviso de pedido en pantalla: lo demás no debe taparlo. */
+  ocupado: boolean;
+};
 
 const LeadCtx = createContext<Ctx | null>(null);
 
@@ -89,7 +93,7 @@ export function LeadGate({ children }: { children: React.ReactNode }) {
     });
     track("generate_lead", { lead_kind: req.kind, lead_code: code });
     track("open_whatsapp", { lead_kind: req.kind });
-    const url = waLink(message);
+    const url = destinoWhatsApp(waLink(message));
     setDone({ code, name: contact.name, url, opened: openWhatsApp(url) });
     req.onSent?.();
   }, []);
@@ -98,7 +102,8 @@ export function LeadGate({ children }: { children: React.ReactNode }) {
     (base, opts) => {
       // Modo dueño: el dueño probando su propia web no crea solicitudes ni eventos.
       if (esDueno()) {
-        openWhatsApp(waLink(base));
+        openWhatsApp(destinoWhatsApp(waLink(base)));
+        opts?.onSent?.();
         return;
       }
       const req: Request = { ...opts, base, kind: opts?.kind ?? inferKind(base) };
@@ -138,7 +143,7 @@ export function LeadGate({ children }: { children: React.ReactNode }) {
   }, [done]);
 
   return (
-    <LeadCtx.Provider value={{ openLead }}>
+    <LeadCtx.Provider value={{ openLead, ocupado: !!(request || done) }}>
       {children}
       {request && (
         <LeadDialog
@@ -152,7 +157,7 @@ export function LeadGate({ children }: { children: React.ReactNode }) {
           onSkip={() => {
             setRequest(null);
             track("open_whatsapp", { lead_kind: request.kind, registered: "no" });
-            const url = waLink(request.base);
+            const url = destinoWhatsApp(waLink(request.base));
             setDone({ code: null, name: "", url, opened: openWhatsApp(url) });
             request.onSent?.();
           }}
@@ -228,12 +233,13 @@ function LeadDialog({
   const id = useId();
   const [data, setData] = useState({
     name: request.prefill?.name ?? "",
-    community: "",
+    community: request.prefill?.community ?? "",
     phone: request.prefill?.phone ?? "",
     consent: false,
     remember: true,
     website: "", // trampa para bots: un humano nunca la ve
   });
+  const [otroTel, setOtroTel] = useState(!!request.prefill?.phone);
   const [errors, setErrors] = useState<FieldErrors>({});
   /** Actualiza un campo y borra su error en cuanto el cliente lo corrige. */
   const set = <K extends keyof typeof data>(k: K, v: (typeof data)[K]) => {
@@ -247,12 +253,14 @@ function LeadDialog({
     if (!d) return;
     const restore = document.activeElement as HTMLElement | null;
     d.showModal();
+    // autoFocus corre antes de abrir el diálogo y no tiene efecto: se enfoca aquí el primer dato.
+    d.querySelector<HTMLInputElement>("input[name=name]")?.focus({ preventScroll: true });
     return () => {
       if (restore?.isConnected && restore !== document.body) restore.focus({ preventScroll: true });
     };
   }, []);
 
-  const preview = request.base.split("\n").filter(Boolean).slice(0, 3).join(" · ");
+  const preview = request.base.split("\n").filter(Boolean).join(" · ").replace(/^Hola WASI Electricidad, /, "");
   const field = "mt-1.5 w-full rounded-xl border border-ink/15 bg-white px-4 py-3 text-base outline-none transition focus:border-wasi aria-[invalid=true]:border-wasi-deep";
   const err = (k: keyof FieldErrors) =>
     errors[k] ? (
@@ -283,13 +291,13 @@ function LeadDialog({
           }
           onSubmit({ name: data.name.trim(), community: data.community.trim(), phone: data.phone.trim() }, data.remember);
         }}
-        className="p-6 sm:p-8"
+        className="p-5 sm:p-8"
       >
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="font-mono text-xs uppercase tracking-[0.2em] text-wasi-deep">{KIND_LABEL[request.kind]}</p>
-            <h2 id={`${id}-title`} className="mt-2 font-heading text-2xl font-bold leading-tight">
-              Antes de abrir WhatsApp
+            <h2 id={`${id}-title`} className="mt-1 font-heading text-2xl font-bold leading-tight">
+              ¿A nombre de quién?
             </h2>
           </div>
           <button
@@ -301,19 +309,19 @@ function LeadDialog({
             <X className="size-5" />
           </button>
         </div>
-        <p className="mt-2 text-ink/70">Con estos datos te ubicamos rápido y le damos seguimiento a tu pedido.</p>
         {preview && (
-          <p className="mt-4 line-clamp-2 rounded-xl bg-sand px-4 py-3 text-sm text-ink/70">{preview}</p>
+          <div className="mt-3 rounded-xl bg-sand px-4 py-3">
+            <p className="line-clamp-2 text-sm text-ink/75 first-letter:uppercase">{preview}</p>
+          </div>
         )}
 
-        <div className="mt-5 space-y-4">
+        <div className="mt-4 space-y-3.5">
           <div>
             <label htmlFor={`${id}-name`} className="font-medium">Nombre</label>
             <input
               id={`${id}-name`}
               name="name"
               autoComplete="name"
-              autoFocus
               maxLength={80}
               value={data.name}
               onChange={(e) => set("name", e.target.value)}
@@ -339,6 +347,7 @@ function LeadDialog({
             />
             {err("community")}
           </div>
+          {otroTel ? (
           <div>
             <label htmlFor={`${id}-phone`} className="font-medium">
               Otro teléfono <span className="font-normal text-ink/65">(opcional)</span>
@@ -361,6 +370,11 @@ function LeadDialog({
             </p>
             {err("phone")}
           </div>
+          ) : (
+            <button type="button" onClick={() => setOtroTel(true)} className="min-h-11 text-sm font-semibold text-casa underline underline-offset-4">
+              Responderme a otro número
+            </button>
+          )}
           <input
             name="website"
             tabIndex={-1}
@@ -401,7 +415,7 @@ function LeadDialog({
 
         <button
           type="submit"
-          className="mt-6 flex min-h-13 w-full items-center justify-center gap-2 rounded-full bg-whatsapp px-6 py-4 font-semibold text-ink transition hover:brightness-105"
+          className="mt-4 flex min-h-13 w-full items-center justify-center gap-2 rounded-full bg-whatsapp px-6 py-4 font-semibold text-ink transition hover:brightness-105"
         >
           <WhatsAppIcon className="size-5" />
           Continuar a WhatsApp
@@ -410,7 +424,7 @@ function LeadDialog({
         <button
           type="button"
           onClick={onSkip}
-          className="mt-3 w-full py-2 text-center text-sm text-ink/60 underline-offset-4 hover:text-ink hover:underline"
+          className="mt-1 min-h-11 w-full py-2 text-center text-sm text-ink/60 underline-offset-4 hover:text-ink hover:underline"
         >
           Prefiero escribir sin dejar mis datos
         </button>

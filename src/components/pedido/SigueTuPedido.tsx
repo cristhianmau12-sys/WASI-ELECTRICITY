@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useState } from "react";
 import { CalendarCheck, Check, CircleAlert, Search, Wrench } from "lucide-react";
-import { waLink } from "@/lib/whatsapp";
+import { destinoWhatsApp, waLink } from "@/lib/whatsapp";
 import { fDia } from "@/lib/electroflow/formato";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 import type { RespuestaPedido } from "@/lib/electroflow/server";
@@ -84,7 +84,7 @@ export function SigueTuPedido() {
   }
 
   const campo = "mt-2 w-full rounded-xl border bg-white px-4 py-3.5 text-base outline-none transition focus:border-wasi";
-  const ayuda = waLink(`Hola WASI Electricidad, quisiera saber cómo va mi solicitud${/^WASI-/.test(codigo) ? ` ${codigo}` : ""}.`);
+  const ayuda = destinoWhatsApp(waLink(`Hola WASI Electricidad, quisiera saber cómo va mi solicitud${/^WASI-/.test(codigo) ? ` ${codigo}` : ""}.`));
 
   return (
     <div className="space-y-6">

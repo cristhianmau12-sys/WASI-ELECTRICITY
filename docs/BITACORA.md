@@ -16,6 +16,12 @@ Las entradas anteriores al 2026-12-17 están resumidas en la tabla de PRs de `CL
 
 ---
 
+## 2026-12-22 · Claude · `claude/project-thread-zo36gz` (base PR 16) · Pedido de punta a punta en el celular
+- Qué cambió: se recorrió el pedido a 390 px, del foco al WhatsApp, y se corrigió lo que lo frenaba. El aviso de cookies es más corto y se aparta mientras se busca o se envía un pedido. El formulario de datos entra en una pantalla de 740 px y empieza en el nombre. El buscador entiende "bombillo", "breaker" o "foco 9w" y lleva a la categoría cuando no hay producto cargado. En focos Sylvania y reflectores Mercury se elige la potencia y sale en el mensaje. La comunidad del envío no se pregunta dos veces y la lista se cierra al abrir WhatsApp. En la vista previa los pedidos ya no apuntan al número del negocio: WhatsApp deja elegir el contacto.
+- Archivos: src/components/leads/LeadGate.tsx, src/components/catalog/ (ProductActions, QuoteDrawer, CatalogBrowser), src/components/home/ventas/ (Buscar, CambiaTuFoco), src/components/layout/CookieNotice.tsx, src/components/pedido/SigueTuPedido.tsx, src/lib/buscar.ts, src/lib/whatsapp.ts, src/data/catalog.ts, src/app/(sitio)/producto/[slug]/page.tsx, tests/buscar.test.mjs.
+- Por qué: el usuario va a mostrarle el recorrido al dueño y pidió pulir solo eso.
+- Pendientes / riesgos: probar en un teléfono físico. Confirmar con el dueño el número de WhatsApp y qué potencias tiene. No toca la esquina, la lámpara ni las animaciones (PR 17).
+
 ## 2026-12-22 · Claude · `claude/project-thread-pr1osk` (PR 15) · La esquina se enciende con el scroll
 - Qué cambió: el atardecer, la noche, el rayo, el letrero y el local ya no corren solos al abrir: avanzan (y vuelven) con el scroll durante 1,1 pantallas, y después la cámara entra al local. Se quitó el acercamiento de ida y vuelta al rayo. El texto y los botones quedan visibles durante el encendido.
 - Archivos: src/components/home/inmersiva/portada.ts (LUZ), inmersiva.css (alto de #inm-portada).

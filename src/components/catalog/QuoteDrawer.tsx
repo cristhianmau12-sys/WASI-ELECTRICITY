@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Minus, Plus, Trash2, X, ClipboardList } from "lucide-react";
 import Link from "next/link";
 import { useQuote } from "./QuoteProvider";
@@ -8,6 +8,8 @@ import { quoteListMessage } from "@/lib/whatsapp";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 import { ShareList } from "./ShareList";
 import { ResponsePromise } from "@/components/ui/ResponsePromise";
+import { useLeadGate } from "@/components/leads/LeadGate";
+import { loadProfile } from "@/lib/leads/profile";
 import { useDialog } from "@/lib/useDialog";
 
 export function QuoteDrawer() {
@@ -17,6 +19,19 @@ export function QuoteDrawer() {
   const closeRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLElement>(null);
   const close = useCallback(() => setOpen(false), [setOpen]);
+  const { openLead } = useLeadGate();
+  // Si ya dejó su comunidad en un pedido anterior, no se la volvemos a preguntar.
+  useEffect(() => {
+    const comunidad = open && delivery.mode === "envio" && !delivery.place ? loadProfile()?.community : "";
+    if (comunidad) setDelivery({ mode: "envio", place: comunidad });
+    // Solo al abrir o al elegir envío: después el cliente puede borrar o cambiar el lugar.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, delivery.mode]);
+  const enviar = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    const texto = new URL(e.currentTarget.href).searchParams.get("text") ?? "";
+    openLead(texto, { kind: "pedido", prefill: { community: delivery.mode === "envio" ? delivery.place.trim() : "" }, onSent: close });
+  };
   useDialog(open, panelRef, close, closeRef);
 
   return (
@@ -92,7 +107,7 @@ export function QuoteDrawer() {
             <ul className="flex-1 divide-y divide-ink/10 overflow-y-auto px-6">
               {items.map((i) => (
                 <li key={i.slug} className="flex items-center gap-3 py-4">
-                  <p className="flex-1 font-medium leading-snug">{i.name}</p>
+                  <p className="flex-1 font-medium leading-snug">{i.name.replace(/ (?=W$)/, "\u00a0")}</p>
                   <div className="flex items-center rounded-full border border-ink/15">
                     <button
                       onClick={() => setQty(i.slug, i.qty - 1)}
@@ -169,6 +184,8 @@ export function QuoteDrawer() {
               />
               <a
                 href={quoteListMessage(items, note.trim() || undefined, delivery)}
+                data-lead="off"
+                onClick={enviar}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex w-full items-center justify-center gap-2 rounded-full bg-whatsapp px-6 py-4 font-semibold text-ink transition hover:brightness-105"
