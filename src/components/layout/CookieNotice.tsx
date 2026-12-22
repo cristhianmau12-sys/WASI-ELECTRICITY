@@ -20,7 +20,11 @@ export function CookieNotice() {
 
   useEffect(() => {
     if (consent) return;
-    const onScroll = () => window.scrollY > 320 && setScrolled(true);
+    const onScroll = () => {
+      // En el inicio espera a que termine la escena de lámparas: abajo están sus controles.
+      const escena = document.getElementById("inm-track");
+      if (window.scrollY > 320 && !(escena && escena.getBoundingClientRect().bottom > window.innerHeight)) setScrolled(true);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);

@@ -1,0 +1,582 @@
+/*
+ * Portada inmersiva: la esquina de WASI en 3D y la navegación de lámparas.
+ * El movimiento lo llevan portada.ts y lamparas.ts; acá solo va la disposición.
+ */
+.inm {
+  --tone: #ffb765;
+  --g: clamp(18px, 4vw, 56px);
+  --sb: env(safe-area-inset-bottom, 0px);
+  background: var(--color-ink);
+  color: #fff;
+
+  * {
+    min-width: 0;
+  }
+  h2,
+  h3,
+  .cap {
+    font-family: var(--font-heading);
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+  }
+  #inm-track {
+    height: 675vh;
+    height: 675lvh;
+    margin-top: -135vh;
+    margin-top: -135lvh;
+    position: relative;
+  }
+  #inm-stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+    background: var(--color-ink);
+    isolation: isolate;
+  }
+  #inm-gl {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+  &.ready #inm-gl {
+    opacity: 1;
+  }
+  .shade {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(#0b122099, #0b122000 16%), linear-gradient(to top, #0b1220e0, #0b122000 var(--sh, 46%));
+  }
+  .ui {
+    position: absolute;
+    inset: auto 0 0;
+    padding: 0 var(--g) calc(18px + var(--sb));
+    display: grid;
+    gap: 14px;
+    grid-template: "who pick" "wa wa"/1fr auto;
+    align-items: end;
+    z-index: 2;
+  }
+  .who {
+    grid-area: who;
+  }
+  .tag {
+    font-size: 13px;
+    color: #ffffffc4;
+  }
+  .who h2 {
+    font-size: clamp(25px, 4vw, 46px);
+    line-height: 1.08;
+    font-weight: 700;
+  }
+  #inm-pdesc {
+    color: #ffffffd6;
+    font-size: 15px;
+    margin-top: 4px;
+  }
+  .who > * {
+    transition:
+      opacity 0.22s,
+      transform 0.35s;
+  }
+  .swap .who > * {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  .pick {
+    grid-area: pick;
+    display: grid;
+    gap: 10px;
+    justify-items: end;
+  }
+  #inm-hero > .wa {
+    grid-area: wa;
+  }
+  .tones {
+    display: flex;
+    gap: 2px;
+  }
+  .tones button {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    position: relative;
+  }
+  .tones button::before {
+    content: "";
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--c);
+    box-shadow: 0 0 14px var(--c);
+    transition: transform 0.25s;
+  }
+  .tones button::after {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    opacity: 0;
+    transform: scale(0.7);
+    transition: 0.25s;
+  }
+  .tones [aria-pressed="true"]::after {
+    opacity: 1;
+    transform: none;
+  }
+  .arrows {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+  .arrows button,
+  #inm-go {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1.5px solid #ffffff73;
+    display: grid;
+    place-items: center;
+    transition: background 0.2s;
+  }
+  .arrows span {
+    min-width: 46px;
+    text-align: center;
+  }
+  .arrows svg,
+  #inm-go svg {
+    width: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  @media (hover: hover) {
+    .arrows button:hover,
+    #inm-go:hover {
+      background: #ffffff26;
+    }
+    .wa:hover {
+      background: var(--color-wasi-deeper);
+    }
+  }
+  .wa {
+    display: inline-flex;
+    gap: 10px;
+    align-items: center;
+    justify-content: center;
+    min-height: 50px;
+    padding: 0 22px;
+    white-space: nowrap;
+    border-radius: 999px;
+    background: var(--color-wasi-deep);
+    color: #fff;
+    font-weight: 650;
+    text-decoration: none;
+    transition:
+      background 0.2s,
+      transform 0.15s;
+  }
+  .wa:active {
+    transform: scale(0.98);
+  }
+  .wa svg {
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+  }
+  #inm-go {
+    position: absolute;
+    left: 50%;
+    margin-left: -22px;
+    bottom: calc(100% + 14px);
+    background: #0b122066;
+  }
+  .cap {
+    position: absolute;
+    left: var(--g);
+    bottom: calc(9% + var(--sb));
+    font-weight: 700;
+    font-size: clamp(33px, 5.4vw, 76px);
+    line-height: 1.04;
+    opacity: 0;
+    visibility: hidden;
+    z-index: 2;
+    text-shadow: 0 2px 30px #0b122080;
+    pointer-events: none;
+  }
+  .end {
+    display: grid;
+    gap: 12px;
+    pointer-events: none;
+  }
+  .end .tones {
+    margin-left: -10px;
+  }
+  .end.on .tones {
+    pointer-events: auto;
+  }
+  #inm-spots button {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 64px;
+    height: 64px;
+    margin: -32px;
+    display: grid;
+    place-items: center;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.4s,
+      visibility 0.4s;
+    z-index: 2;
+  }
+  #inm-spots .on {
+    opacity: 1;
+    visibility: visible;
+  }
+  #inm-spots i {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow:
+      0 0 0 7px #ffffff4d,
+      0 2px 12px #0008;
+    transition: transform 0.3s;
+  }
+  #inm-spots [aria-pressed="true"] i {
+    transform: scale(0.6);
+  }
+  #inm-card {
+    position: absolute;
+    z-index: 3;
+    left: 12px;
+    right: 12px;
+    bottom: calc(12px + var(--sb));
+    padding: 18px;
+    border-radius: 18px;
+    background: #0e1729f2;
+    display: grid;
+    gap: 10px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(24px);
+    transition:
+      opacity 0.3s,
+      transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+      visibility 0.3s;
+    box-shadow: 0 18px 50px #0007;
+  }
+  #inm-card.on {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+  .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .row h3 {
+    font-size: 23px;
+    font-weight: 700;
+    line-height: 1.15;
+  }
+  #inm-cdesc {
+    color: #ffffffd6;
+    font-size: 15px;
+  }
+  #inm-card .tones {
+    margin-left: -10px;
+  }
+  #inm-sw {
+    width: 58px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+  }
+  #inm-sw i {
+    width: 52px;
+    height: 30px;
+    border-radius: 15px;
+    background: #46506a;
+    position: relative;
+    transition: background 0.25s;
+  }
+  #inm-sw i::after {
+    content: "";
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #fff;
+    left: 3px;
+    top: 3px;
+    transition: transform 0.25s;
+  }
+  #inm-sw[aria-checked="true"] i {
+    background: var(--color-wasi);
+  }
+  #inm-sw[aria-checked="true"] i::after {
+    transform: translateX(22px);
+  }
+  #inm-note {
+    position: absolute;
+    right: var(--g);
+    top: 76px;
+    font-size: 13px;
+    color: #ffffffc9;
+    opacity: 0;
+    z-index: 2;
+    text-shadow: 0 1px 6px #0009;
+  }
+  @media (max-width: 699px) and (max-height: 660px) {
+    #inm-go {
+      display: none;
+    }
+  }
+  @media (max-width: 699px) {
+    #inm-hero > .wa {
+      width: 100%;
+    }
+  }
+  @media (min-width: 700px) {
+    .ui {
+      grid-template: "who pick" "wa pick"/1fr auto;
+      padding-bottom: calc(36px + var(--sb));
+    }
+    #inm-hero > .wa {
+      justify-self: start;
+    }
+    .pick {
+      align-self: end;
+      gap: 16px;
+    }
+    .tones button::before {
+      width: 28px;
+      height: 28px;
+    }
+    .tones button {
+      width: 50px;
+      height: 50px;
+    }
+    #inm-go {
+      bottom: 36px;
+    }
+    #inm-card {
+      left: auto;
+      right: var(--g);
+      bottom: 36px;
+      width: 340px;
+      padding: 24px;
+    }
+    #inm-card.left {
+      right: auto;
+      left: var(--g);
+    }
+  }
+  @media (max-height: 560px) and (min-width: 700px) {
+    #inm-card {
+      padding: 16px;
+      gap: 6px;
+    }
+    .who h2 {
+      font-size: 26px;
+    }
+  }
+  /* Sin WebGL la imagen queda quieta: no se ofrecen los controles que la cambian */
+  &.nogl .pick,
+  &.nogl #inm-go {
+    display: none;
+  }
+  &.nogl #inm-track {
+    height: auto;
+    margin-top: 0;
+  }
+  &.nogl #inm-stage {
+    height: 100svh;
+    background: #0b1220 var(--inm-casa) center/cover;
+  }
+
+  /* Portada */
+  #inm-poster {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  &.pnogl #inm-poster {
+    visibility: hidden;
+  }
+
+  /* Con la animación en marcha la foto fija sobra: al fundirse el lienzo volvía a verse la casa. */
+  &.pready:not(.pnogl) #inm-poster {
+    visibility: hidden;
+    transition: visibility 0s 0.6s;
+  }
+  #inm-portada {
+    /* 110 para encender la esquina (LUZ en portada.ts) y 235 para entrar y fundirse con la lámpara */
+    height: 345vh;
+    height: 345lvh;
+    position: relative;
+    z-index: 2;
+    pointer-events: none;
+  }
+  #inm-pstage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+    pointer-events: auto;
+  }
+  #inm-pgl {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.6s;
+  }
+  &.pready #inm-pgl {
+    opacity: 1;
+  }
+  #inm-pshade {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(#0b1220a6, #0b122000 17%), linear-gradient(to top, #0b1220f0 4%, #0b1220a0 22%, #0b122000 40%);
+  }
+  #inm-pui {
+    position: absolute;
+    inset: auto 0 0;
+    padding: 0 var(--g) calc(20px + var(--sb));
+    display: grid;
+    gap: 12px;
+  }
+  #inm-pui h1 {
+    margin: 0;
+    font: 750 clamp(36px, 3.9vw, 64px)/1.04 var(--font-heading);
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  #inm-pui p {
+    font-size: clamp(16px, 1.4vw, 19px);
+    color: #ffffffe0;
+    max-width: 36ch;
+    text-wrap: balance;
+  }
+  @media (min-width: 700px) {
+    #inm-pui p {
+      max-width: none;
+    }
+  }
+  #inm-pui div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 6px;
+  }
+  .sec {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 50px;
+    padding: 0 22px;
+    border-radius: 999px;
+    border: 1.5px solid #ffffff8c;
+    font-weight: 650;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  @media (hover: hover) {
+    .sec:hover {
+      background: #ffffff24;
+    }
+  }
+  #inm-rayo {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 76px;
+    height: 76px;
+    margin: -38px;
+    border-radius: 50%;
+    visibility: hidden;
+  }
+  #inm-pnote {
+    position: absolute;
+    right: var(--g);
+    top: 76px;
+    font-size: 13px;
+    color: #ffffffd6;
+    text-shadow: 0 1px 6px #000a;
+  }
+  &.dentro #inm-pnote {
+    opacity: 0;
+  }
+  @media (max-width: 699px) {
+    #inm-pui div > * {
+      flex: 1 1 auto;
+    }
+  }
+  @media (min-width: 700px) {
+    #inm-pui {
+      padding-bottom: calc(36px + var(--sb));
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #inm-portada {
+      height: 235vh;
+      height: 235lvh;
+    }
+  }
+  &.pnogl #inm-portada {
+    height: 100svh;
+  }
+  &.pnogl #inm-pstage {
+    background: var(--inm-noche) center/cover;
+  }
+  &.pnogl #inm-track {
+    margin-top: 0;
+  }
+  @media (max-aspect-ratio: 86/100) {
+    #inm-poster {
+      object-position: 100% 50%;
+    }
+  }
+  /* Mismo margen que la cabecera */
+  @media (min-width: 640px) {
+    --g: max(2rem, calc((100vw - 80rem) / 2 + 2rem));
+  }
+  @media (min-width: 1024px) {
+    #inm-pnote,
+    #inm-note {
+      top: 116px;
+    }
+  }
+  @media (max-width: 400px) {
+    .wa,
+    .sec {
+      padding: 0 14px;
+    }
+  }
+}

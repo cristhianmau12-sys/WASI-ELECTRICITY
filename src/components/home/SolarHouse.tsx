@@ -3,7 +3,7 @@ import { ScrollScene } from "./ScrollScene";
 
 export function SolarHouse() {
   return (
-    <ScrollScene scene="solar" className="bg-ink text-white">
+    <ScrollScene className="bg-ink text-white">
       <div className="mx-auto grid max-w-7xl items-center gap-6 px-5 py-12 sm:px-8 lg:grid-cols-[2fr_3fr] lg:py-16">
         <div>
           <p className="mb-4 text-sm font-semibold uppercase tracking-widest text-sun">Energía solar</p>

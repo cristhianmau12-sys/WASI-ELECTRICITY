@@ -4,7 +4,7 @@ import "./globals.css";
 import { business } from "@/data/business";
 import { ogImage } from "@/lib/seo";
 
-const archivo = localFont({ preload: false, src: "./fonts/archivo.woff2", variable: "--font-archivo", weight: "100 900", display: "swap" });
+const archivo = localFont({ preload: false, src: "./fonts/archivo.woff2", variable: "--font-archivo", weight: "100 900", display: "swap", declarations: [{ prop: "font-stretch", value: "62% 125%" }] });
 const jakarta = localFont({ src: "./fonts/plus-jakarta-sans.woff2", variable: "--font-jakarta", weight: "200 800", display: "swap" });
 const inter = localFont({ preload: false, src: "./fonts/inter.woff2", variable: "--font-inter", weight: "100 900", display: "swap" });
 const mono = localFont({ preload: false, src: "./fonts/jetbrains-mono.woff2", variable: "--font-jetbrains", weight: "100 800", display: "swap" });

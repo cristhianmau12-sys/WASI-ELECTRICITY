@@ -74,8 +74,9 @@ tests/                  pruebas node --test
 - **`window.open(url, "_blank", "noopener")` siempre devuelve null**: no usar esa opción; poner `w.opener = null`.
 - **Vista previa estática**: `build-preview.mjs` aparta `src/app/panel`, `src/components/panel` y `src/proxy.ts`. Después de correrlo, volver a hacer `npm run build` antes de `next start`. Antes de re-probar con `next start`, matar el servidor anterior (`pkill -f next-server`) o sirve chunks viejos.
 - **Contraste**: blanco sobre el naranja de marca no pasa AA; los botones usan el naranja oscuro (`wasi-deep`).
-- Portada en seis bloques en `src/app/(sitio)/page.tsx`. Hero con la fachada nocturna real, categorías, destacados, casa solar, compra con asesoría y servicios. El contacto cierra en Footer.
-- `ScrollScene.tsx` carga GSAP al aproximarse al bloque. La foto y los enlaces se renderizan visibles. Categorías solo usa CSS progresivo. Con movimiento reducido, foto fija y casa encendida. Verificar 390 y 1440 px y LCP móvil menor de 2,5 s.
+- Portada en seis bloques en `src/app/(sitio)/page.tsx`. Portada inmersiva (la esquina de WASI en 3D y la navegación de lámparas), categorías, destacados, casa solar, compra con asesoría y servicios. El contacto cierra en Footer.
+- **Portada inmersiva** en `src/components/home/inmersiva/`: `Inmersiva.tsx` tiene el HTML, `portada.ts` y `lamparas.ts` el WebGL2 (sin dependencias), `productos.ts` los ejemplos, `escena.json` las posiciones. Imágenes en `public/img/inmersiva/`; al reemplazarlas, copiar también `scene.json` y subir `VERSION` en `util.ts` (el service worker guarda `/img/`). Se generan con `demos/portada-inmersiva/fuentes-3d/`. La primera imagen es fija para no retrasar la carga; sin WebGL o con movimiento reducido quedan imágenes quietas.
+- `ScrollScene.tsx` (casa solar) carga GSAP al aproximarse al bloque. La foto y los enlaces se renderizan visibles. Categorías solo usa CSS progresivo. Con movimiento reducido, foto fija y casa encendida. Verificar 390 y 1440 px y LCP móvil menor de 2,5 s.
 
 ## Reglas de diseño y contenido
 
@@ -102,6 +103,9 @@ Cadena de PRs abiertos, ninguno fusionado. Orden de integración: por número, 1
 | 5 | `claude/project-thread-vayyf9` | ElectroFlow fases 3 a 5 |
 | 6 | `claude/project-thread-82hjdj` | Contexto para agentes (`CLAUDE.md`, `AGENTS.md`, `docs/BITACORA.md`) |
 | 7 | `claude/project-thread-avzyxf` | Catálogo: 11 productos vistos en Facebook (sin precios) |
+| 8 a 13 | ver `docs/BITACORA.md` | Portada en seis bloques, diseño, WOW, imágenes, ElectroFlow Pro e identidad del panel |
+| 14 | `claude/project-thread-szy95v` | Lista previa a publicar (términos, cookies, HTTPS) |
+| 15 | `claude/project-thread-pr1osk` | Portada inmersiva: esquina de WASI en 3D y navegación de lámparas |
 
 Cada PR se apoya en el anterior. Trabajo nuevo va sobre la rama del PR más reciente salvo que se indique otra cosa. Hosting y dominio sin decidir (Vercel Hobby no permite uso comercial). Google Sheets, GA4 y el píxel aún no están conectados: necesitan las cuentas del dueño.
 

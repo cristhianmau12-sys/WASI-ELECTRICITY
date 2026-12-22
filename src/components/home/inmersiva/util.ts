@@ -1,0 +1,83 @@
+import datos from "./escena.json";
+
+/** Posiciones y escalas de las capas de luz. Las genera demos/portada-inmersiva/fuentes-3d. */
+export const escena = datos as unknown as {
+  p: Escena;
+  l: Escena;
+  vp: Escena;
+  vl: Escena;
+  c1: Recorte;
+  c2: Recorte;
+  c3: Recorte;
+};
+export type Punto = [number, number];
+export type Color = [number, number, number];
+type Escena = { size: Punto; scale: Record<string, number>; a: Record<string, Punto> };
+type Recorte = { key: number; own: number };
+
+/** Subir al reemplazar imágenes: el service worker guarda /img/ y serviría las anteriores. */
+const VERSION = 1;
+const base = process.env.NEXT_PUBLIC_REL_ASSETS === "1" ? "" : "/";
+export const imagen = (nombre: string) => `${base}img/inmersiva/${nombre}.webp?v=${VERSION}`;
+
+export const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+export const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+/** Transición suave entre a y b. */
+export const ss = (a: number, b: number, x: number) => {
+  const t = clamp((x - a) / (b - a));
+  return t * t * (3 - 2 * t);
+};
+
+export async function bajar(nombre: string) {
+  const r = await fetch(imagen(nombre));
+  if (!r.ok) throw new Error(nombre);
+  return createImageBitmap(await r.blob(), { premultiplyAlpha: "none", colorSpaceConversion: "none" });
+}
+
+/** Cede un cuadro entre subidas a la GPU: varias juntas trabarían el scroll. */
+let cola: Promise<void> = Promise.resolve();
+export const turno = () => (cola = cola.then(() => new Promise((r) => requestAnimationFrame(() => r()))));
+
+/**
+ * Resolución según el equipo: si los cuadros tardan, baja un escalón (la comparten las dos escenas).
+ * `medir` recibe lo que tardó el cuadro y devuelve true cuando hay que ajustar el tamaño.
+ */
+export const calidad = { escala: 1, suma: 0, n: 0 };
+export function medir(ms: number) {
+  if (calidad.escala <= 0.6 || ms <= 0 || ms > 400) return false;
+  calidad.suma += ms;
+  if (++calidad.n < 12) return false;
+  const media = calidad.suma / calidad.n;
+  calidad.suma = calidad.n = 0;
+  if (media < 23) return false;
+  calidad.escala = Math.max(0.6, calidad.escala * (media > 45 ? 0.7 : 0.84));
+  return true;
+}
+/** Píxeles por punto: no más que la resolución de las imágenes. */
+export const densidad = (ancho: number) => Math.min(devicePixelRatio || 1, ancho < 700 ? 2 : 1.5, 1920 / ancho);
+
+/** Compila todo a la vez y espera sin bloquear la página. */
+export async function compilar(gl: WebGL2RenderingContext, fuentes: [string, string][]) {
+  const programas = fuentes.map((par) => {
+    const programa = gl.createProgram()!;
+    const partes = par.map((codigo, i) => {
+      const s = gl.createShader(i ? gl.FRAGMENT_SHADER : gl.VERTEX_SHADER)!;
+      gl.shaderSource(s, codigo);
+      gl.compileShader(s);
+      gl.attachShader(programa, s);
+      return s;
+    });
+    gl.bindAttribLocation(programa, 0, "p");
+    gl.linkProgram(programa);
+    return { programa, partes };
+  });
+  const ext = gl.getExtension("KHR_parallel_shader_compile");
+  for (let i = 0; ext && i < 180; i++) {
+    if (programas.every((p) => gl.getProgramParameter(p.programa, ext.COMPLETION_STATUS_KHR))) break;
+    await new Promise((r) => setTimeout(r, 16));
+  }
+  for (const { programa, partes } of programas)
+    if (!gl.getProgramParameter(programa, gl.LINK_STATUS))
+      throw new Error(partes.map((s) => gl.getShaderInfoLog(s)).join("") || gl.getProgramInfoLog(programa) || "programa");
+  return programas.map((p) => p.programa);
+}

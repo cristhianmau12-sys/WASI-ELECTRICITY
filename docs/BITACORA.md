@@ -16,6 +16,48 @@ Las entradas anteriores al 2026-12-17 están resumidas en la tabla de PRs de `CL
 
 ---
 
+## 2026-12-22 · Claude · `claude/project-thread-pr1osk` (PR 15) · La esquina se enciende con el scroll
+- Qué cambió: el atardecer, la noche, el rayo, el letrero y el local ya no corren solos al abrir: avanzan (y vuelven) con el scroll durante 1,1 pantallas, y después la cámara entra al local. Se quitó el acercamiento de ida y vuelta al rayo. El texto y los botones quedan visibles durante el encendido.
+- Archivos: src/components/home/inmersiva/portada.ts (LUZ), inmersiva.css (alto de #inm-portada).
+- Por qué: pedido del usuario.
+- Pendientes / riesgos: LUZ y el alto de #inm-portada van juntos. La demo suelta de demos/ sigue con la versión automática. Al abrir, el letrero se ve apagado hasta que se baja.
+
+## 2026-12-22 · Claude · `claude/project-thread-pr1osk` (PR 15) · Transición suave del local a la lámpara y menos trabas
+- Qué cambió: al bajar, la foto fija de la esquina volvía a verse cuando se fundía la portada; ahora se oculta en cuanto la animación está en marcha. El paso a la lámpara es continuo: la cámara entra al local, se desenfoca, se apaga y ahí se prende la lámpara. Para que no se trabe: el desenfoque usa siempre una copia chica, no se leen capas apagadas, los programas de GPU se compilan sin bloquear, las imágenes suben de a una por cuadro y antes de bajar, y la resolución baja sola si el equipo no llega. La cabecera ya no desenfoca el fondo.
+- Archivos: src/components/home/inmersiva/ (portada.ts, lamparas.ts, util.ts, inmersiva.css, Inmersiva.tsx), src/components/layout/Header.tsx.
+- Por qué: el usuario mandó fotos del corte y avisó que algunas transiciones se trababan.
+- Pendientes / riesgos: medido sin placa de video real; confirmar en la notebook del usuario y en un teléfono. La demo suelta de demos/ no lleva estos cambios.
+
+## 2026-12-22 · Claude · `claude/project-thread-pr1osk` (PR 15) · La web no se cae con el almacenamiento bloqueado
+- Qué cambió: si el navegador bloquea localStorage (marco aislado, cookies bloqueadas), la lista de pedido lanzaba un error al cargar y toda la página mostraba "This page couldn't load". Ahora sigue funcionando sin recordar la lista.
+- Archivos: src/components/catalog/QuoteProvider.tsx, src/components/home/inmersiva/Inmersiva.tsx (ruta de las imágenes fijas en la vista previa).
+- Por qué: el usuario avisó que la vista previa no abría; se reprodujo en un marco aislado.
+- Pendientes / riesgos: ninguno conocido.
+
+## 2026-12-22 · Claude · `claude/project-thread-pr1osk` (base PR 14) · Portada inmersiva en la web
+- Qué cambió: el inicio abre con la esquina de WASI en 3D (atardecer, noche, rayo, letrero y local) y sigue con la navegación de lámparas. Reemplaza el Hero con foto; mantiene "Cotizar" y "Ver catálogo". La primera imagen es fija y el WebGL se suma después; sin WebGL o con movimiento reducido quedan imágenes quietas. El aviso de cookies espera a que termine la escena para no tapar sus controles. Segunda pasada de parecido del 3D: marcos, semáforo de costado, losa gris, largo del edificio, luz interior, marcas de pared y vecino.
+- Archivos: src/components/home/inmersiva/, public/img/inmersiva/, src/app/(sitio)/page.tsx, src/app/layout.tsx (ancho de Archivo), Categories.tsx, ScrollScene.tsx, SolarHouse.tsx, CookieNotice.tsx, demos/portada-inmersiva/. Se eliminaron Hero.tsx y FacadePhoto.tsx.
+- Por qué: el usuario aprobó pasar la demo a la web y pidió seguir mejorando el parecido.
+- Pendientes / riesgos: el inicio es más largo antes de las categorías (hay acceso directo a "Ver catálogo"); las lámparas son ejemplos sin confirmar; medidas del local estimadas; medir fluidez en un teléfono físico. El PR 10 también cambia la portada y chocaría con este.
+
+## 2026-12-22 · Claude · `claude/project-thread-pr1osk` (sin PR, base PR 13) · Esquina 3D con más detalle
+- Qué cambió: la esquina de la demo se rehízo comparándola con las fotos reales: letras y casita del letrero, juntas, columnas, vanos, losa, brazos de luz, semáforo, tacho, bordillo, pasto, local vecino e interior (mostradores, herramientas, rollos, parlante, cajas sin marca). Imágenes regeneradas. No toca el sitio.
+- Archivos: demos/portada-inmersiva/ (img/v*, img/portada.jpg, img/scene.json, fuentes-3d/, README.md).
+- Por qué: el usuario pidió mucho más detalle y más parecido con el local.
+- Pendientes / riesgos: medidas estimadas; ajustar con las fotos nuevas del usuario; medir fluidez en un teléfono físico.
+
+## 2026-12-22 · Claude · `claude/project-thread-pr1osk` (sin PR, base PR 13) · Esquina de WASI en 3D
+- Qué cambió: la portada de la demo ahora es la esquina del local en 3D (atardecer, noche, rayo, letrero y local encendidos). La escena de la lámpara pasa a ser la navegación de productos. No toca el sitio.
+- Archivos: demos/portada-inmersiva/ (portada.js, index.html, style.css, app.js, img/v*, fuentes-3d/).
+- Por qué: el usuario pidió que la portada muestre la marca y no un producto.
+- Pendientes / riesgos: ajustar medidas con las fotos nuevas del usuario; medir fluidez en un teléfono físico.
+
+## 2026-12-22 · Claude · `claude/project-thread-pr1osk` (sin PR, base PR 13)
+- Qué cambió: demo independiente de portada inmersiva (lámpara gigante delante de WASI, tonos de luz, casa amazónica 3D de día a noche, fichas con WhatsApp). No toca el sitio.
+- Archivos: demos/portada-inmersiva/ (página, imágenes y fuentes 3D de Blender).
+- Por qué: el usuario quiere evaluar una portada nueva antes de cambiar la web.
+- Pendientes / riesgos: medir fluidez en un teléfono físico; confirmar productos y tonos con el dueño; si se aprueba, portar a un componente de React en la portada.
+
 ## 2026-12-22 · Claude Code · `claude/project-thread-szy95v` (base PR 13)
 - Qué cambió: lista de 20 puntos antes de publicar (`docs/antes-de-publicar.md`). Nuevos: `/terminos`, aviso de cookies con permiso previo para mapa de Google, GA4 y píxel, redirección a HTTPS. Corregidos: títulos y descripciones largas, título de la 404, desborde a 320 px en cuatro páginas, teléfono sin validar en Contacto, `/api/leads` exige Origin y descarta publicidad, 22 fotos recomprimidas (4,4 → 2,8 MB). Botón principal de la portada: "Cotizar".
 - Archivos: `src/lib/consent.ts`, `CookieNotice.tsx`, `terminos/page.tsx`, `Analytics.tsx`, `MapEmbed.tsx`, `lib/leads/{core,origin}.ts`, `api/leads/route.ts`, `ContactForm.tsx`, `next.config.ts`, `lib/seo.ts`, `public/img/*`, `public/sw.js` (v4), pruebas de captación.

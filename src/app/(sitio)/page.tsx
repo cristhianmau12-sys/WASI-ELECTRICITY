@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { Hero } from "@/components/home/Hero";
+import { Inmersiva } from "@/components/home/inmersiva/Inmersiva";
 import { Categories } from "@/components/home/Categories";
 import { Featured } from "@/components/home/Featured";
 import { SolarHouse } from "@/components/home/SolarHouse";
@@ -10,7 +10,7 @@ import { services } from "@/data/services";
 export default function Home() {
   return (
     <>
-      <Hero />
+      <Inmersiva />
       <Categories />
       <Featured />
       <SolarHouse />

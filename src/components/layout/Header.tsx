@@ -97,7 +97,7 @@ export function Header() {
           className={cn(
             "py-2.5",
             solid
-              ? "bg-ink/95 shadow-[0_1px_0_rgba(255,255,255,0.07),0_10px_30px_-20px_rgba(0,0,0,0.6)] backdrop-blur-xl backdrop-saturate-150"
+              ? "bg-ink/95 shadow-[0_1px_0_rgba(255,255,255,0.07),0_10px_30px_-20px_rgba(0,0,0,0.6)]"
               : "bg-gradient-to-b from-ink/60 to-transparent",
           )}
         >

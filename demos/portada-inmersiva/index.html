@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WASI: demo de portada inmersiva</title>
+<meta name="claude:search" content="Demo de portada para WASI Electricidad: la esquina del local en 3D pasa del atardecer a la noche y se encienden el rayo, el letrero y las luces. Al bajar se entra a los productos: lámparas gigantes con luz cálida, neutra o fría y una casa amazónica que anochece. Cada lámpara se toca para verla y consultarla por WhatsApp.">
+<meta name="theme-color" content="#0b1220">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#contacto">Saltar la animación</a>
+<header>
+      <a class="logo" href="#portada" aria-label="WASI Electricidad, inicio">
+        <svg viewBox="0 0 64 40" aria-hidden="true"><path fill="#fff" d="M32 2.6 62 17.4H49.2V36.4H14.8V17.4H2ZM10.6 36.4H53.4V38H10.6Z"/><path fill="#EC6631" d="M33.3 10.6H39.6L35.3 18.6 37.9 18.1 34.1 24.6 36.4 24.2 26.6 36.1 30.6 26.3 28.1 26.8 31.2 20.6 28.6 21Z"/></svg>
+        <span><b>WASI</b><small>Electricidad</small></span>
+      </a>
+      <nav><a class="top" href="#productos">Productos</a><a class="top" href="#contacto">Contacto</a></nav>
+    </header>
+<main>
+<section id="portada" aria-label="Portada">
+  <div id="pstage">
+    <canvas id="pgl" aria-hidden="true"></canvas>
+    <div id="pshade" aria-hidden="true"></div>
+    <button id="rayo" aria-pressed="true" aria-label="Encender o apagar el letrero" title="Encender o apagar"></button>
+    <div id="pui">
+      <h1>La energía llega a casa.<span class="vh"> WASI Electricidad, Shushufindi</span></h1>
+      <p>Material eléctrico, iluminación y energía solar en Shushufindi.</p>
+      <div><a class="wa" href="https://wa.me/593985069761?text=Hola%20WASI%20Electricidad%2C%20quisiera%20hacer%20una%20consulta." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#wai"/></svg>WhatsApp</a><a class="sec" href="#productos">Ver productos</a></div>
+    </div>
+    <p id="pnote">Recreación 3D del local</p>
+  </div>
+</section>
+<section id="track" aria-label="Productos">
+  <span id="productos"></span>
+  <div id="stage">
+        <canvas id="gl" aria-hidden="true"></canvas>
+    <div class="shade" aria-hidden="true"></div>
+
+
+    <div id="hero" class="ui">
+      <div class="who" aria-live="polite">
+        <p class="tag">Producto de ejemplo</p>
+        <h2 id="pname">Lámpara de fibra</h2>
+        <p id="pdesc">Tejida, para la mesa o la sala.</p>
+      </div>
+      <a class="wa" data-wa target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#wai"/></svg>Consultar por WhatsApp</a>
+      <div class="pick">
+        <div class="tones" role="group" aria-label="Tono de luz"></div>
+        <div class="arrows"><button id="prev" aria-label="Producto anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span id="count">1 de 3</span><button id="next" aria-label="Producto siguiente"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+      </div>
+      <button id="go" aria-label="Entrar a la casa"><svg viewBox="0 0 24 24"><path d="M12 4v15M6 13l6 6 6-6"/></svg></button>
+    </div>
+
+    <p class="cap" id="cap1">De día, la casa<br>se ilumina sola.</p>
+    <p class="cap" id="cap2">Cuando cae el sol,<br>empieza lo nuestro.</p>
+    <div class="cap end" id="cap3"><p>Toca una lámpara.</p><div class="tones" role="group" aria-label="Tono de luz de toda la casa"></div></div>
+
+    <div id="spots"></div>
+
+    <div id="card" aria-live="polite">
+      <div class="row"><h3 id="cname"></h3><button id="sw" role="switch" aria-checked="true" aria-label="Encender o apagar"><i></i></button></div>
+      <p id="cdesc"></p>
+      <div class="tones" role="group" aria-label="Tono de luz"></div>
+      <a class="wa" data-wa target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#wai"/></svg>Consultar por WhatsApp</a>
+    </div>
+    <p id="note">Ambiente 3D ilustrativo</p>
+  </div>
+</section>
+
+<section id="contacto">
+  <h2>¿Qué parte de tu casa quieres iluminar?</h2>
+  <p class="lead">Cuéntanos el ambiente y te ayudamos a elegir. La cotización no tiene costo.</p>
+  <a class="wa big" href="https://wa.me/593985069761?text=Hola%20WASI%20Electricidad%2C%20quisiera%20ayuda%20para%20iluminar%20un%20ambiente%20de%20mi%20casa." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#wai"/></svg>Escribir por WhatsApp</a>
+  <dl><div><dt>Local</dt><dd>Av. 11 de Julio y Río Aguarico, Shushufindi, Ecuador</dd></div><div><dt>Teléfono</dt><dd>098 506 9761</dd></div></dl>
+  <p class="fine">Demo de portada. La esquina de WASI es una recreación 3D hecha a partir de fotos; el interior es genérico. La casa y las lámparas de la sección de productos son ilustrativas y no muestran un trabajo realizado. Los productos son ejemplos; modelos, tonos y disponibilidad se confirman con WASI.</p>
+</section>
+</main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="wai" viewBox="0 0 24 24"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.4-1.48-.88-.79-1.48-1.77-1.66-2.07-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.7.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35Zm-5.42 7.4h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.88 9.88Zm8.41-18.3A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.89c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.88 11.88 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.9 0-3.18-1.24-6.16-3.48-8.41Z" /></symbol></svg>
+<script src="portada.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
