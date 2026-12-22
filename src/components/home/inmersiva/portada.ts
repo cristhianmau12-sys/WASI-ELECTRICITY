@@ -47,8 +47,8 @@ c+=vec3(1.,.42,.10)*(l.x*.16*exp(-d*22.)*smoothstep(.02,.055,d)+fl*.30*exp(-d*11
 c=tm(c);vec2 e=v-.5;c*=1.-dot(e,e)*.35;c=mix(c,vec3(.043,.07,.125),dk);c+=h(gl_FragCoord.xy)/255.;o=vec4(c*al,al);}`;
 
 /**
- * Portada: la esquina de WASI en 3D. Atardece, se hace de noche y se encienden el rayo, el
- * letrero y el local. `alListo` avisa que ya cargó (o que no hay WebGL). Devuelve la limpieza.
+ * Portada: la esquina de WASI en 3D. Al bajar atardece, se hace de noche y se encienden el rayo, el
+ * letrero y el local; después la cámara entra. `alListo` avisa que ya cargó (o que no hay WebGL). Devuelve la limpieza.
  */
 export function iniciarPortada(raiz: HTMLElement, alListo: () => void) {
   const control = new AbortController(),
@@ -60,7 +60,9 @@ export function iniciarPortada(raiz: HTMLElement, alListo: () => void) {
     btn = $("#inm-rayo");
   const RM = matchMedia("(prefers-reduced-motion:reduce)").matches,
     END = 6.6,
-    ON = 3.3;
+    ON = 3.3,
+    // pantallas de scroll que dura el encendido; el alto de #inm-portada (inmersiva.css) las incluye
+    LUZ = RM ? 0 : 1.1;
   let W = 1,
     H = 1,
     set: "" | "vp" | "vl" = "",
@@ -68,7 +70,9 @@ export function iniciarPortada(raiz: HTMLElement, alListo: () => void) {
     ready = false,
     run = false,
     last = 0,
+    // momento de la escena (0 atardecer, END todo encendido): lo marca el scroll
     T = RM ? END : 0,
+    tT = T,
     on = true,
     q = 0,
     qT = 0,
@@ -156,14 +160,17 @@ export function iniciarPortada(raiz: HTMLElement, alListo: () => void) {
     }
   }
   const near = () => {
-    qT = clamp(-trk.getBoundingClientRect().top / H, 0, 1.4);
+    const p = -trk.getBoundingClientRect().top / H;
+    qT = clamp(p - LUZ, 0, 1.4);
+    if (LUZ) tT = clamp(p / LUZ) * END;
   };
   addEventListener(
     "scroll",
     () => {
-      const a = qT;
+      const a = qT,
+        b = tT;
       near();
-      if (a !== qT) wake();
+      if (a !== qT || b !== tT) wake();
     },
     { passive: true, signal },
   );
@@ -179,17 +186,10 @@ export function iniciarPortada(raiz: HTMLElement, alListo: () => void) {
       { signal },
     );
   btn.onclick = () => {
-    if (T < ON + 0.4) T = ON;
-    else {
-      on = !on;
-      if (on) T = RM ? END : ON;
-    }
+    on = !on;
     btn.setAttribute("aria-pressed", String(on));
     wake();
   };
-  // parpadeo de encendido
-  const flick = (t: number) =>
-    t <= 0 ? 0 : t < 0.07 ? 0.9 : t < 0.15 ? 0.1 : t < 0.22 ? 0.75 : t < 0.34 ? 0.2 : Math.min(1, 0.55 + (t - 0.34) * 2.2);
   function frame(now: number) {
     if (fin) return;
     const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
@@ -207,11 +207,8 @@ export function iniciarPortada(raiz: HTMLElement, alListo: () => void) {
     px = ea(px, pxT, 4);
     py = ea(py, pyT, 4);
     off = ea(off, on ? 0 : 1, on ? 30 : 9);
-    // el tiempo espera a que estén cargadas las capas; si se baja rápido, se adelanta
-    if (T < END) {
-      if (all) T = Math.min(END, T + dt * (q > 0.15 ? 3 : 1));
-      busy = all;
-    }
+    // espera a que estén cargadas todas las capas
+    if (all && !RM) T = ea(T, tT, 9);
     if (q < 1.36) draw();
     const u = 1 - ss(0.08, 0.38, q),
       ui = $("#inm-pui");
@@ -237,12 +234,12 @@ export function iniciarPortada(raiz: HTMLElement, alListo: () => void) {
       D = [port ? 0.3 : 0.44, port ? 0.525 : 0.53];
     const du = ss(0.5, 1.9, T),
       ni = ss(1.9, 3.5, T),
-      // al bajar, el acercamiento al rayo cede: si no, la cámara retrocede mientras se entra al local
-      push = RM ? 0 : ss(1.9, 3.4, T) * (1 - ss(4.0, 6.1, T)) * (1 - ss(0, 0.35, q)),
+      // se acerca apenas mientras se enciende: nunca retrocede
+      push = RM ? 0 : ss(0, END, T),
       k = ss(0, 1.15, q);
-    let z = (port ? 1 : 1.02) + push * (port ? 0.42 : 0.55),
-      x = mix(port ? 0.54 : 0.5, B[0] + (port ? 0.12 : 0.06), push),
-      y = mix(port ? 0.54 : 0.5, B[1] + 0.05, push);
+    let z = (port ? 1 : 1.02) + push * 0.07,
+      x = port ? 0.54 : 0.5,
+      y = port ? 0.54 : 0.5;
     z = mix(z, RM ? 1.3 : 3.4, k * k);
     x = mix(x, D[0], ss(0, 0.6, q));
     y = mix(y, D[1], ss(0, 0.6, q));
@@ -255,9 +252,9 @@ export function iniciarPortada(raiz: HTMLElement, alListo: () => void) {
     x = clamp(x + px * -0.008, w / 2, 1 - w / 2);
     y = clamp(y + py * -0.005, h / 2, 1 - h / 2);
     const live = 1 - off,
-      b = RM ? 1 : flick(T - ON),
-      wv = RM ? 1 : ss(ON + 0.55, ON + 2, T),
-      sh = RM ? 1 : flick(T - ON - 1.35),
+      b = RM ? 1 : ss(ON, ON + 0.5, T),
+      wv = RM ? 1 : ss(ON + 0.4, ON + 2.2, T),
+      sh = RM ? 1 : ss(ON + 1.6, ON + 2.7, T),
       fl = RM ? 0 : Math.exp(-Math.max(0, T - ON - 0.3) * 4.5) * (T > ON + 0.3 ? 1 : 0);
     gl.viewport(0, 0, cv.width, cv.height);
     gl.useProgram(pr);

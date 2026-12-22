@@ -16,6 +16,12 @@ Las entradas anteriores al 2026-12-17 están resumidas en la tabla de PRs de `CL
 
 ---
 
+## 2026-12-22 · Claude · `claude/project-thread-pr1osk` (PR 15) · La esquina se enciende con el scroll
+- Qué cambió: el atardecer, la noche, el rayo, el letrero y el local ya no corren solos al abrir: avanzan (y vuelven) con el scroll durante 1,1 pantallas, y después la cámara entra al local. Se quitó el acercamiento de ida y vuelta al rayo. El texto y los botones quedan visibles durante el encendido.
+- Archivos: src/components/home/inmersiva/portada.ts (LUZ), inmersiva.css (alto de #inm-portada).
+- Por qué: pedido del usuario.
+- Pendientes / riesgos: LUZ y el alto de #inm-portada van juntos. La demo suelta de demos/ sigue con la versión automática. Al abrir, el letrero se ve apagado hasta que se baja.
+
 ## 2026-12-22 · Claude · `claude/project-thread-w5lamh` (base PR 15) · Efectos en las secciones nuevas del inicio
 - Qué cambió: aprobada la propuesta con la condición de no perder los efectos ni verse genérica. Un cable baja por la página y la corriente avanza con el scroll; las categorías se encienden, el foco se arma pieza por pieza y se prende, el sol pasa por los paneles y el letrero de la foto real se enciende antes que el local. Se borraron Categories, Featured, SolarHouse, HowToBuy y ScrollScene, ya sin uso.
 - Archivos: src/components/home/ventas/ (ventas.css, Hilo.tsx y secciones), public/img/wow/foco-*.webp, public/img/local-*.webp, src/data/photos.ts, globals.css, CLAUDE.md.
