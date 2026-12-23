@@ -67,7 +67,7 @@ export function SolarReal() {
             className="mt-7 inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-full bg-wasi-deep px-7 font-semibold text-white hover:bg-wasi-deeper sm:w-auto">
             <WhatsAppIcon className="size-5" /> Cotizar mi sistema sin costo
           </a>
-          <p className="mt-5"><Link href="/energia-solar" className="font-semibold text-casa underline underline-offset-4">Calcular cuántos paneles necesito</Link></p>
+          <p className="mt-5"><Link prefetch={false} href="/energia-solar" className="font-semibold text-casa underline underline-offset-4">Calcular cuántos paneles necesito</Link></p>
         </div>
       </div>
     </section>

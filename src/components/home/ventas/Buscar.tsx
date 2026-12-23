@@ -60,7 +60,7 @@ export function Buscar() {
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:gap-4">
             {categories.map(({ slug, name, photo }, i) => (
               <li key={slug} className={i === 0 ? "casilla col-span-2" : "casilla"} style={{ "--n": i % 4 } as CSSProperties}>
-                <Link href={`/catalogo/${slug}`} className="group relative flex h-36 items-end overflow-hidden rounded-2xl bg-ink sm:h-44 lg:h-52">
+                <Link prefetch={false} href={`/catalogo/${slug}`} className="group relative flex h-36 items-end overflow-hidden rounded-2xl bg-ink sm:h-44 lg:h-52">
                   {photo && <Image fill alt="" src={photoSrc(photo, "800")} sizes={i ? "(min-width:1024px) 220px, 46vw" : "(min-width:1024px) 450px, 92vw"} className="object-cover transition-transform duration-500 group-hover:scale-105" />}
                   <span aria-hidden className="absolute inset-0 bg-linear-to-t from-ink via-ink/45 to-ink/0" />
                   <span aria-hidden className="casilla-sombra absolute inset-0 bg-ink" />
@@ -80,7 +80,7 @@ export function Buscar() {
             </span>
           </a>
         </div>
-        <p className="mt-4 text-sm text-ink/75">Las fotos de las categorías son ejemplos. <Link href="/catalogo" className="font-semibold text-casa underline underline-offset-4">Ver todo el catálogo</Link></p>
+        <p className="mt-4 text-sm text-ink/75">Las fotos de las categorías son ejemplos. <Link prefetch={false} href="/catalogo" className="font-semibold text-casa underline underline-offset-4">Ver todo el catálogo</Link></p>
       </div>
     </section>
   );

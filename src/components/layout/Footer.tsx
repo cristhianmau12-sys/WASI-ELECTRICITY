@@ -67,7 +67,7 @@ export function Footer() {
           <ul className="mt-4 space-y-2.5">
             {nav.map((n) => (
               <li key={n.href}>
-                <Link href={n.href} className={link}>
+                <Link prefetch={false} href={n.href} className={link}>
                   {n.label}
                 </Link>
               </li>
@@ -81,13 +81,13 @@ export function Footer() {
               .filter((c) => c.verified)
               .map((c) => (
                 <li key={c.slug}>
-                  <Link href={`/catalogo/${c.slug}`} className={link}>
+                  <Link prefetch={false} href={`/catalogo/${c.slug}`} className={link}>
                     {c.name}
                   </Link>
                 </li>
               ))}
             <li>
-              <Link href="/catalogo" className={`${link} inline-flex items-center gap-1`}>
+              <Link prefetch={false} href="/catalogo" className={`${link} inline-flex items-center gap-1`}>
                 Ver todo el catálogo <ArrowUpRight className="size-3.5" />
               </Link>
             </li>
@@ -131,14 +131,14 @@ export function Footer() {
             © {business.name}. {business.address.city}, {business.address.country}.
           </p>
           <p className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            <Link href="/privacidad" className="inline-flex min-h-8 items-center underline-offset-4 hover:text-white hover:underline">
+            <Link prefetch={false} href="/privacidad" className="inline-flex min-h-8 items-center underline-offset-4 hover:text-white hover:underline">
               Aviso de privacidad
             </Link>
-            <Link href="/terminos" className="inline-flex min-h-8 items-center underline-offset-4 hover:text-white hover:underline">
+            <Link prefetch={false} href="/terminos" className="inline-flex min-h-8 items-center underline-offset-4 hover:text-white hover:underline">
               Términos y condiciones
             </Link>
             <CookiePreferencesButton className="inline-flex min-h-8 items-center underline-offset-4 hover:text-white hover:underline" />
-            <Link href="/pedido" className="inline-flex min-h-8 items-center underline-offset-4 hover:text-white hover:underline">
+            <Link prefetch={false} href="/pedido" className="inline-flex min-h-8 items-center underline-offset-4 hover:text-white hover:underline">
               Sigue tu pedido
             </Link>
             <a href="/panel/ingresar" data-acceso-dueno="" rel="nofollow" className="inline-flex min-h-8 items-center underline-offset-4 hover:text-white hover:underline">
