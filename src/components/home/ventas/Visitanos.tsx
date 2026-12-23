@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { MapPin } from "lucide-react";
 import { business, mapsLink } from "@/data/business";
 import { archivo, photos, photoSrc } from "@/data/photos";
@@ -36,11 +37,10 @@ export function Visitanos() {
           </div>
         </div>
         <div className="local-capas mx-auto aspect-[4/3] max-w-[1720px] sm:aspect-[1372/766] lg:-mt-6">
-          {/* eslint-disable @next/next/no-img-element -- tres capas con el mismo encuadre */}
-          <img src={archivo("local-apagado.webp")} alt="" loading="lazy" />
-          <img src={archivo("local-letrero.webp")} alt="" loading="lazy" className="local-letrero" />
-          <img src={photoSrc("real-local-noche")} alt={photos["real-local-noche"].alt} loading="lazy" className="local-prendido" />
-          {/* eslint-enable @next/next/no-img-element */}
+          {/* En móvil el recorte 4:3 necesita más píxeles horizontales que el contenedor. */}
+          <Image fill sizes="(max-width:639px) 135vw, (max-width:1720px) 100vw, 1720px" style={{ objectFit: "cover", objectPosition: "30% 50%" }} src={archivo("local-apagado.webp")} alt="" loading="lazy" />
+          <Image fill sizes="(max-width:639px) 135vw, (max-width:1720px) 100vw, 1720px" style={{ objectFit: "cover", objectPosition: "30% 50%" }} src={archivo("local-letrero.webp")} alt="" loading="lazy" className="local-letrero" />
+          <Image fill sizes="(max-width:639px) 135vw, (max-width:1720px) 100vw, 1720px" style={{ objectFit: "cover", objectPosition: "30% 50%" }} src={photoSrc("real-local-noche")} alt={photos["real-local-noche"].alt} loading="lazy" className="local-prendido" />
         </div>
       </section>
     </>

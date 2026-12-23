@@ -102,7 +102,7 @@ export function Header() {
           )}
         >
           <div className="mx-auto flex max-w-7xl items-center justify-between gap-1 px-3 sm:gap-4 sm:px-8">
-            <Link href="/" className="shrink-0 rounded-md max-[360px]:origin-left max-[360px]:scale-90 max-[360px]:-mr-4">
+            <Link href="/" prefetch={false} className="shrink-0 rounded-md max-[360px]:origin-left max-[360px]:scale-90 max-[360px]:-mr-4">
               <Logo tone="light" />
               <span className="sr-only">, ir al inicio</span>
             </Link>
@@ -221,6 +221,7 @@ export function Header() {
                 >
                   <Link
                     href={n.href}
+                    prefetch={menu ? null : false}
                     tabIndex={menu ? 0 : -1}
                     aria-current={active ? "page" : undefined}
                     className={cn(

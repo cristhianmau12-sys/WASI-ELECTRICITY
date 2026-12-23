@@ -82,7 +82,7 @@ export function CambiaTuFoco() {
               {listo ? <Check className="size-4" /> : <Plus className="size-4" />}{listo ? "Ver mi lista" : "A mi lista"}
             </button>
           </div>
-          <p className="mt-6 text-sm text-white/80">Equivalencia orientativa, foto de ejemplo. ¿Es para criar pollos? Ahí conviene el <Link href="/producto/foco-pollo-pollero-100w" className="font-semibold text-white underline underline-offset-4">foco de 100 W que da calor</Link>.</p>
+          <p className="mt-6 text-sm text-white/80">Equivalencia orientativa, foto de ejemplo. ¿Es para criar pollos? Ahí conviene el <Link prefetch={false} href="/producto/foco-pollo-pollero-100w" className="font-semibold text-white underline underline-offset-4">foco de 100 W que da calor</Link>.</p>
         </div>
       </div>
       </div>

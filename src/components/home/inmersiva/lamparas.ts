@@ -1,5 +1,5 @@
 import { consulta, lamparas as P, tonos as T } from "./productos";
-import { bajar, calidad, clamp, compilar, densidad, escena, medir, mix, ss, turno, type Color, type Punto } from "./util";
+import { liberarCapas, montarEscena, bajar, calidad, clamp, compilar, densidad, escena, medir, mix, ss, turno, type Color, type Punto } from "./util";
 
 type Rect = [number, number, number, number];
 type Valor = number | number[] | WebGLTexture | null | undefined;
@@ -48,6 +48,12 @@ const K = { in: 1, duskA: 1.35, duskB: 1.95, night: 2.45, on: [2.6, 3.15, 3.7], 
  * su lugar dentro de la casa, de día a noche. Cada luz es una capa y se suma en tiempo real.
  */
 export function iniciarLamparas(raiz: HTMLElement) {
+  return montarEscena(raiz.querySelector<HTMLCanvasElement>("#inm-gl")!, () =>
+    montar(raiz),
+  );
+}
+
+function montar(raiz: HTMLElement) {
   const control = new AbortController(),
     { signal } = control;
   const $ = <E extends HTMLElement = HTMLElement>(s: string) => raiz.querySelector<E>(s)!;
@@ -114,6 +120,7 @@ export function iniciarLamparas(raiz: HTMLElement) {
     vel += RM ? 0 : d * 0.5;
     stage.classList.add("swap");
     setTimeout(() => {
+      if (fin) return;
       $("#inm-pname").textContent = P[cur].nombre;
       $("#inm-pdesc").textContent = P[cur].detalle;
       stage.classList.remove("swap");
@@ -217,6 +224,7 @@ export function iniciarLamparas(raiz: HTMLElement) {
     fw = 0,
     fh = 0;
   const tex: Record<string, WebGLTexture> = {};
+  let vertices: WebGLBuffer | null = null;
   async function build() {
     const nombres = Object.keys(FS);
     const programas = await compilar(
@@ -227,6 +235,7 @@ export function iniciarLamparas(raiz: HTMLElement) {
 precision highp float;in vec2 v;out vec4 o;${TM}
 ${FS[n]}`,
       ]),
+      signal,
     );
     if (fin) return;
     for (const [i, n] of nombres.entries()) {
@@ -238,7 +247,8 @@ ${FS[n]}`,
       }
       G[n] = { g, u };
     }
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    vertices = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, vertices);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
@@ -277,26 +287,42 @@ ${FS[n]}`,
     }
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
+  let destino = "";
   async function load(n: string) {
     if (tex[n]) return;
     const b = await bajar(n);
-    await turno();
-    if (fin) return;
-    tex[n] ??= mk(b);
+    try {
+      await turno();
+      if (fin || (/^v?[pl]-/.test(n) && !n.startsWith(destino + "-"))) return;
+      tex[n] ??= mk(b);
+    } finally {
+      b.close();
+    }
     // fuera de la vista no se dibuja por cada imagen: competiría con la portada
     if (inView || n.endsWith("-own")) wake();
   }
   async function pick() {
     const n = W / H < 0.86 ? "p" : "l";
-    if (n === set) return;
+    if (n === destino) return;
+    if (destino && destino !== set) liberarCapas(gl, tex, destino + "-");
+    destino = n;
+    // En un giro, dibujar con las capas anteriores hasta completar las nuevas.
+    if (set && set !== n) {
+      await Promise.all(["sky", "day", "dusk", "l1", "l2", "l3", "z"].map((k) => load(n + "-" + k)));
+      if (fin || destino !== n) return;
+      liberarCapas(gl, tex, set + "-");
+    }
     set = n;
     await Promise.all([load(n + "-sky"), load(n + "-l1"), load("c1-key"), load("c1-own")]);
+    if (fin || destino !== n) return;
     if (!ready) {
       ready = true;
       raiz.classList.add("ready");
     }
     await load(n + "-day");
+    if (fin || destino !== n) return;
     await Promise.all(["dusk", "l2", "l3", "z"].map((k) => load(`${n}-${k}`)));
+    if (fin || destino !== n) return;
     await Promise.all(["c2-key", "c2-own", "c3-key", "c3-own"].map(load));
   }
   // nombre del producto como textura, para que la lámpara la ilumine
@@ -306,7 +332,7 @@ ${FS[n]}`,
   function lienzo() {
     const d = dpr * calidad.escala,
       w = Math.round(W * d);
-    if (cv.width === w) return;
+    if (cv.width === w && cv.height === Math.round(H * d)) return;
     cv.width = w;
     cv.height = Math.round(H * d);
   }
@@ -352,6 +378,7 @@ ${FS[n]}`,
     cv.width = 0;
     lienzo();
     drawWord();
+    near();
     pick().catch(fail);
     wake();
   }
@@ -705,6 +732,7 @@ ${FS[n]}`,
   const cord = (cc: Valores, c: Corte) => use("cutup", cc, [c.x, c.y - c.h / 2 - c.extra / 2 + 0.5, c.w, c.extra + 1], c.rot);
 
   function fail(e: unknown) {
+    if (fin) return;
     console.warn("Sin WebGL:", e);
     raiz.classList.add("nogl");
   }
@@ -718,36 +746,27 @@ ${FS[n]}`,
       if (fin) return;
       sync();
       size();
-      near();
       s = sT;
       observador.observe(stage);
     } catch (e) {
       fail(e);
     }
   }
-  cv.addEventListener(
-    "webglcontextlost",
-    (e) => {
-      e.preventDefault();
-      raiz.classList.remove("ready");
-      ready = false;
-    },
-    { signal },
-  );
-  cv.addEventListener(
-    "webglcontextrestored",
-    () => {
-      for (const k in tex) delete tex[k];
-      set = "";
-      W = 0;
-      void start();
-    },
-    { signal },
-  );
   void start();
+
   return () => {
     fin = true;
     control.abort();
     observador.disconnect();
+    for (const id of ["#inm-next", "#inm-prev", "#inm-sw", "#inm-go"]) $(id).onclick = null;
+    stage.classList.remove("swap");
+    raiz.classList.remove("ready", "nogl");
+    if (!gl) return;
+    gl.useProgram(null);
+    liberarCapas(gl, tex);
+    gl.deleteBuffer(vertices);
+    gl.deleteFramebuffer(fbo);
+    gl.deleteTexture(ftx);
+    gl.deleteTexture(ftx2);
   };
 }

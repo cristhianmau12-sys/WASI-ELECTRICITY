@@ -20,34 +20,25 @@ export function Inmersiva() {
   useEffect(() => {
     const el = raiz.current!;
     let vivo = true;
-    let espera = 0;
     const limpiar: (() => void)[] = [];
 
-    // Las lámparas pesan más que la portada: se cargan al empezar a bajar o cuando el equipo está libre.
+    // El encendido ocupa 1,1 pantallas. Preparar las lámparas en cuanto empiece el recorrido.
     let pedidas = false;
     const cargarLamparas = () => {
       if (pedidas) return;
       pedidas = true;
-      window.clearTimeout(espera);
       window.removeEventListener("scroll", cargarLamparas);
       void import("./lamparas").then(({ iniciarLamparas }) => {
         if (vivo) limpiar.push(iniciarLamparas(el));
       });
     };
+    if (window.scrollY > 0) cargarLamparas();
+    else window.addEventListener("scroll", cargarLamparas, { passive: true });
     void import("./portada").then(({ iniciarPortada }) => {
-      if (!vivo) return;
-      limpiar.push(
-        iniciarPortada(el, () => {
-          if (!vivo || pedidas) return;
-          if (window.scrollY > 0) return cargarLamparas();
-          window.addEventListener("scroll", cargarLamparas, { passive: true });
-          espera = window.setTimeout(cargarLamparas, 1200);
-        }),
-      );
+      if (vivo) limpiar.push(iniciarPortada(el, cargarLamparas));
     });
     return () => {
       vivo = false;
-      window.clearTimeout(espera);
       window.removeEventListener("scroll", cargarLamparas);
       limpiar.forEach((f) => f());
     };
@@ -66,7 +57,7 @@ export function Inmersiva() {
             {/* eslint-disable-next-line @next/next/no-img-element -- <picture> con encuadre vertical y horizontal */}
             <img id="inm-poster" src={imagen("portada-tarde-l")} alt="Recreación 3D de la esquina de WASI Electricidad en Shushufindi" fetchPriority="high" />
           </picture>
-          <canvas id="inm-pgl" aria-hidden="true" />
+          <div id="inm-pgl" aria-hidden="true" />
           <div id="inm-pshade" aria-hidden="true" />
           <button type="button" id="inm-rayo" aria-pressed="true" aria-label="Encender o apagar el letrero" />
           <div id="inm-pui">
@@ -76,7 +67,7 @@ export function Inmersiva() {
               <a className="wa" href={waLink("Hola WASI Electricidad, quisiera una cotización.")} target="_blank" rel="noopener noreferrer">
                 <WhatsAppIcon /> <span>Cotizar<span className="max-sm:sr-only"> por WhatsApp</span></span>
               </a>
-              <Link className="sec" href="/catalogo">
+              <Link className="sec" href="/catalogo" prefetch={false}>
                 Ver catálogo
               </Link>
             </div>

@@ -31,6 +31,7 @@
     position: relative;
   }
   #inm-stage {
+    container-type: inline-size;
     position: sticky;
     top: 0;
     height: 100vh;
@@ -388,8 +389,8 @@
       padding: 24px;
     }
     #inm-card.left {
-      right: auto;
-      left: var(--g);
+      /* Cambiar de lado sin alterar el layout ni la transición vertical. */
+      translate: calc(100% + 2 * var(--g) - 100cqw) 0;
     }
   }
   @media (max-height: 560px) and (min-width: 700px) {

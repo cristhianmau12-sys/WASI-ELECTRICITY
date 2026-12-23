@@ -81,6 +81,7 @@ export function QuoteDrawer() {
             </p>
             <Link
               href="/catalogo"
+              prefetch={open ? null : false}
               onClick={() => setOpen(false)}
               className="rounded-full bg-ink px-6 py-3 font-semibold text-white hover:bg-wasi-deep"
             >

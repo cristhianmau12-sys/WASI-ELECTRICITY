@@ -16,11 +16,46 @@ Las entradas anteriores al 2026-12-17 están resumidas en la tabla de PRs de `CL
 
 ---
 
+## 2026-12-22 · Codex · codex/velocidad-wasi (PR 17)
+- Actualicé docs/rendimiento/RESULTADOS.md y añadí scripts/medir-lighthouse.mjs para repetir tres pasadas y señalar la meta incumplida. 1 471 004 B, con medianas TBT de 628 y 494 ms. El nuevo script terminó con código 1 como se esperaba al superar 200 ms. Pendiente perfilar el documento y la hidratación en el equipo físico.
+
+## 2026-12-22 · Codex · codex/velocidad-wasi (PR 17)
+- En home/inmersiva moví el dibujo de portada.ts a motorPortada.ts y portada.worker.ts con respaldo local, y adapté Inmersiva.tsx, CLAUDE.md y scripts/{worker,webgl}.py. TBT móvil de 1890 ms a 628 ms en la primera terna final, aún fuera de objetivo. Pasaron 66 tests, build, recorrido a ambos anchos, tres vueltas con worker, respaldo, diez vueltas locales y restauración. Pendiente la fluidez con GPU.
+
+## 2026-12-22 · Codex · codex/velocidad-wasi (PR 17)
+- Desactivé precargas de rutas en Footer.tsx y en ventas/{Buscar,CambiaTuFoco,SolarReal}.tsx. Se conserva la navegación al pulsar y las sugerencias del buscador. scripts/peso.py suma también los recursos del worker. En la prueba de integración pasamos de 95 a 60 recursos del documento, 1 598 588 a 1 470 946 bytes incluyendo el worker. La primera visita a un enlace sin precargar puede requerir red.
+
+## 2026-12-22 · Codex · codex/velocidad-wasi (PR 17)
+- Añadí 15 capas AVIF en public/img/inmersiva, selección con respaldo WebP y VERSION 2 en inmersiva/util.ts, y tests/capas.test.mjs. Recorrido móvil de 2 232 211 a 1 590 365 B en Resource Timing. Conservé los recortes alfa, máscaras y profundidad originales. Revisé 390 y 1366 px. El formato tiene pérdida y el ahorro depende del soporte AVIF.
+
+## 2026-12-22 · Codex · codex/velocidad-wasi (PR 17)
+- Header.tsx, Inmersiva.tsx y QuoteDrawer.tsx evitan precargas de inicio y catálogo innecesarias. RegisterSW.tsx registra tras load cuando no hay controlador. scripts/navegacion.py pasó 4 casos en WebKit. Catálogo sin conexión comprobado. docs/rendimiento/RESULTADOS.md recoge el nuevo encendido y los resultados. TBT de 10109 a 1890 ms y peso inicial de 1710976 a 673166 B. Pendientes TBT, peso completo, GPU física y vigilar errores intermitentes de WebKit.
+
+## 2026-12-22 · Codex · codex/velocidad-wasi (PR 17)
+- En inmersiva/{util,portada,lamparas}.ts cerré bitmaps, liberé recursos al desmontar, reconstruí las dos escenas al restaurar WebGL y mantuve las capas anteriores hasta completar el giro. scripts/webgl.py cuenta llamadas. Antes quedaban 22 texturas sin liberar en la primera salida. Ahora saldo cero en diez salidas, y 23 texturas activas antes y después de girar. Falta contraste en GPU física.
+
+## 2026-12-22 · Codex · codex/velocidad-wasi (PR 17)
+- SolarReal.tsx ajusta sizes a las columnas y Visitanos.tsx sirve las tres capas con Next Image. En 390 px DPR 2, campo bajó de 238964 a 71230 bytes y el local de 186278 a 103518. Comparé capturas en 390 y 1366. Se conserva WebP por el coste de codificar AVIF bajo demanda.
+
+## 2026-12-22 · Codex · codex/velocidad-wasi (PR 17)
+- Header.tsx activa la precarga de los enlaces del menú móvil solo cuando se abre. WebKit con almacenamiento bloqueado, cuatro cargas separadas 500 ms y SW activo pasó de ocho errores RSC a cero en la primera repetición. Verificar también navegación con enlaces.
+
+## 2026-12-22 · Codex · codex/velocidad-wasi (PR 17)
+- En Inmersiva.tsx y portada.ts quité la espera fija de 1200 ms y los dibujos por capa. Las lámparas se preparan al primer scroll o al restaurar la posición. scripts/recorrido.py comprueba que el rayo aparece al bajar y se oculta al volver. TBT exploratorio de 10109 a 2531 ms con SwiftShader. Pendiente validar en GPU.
+
+## 2026-12-22 · Codex · codex/velocidad-wasi (PR 17)
+- Integré 074c92c en portada.ts e inmersiva.css. Conservé las dos historias de BITACORA.md y la corrección de la ficha. Repetir pruebas con el nuevo tramo de 1,1 pantallas.
+
 ## 2026-12-22 · Claude · `claude/project-thread-pr1osk` (PR 15) · La esquina se enciende con el scroll
 - Qué cambió: el atardecer, la noche, el rayo, el letrero y el local ya no corren solos al abrir: avanzan (y vuelven) con el scroll durante 1,1 pantallas, y después la cámara entra al local. Se quitó el acercamiento de ida y vuelta al rayo. El texto y los botones quedan visibles durante el encendido.
 - Archivos: src/components/home/inmersiva/portada.ts (LUZ), inmersiva.css (alto de #inm-portada).
 - Por qué: pedido del usuario.
 - Pendientes / riesgos: LUZ y el alto de #inm-portada van juntos. La demo suelta de demos/ sigue con la versión automática. Al abrir, el letrero se ve apagado hasta que se baja.
+
+## 2026-12-22 · Codex · codex/velocidad-wasi
+- Cambié las anclas laterales de la ficha por translate en src/components/home/inmersiva/inmersiva.css. En notebook los dos saltos de la ficha desaparecieron en el recorrido medido. Suma total de 0,46285 a 0,00065.
+- Añadí scripts/recorrido.py para comprobar desplazamientos y visibilidad de la esquina, y docs/rendimiento/RESULTADOS.md con método y límites.
+- Pendientes de validación en hardware real: GPU, bloqueo, memoria y transiciones rápidas. Sin despliegue.
 
 ## 2026-12-22 · Claude · `claude/project-thread-w5lamh` (base PR 15) · Efectos en las secciones nuevas del inicio
 - Qué cambió: aprobada la propuesta con la condición de no perder los efectos ni verse genérica. Un cable baja por la página y la corriente avanza con el scroll; las categorías se encienden, el foco se arma pieza por pieza y se prende, el sol pasa por los paneles y el letrero de la foto real se enciende antes que el local. Se borraron Categories, Featured, SolarHouse, HowToBuy y ScrollScene, ya sin uso.
