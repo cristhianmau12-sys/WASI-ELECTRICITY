@@ -1,3 +1,37 @@
+# PR 17 · Peso del recorrido y bloqueo del inicio
+
+22 de diciembre de 2026. Comparación con fbafab5, con encendido por scroll de 074c92c ya integrado. Las mediciones de otras versiones se conservan al final.
+
+| Indicador | Antes | Después | Meta |
+|---|---:|---:|---:|
+| Recursos del recorrido móvil | 2 232 211 B | 1 471 004 B | <1 600 000 B |
+| Recursos iniciales | 673 166 B | 479 371 B | −25 % |
+| Imágenes y capas en todo el recorrido | 1 627 564 B | 985 501 B | |
+| TBT móvil, mediana | 1890 ms | 628 y 494 ms | <200 ms |
+| LCP móvil, mediana | 1069 ms | 1071 y 1076 ms | <2000 ms |
+| Accesibilidad | 100 | 100 | 100 |
+
+**El peso cumple en el escenario medido. El bloqueo sigue fuera de objetivo.** Las medianas anteriores provienen del informe de fbafab5. El control de una pasada al inicio de esta sesión dio 2539 ms de TBT. Lighthouse 13.9.1 móvil local con Chromium headless, simulación predeterminada de CPU ×4, sin GPU física. En tres corridas consecutivas con la última compilación, TBT de 628, 860 y 533 ms, LCP de 1147, 1067 y 1071 ms y CLS de carga menor de 0,001. Los índices de velocidad del equipo variaron entre 927 y 1579 en esas corridas. Las tareas largas restantes se atribuyen principalmente al documento y a los paquetes de Next y React. La segunda serie, con scripts/medir-lighthouse.mjs, dio 470, 494 y 534 ms de TBT y 1077, 1076 y 1071 ms de LCP. El script terminó con código 1 porque se superó el umbral. No se puede deducir la fluidez con GPU a partir de estas pruebas.
+
+## Qué cambió
+
+- Se añadieron variantes AVIF de 15 capas. Se conservaron las dimensiones, los recortes transparentes, las máscaras y la profundidad originales. El navegador puede volver a WebP al fallar la decodificación. El presupuesto no está garantizado en ese caso ni para otros anchos. La compresión tiene pérdida. Se compararon los píxeles RGB de cada capa completa con su original y se revisaron capturas a 390 y 1366 px. Los AVIF se prepararon fuera del servidor con avifenc 1.2.1, velocidad 4, calidad 48, 4:2:0 y alfa sin pérdida desde una conversión intermedia a PNG.
+- En la medición intermedia, AVIF redujo el recorrido a 1 590 365 B. El worker elevó el peso a 1 598 588 B. Los enlaces secundarios de ventas y pie ahora cargan su destino al navegar. Se redujo el número de recursos descargados en la ventana principal de 95 a 60. El primer clic a otra página puede requerir una petición adicional.
+- La esquina usa el mismo código de WebGL2 para OffscreenCanvas en un worker y para el respaldo en la página. La interfaz controla el desplazamiento y el botón. Se mantienen los shaders, la secuencia reversible de 1,1 pantallas y los efectos de ventas en CSS. Se descartó la prueba de separar las secciones con Suspense porque no aportó una mejora estable.
+- En dos controles diagnósticos sin el módulo de portada, el TBT aún dio 587 y 409 ms. No cuentan como resultados de la web completa. No se ocultó la escena ni se retrasó la carga hasta que el usuario interactuara.
+
+## Pruebas y reproducción
+
+Con npm ci, npm test, npm run build y npm start. Los scripts de navegador usan Playwright Python solo en desarrollo, WASI_URL para el origen y CHROME_PATH para Chromium. La ejecución local aquí fue con Next 16.5.1 sobre 127.0.0.1 y Chromium sin aceleración física.
+
+1. python scripts/peso.py recorre 390 × 844, DPR 2, contexto nuevo y service worker bloqueado. Suma encodedBodySize de Resource Timing del documento y sus workers, sin HTML ni cabeceras, como en el presupuesto original. Lee al inicio tras 8 s y reposo de red. Avanza 720 px cada 180 ms y espera 5 s y reposo de red al final. Incluye las 21 imágenes de la escena. DETALLE=1 lista las solicitudes.
+2. python scripts/recorrido.py comprueba el rayo, el regreso a la portada, los dos lados de la ficha y el desplazamiento acumulado. python scripts/worker.py verifica la terminación del worker en tres idas al catálogo y fuerza el paso al respaldo local. python scripts/webgl.py fuerza el modo local para verificar diez salidas y la recuperación de los dos contextos.
+3. node scripts/medir-lighthouse.mjs RUTA_AL_CLI ejecuta tres pasadas con la ruta a lighthouse/cli/index.js de Lighthouse 13.9.1. Guarda los JSON en una carpeta temporal y devuelve código 1 si la mediana de TBT sigue en 200 ms o más. La configuración por defecto del script permite usar la GPU de la notebook.
+
+Pasaron npm test (66 casos), npm run build, scripts/peso.py, scripts/recorrido.py, scripts/worker.py y scripts/webgl.py. La suma de desplazamientos del recorrido fue 0,00065 a 1366 y 0,00007 a 390. En modo local, saldo cero de recursos instrumentados al salir diez veces y restauración de ambos contextos. Las capturas incluyen nueve puntos de scroll y la vista inicial por ancho y versión. No miden continuidad entre cuadros. Una máquina con aceleración gráfica sigue siendo necesaria para evaluar la fluidez real.
+
+## Historial de las etapas anteriores
+
 # WASI · rendimiento con encendido por scroll · PR 17
 
 22 de diciembre de 2026. La referencia es 7597f31, que integra 074c92c y la corrección de la ficha. El atardecer, la noche, el rayo y la iluminación del local avanzan y retroceden durante 1,1 pantallas. No se cambió la curva de encendido ni se recortaron efectos. Las cifras de la portada automática están al final como histórico.

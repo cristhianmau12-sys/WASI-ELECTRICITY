@@ -17,6 +17,9 @@ Las entradas anteriores al 2026-12-17 están resumidas en la tabla de PRs de `CL
 ---
 
 ## 2026-12-22 · Codex · codex/velocidad-wasi (PR 17)
+- Actualicé docs/rendimiento/RESULTADOS.md y añadí scripts/medir-lighthouse.mjs para repetir tres pasadas y señalar la meta incumplida. 1 471 004 B, con medianas TBT de 628 y 494 ms. El nuevo script terminó con código 1 como se esperaba al superar 200 ms. Pendiente perfilar el documento y la hidratación en el equipo físico.
+
+## 2026-12-22 · Codex · codex/velocidad-wasi (PR 17)
 - En home/inmersiva moví el dibujo de portada.ts a motorPortada.ts y portada.worker.ts con respaldo local, y adapté Inmersiva.tsx, CLAUDE.md y scripts/{worker,webgl}.py. TBT móvil de 1890 ms a 628 ms en la primera terna final, aún fuera de objetivo. Pasaron 66 tests, build, recorrido a ambos anchos, tres vueltas con worker, respaldo, diez vueltas locales y restauración. Pendiente la fluidez con GPU.
 
 ## 2026-12-22 · Codex · codex/velocidad-wasi (PR 17)
