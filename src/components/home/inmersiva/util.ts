@@ -16,7 +16,7 @@ type Escena = { size: Punto; scale: Record<string, number>; a: Record<string, Pu
 type Recorte = { key: number; own: number };
 
 /** Subir al reemplazar imágenes: el service worker guarda /img/ y serviría las anteriores. */
-const VERSION = 1;
+const VERSION = 2;
 const base = process.env.NEXT_PUBLIC_REL_ASSETS === "1" ? "" : "/";
 export const imagen = (nombre: string) => `${base}img/inmersiva/${nombre}.webp?v=${VERSION}`;
 
@@ -28,10 +28,24 @@ export const ss = (a: number, b: number, x: number) => {
   return t * t * (3 - 2 * t);
 };
 
-export async function bajar(nombre: string) {
-  const r = await fetch(imagen(nombre));
-  if (!r.ok) throw new Error(nombre);
+async function decodificar(url: string) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(url);
   return createImageBitmap(await r.blob(), { premultiplyAlpha: "none", colorSpaceConversion: "none" });
+}
+
+// Mantener los originales para profundidad, máscaras y recortes con transparencia.
+let admiteAvif = true;
+export async function bajar(nombre: string) {
+  const url = imagen(nombre);
+  if (admiteAvif && /^(vp-(gold|dusk|night|bolt|let|shop)|p-(sky|day|dusk|l[123])|c[123]-own)$/.test(nombre)) {
+    try {
+      return await decodificar(url.replace(".webp?", ".avif?"));
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "InvalidStateError") admiteAvif = false;
+    }
+  }
+  return decodificar(url);
 }
 
 /** Cede un cuadro entre subidas a la GPU: varias juntas trabarían el scroll. */

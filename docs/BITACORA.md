@@ -17,6 +17,9 @@ Las entradas anteriores al 2026-12-17 están resumidas en la tabla de PRs de `CL
 ---
 
 ## 2026-12-22 · Codex · codex/velocidad-wasi (PR 17)
+- Añadí 15 capas AVIF en public/img/inmersiva, selección con respaldo WebP y VERSION 2 en inmersiva/util.ts, y tests/capas.test.mjs. Recorrido móvil de 2 232 211 a 1 590 365 B en Resource Timing. Conservé los recortes alfa, máscaras y profundidad originales. Revisé 390 y 1366 px. El formato tiene pérdida y el ahorro depende del soporte AVIF.
+
+## 2026-12-22 · Codex · codex/velocidad-wasi (PR 17)
 - Header.tsx, Inmersiva.tsx y QuoteDrawer.tsx evitan precargas de inicio y catálogo innecesarias. RegisterSW.tsx registra tras load cuando no hay controlador. scripts/navegacion.py pasó 4 casos en WebKit. Catálogo sin conexión comprobado. docs/rendimiento/RESULTADOS.md recoge el nuevo encendido y los resultados. TBT de 10109 a 1890 ms y peso inicial de 1710976 a 673166 B. Pendientes TBT, peso completo, GPU física y vigilar errores intermitentes de WebKit.
 
 ## 2026-12-22 · Codex · codex/velocidad-wasi (PR 17)
