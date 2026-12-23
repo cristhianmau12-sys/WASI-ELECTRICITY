@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 with sync_playwright() as pw:
     b = pw.chromium.launch(executable_path=os.getenv("CHROME_PATH"), args=["--enable-unsafe-swiftshader"])
     p = b.new_page(viewport={"width": 390, "height": 844}, service_workers="block")
-    p.add_init_script("""window.recursos = {};
+    p.add_init_script("""delete HTMLCanvasElement.prototype.transferControlToOffscreen; window.recursos = {};
     const proto = WebGL2RenderingContext.prototype;
     for (const type of ['Texture','Program','Shader','Framebuffer','Buffer']) {
         recursos[type] = 0;
@@ -38,7 +38,7 @@ with sync_playwright() as pw:
     p.wait_for_selector(".inm.pready")
     p.evaluate("scrollTo(0, scrollY === 150 ? 100 : 150)")
     p.wait_for_selector(".inm.ready")
-    for sel, cls in [("#inm-pgl", "pready"), ("#inm-gl", "ready")]:
+    for sel, cls in [("#inm-pgl canvas", "pready"), ("#inm-gl", "ready")]:
         p.locator(sel).evaluate("""cv => {
             window.ext = cv.getContext("webgl2").getExtension("WEBGL_lose_context");
             ext.loseContext();

@@ -57,7 +57,7 @@ export function Inmersiva() {
             {/* eslint-disable-next-line @next/next/no-img-element -- <picture> con encuadre vertical y horizontal */}
             <img id="inm-poster" src={imagen("portada-tarde-l")} alt="Recreación 3D de la esquina de WASI Electricidad en Shushufindi" fetchPriority="high" />
           </picture>
-          <canvas id="inm-pgl" aria-hidden="true" />
+          <div id="inm-pgl" aria-hidden="true" />
           <div id="inm-pshade" aria-hidden="true" />
           <button type="button" id="inm-rayo" aria-pressed="true" aria-label="Encender o apagar el letrero" />
           <div id="inm-pui">

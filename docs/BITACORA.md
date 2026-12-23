@@ -17,6 +17,9 @@ Las entradas anteriores al 2026-12-17 están resumidas en la tabla de PRs de `CL
 ---
 
 ## 2026-12-22 · Codex · codex/velocidad-wasi (PR 17)
+- En home/inmersiva moví el dibujo de portada.ts a motorPortada.ts y portada.worker.ts con respaldo local, y adapté Inmersiva.tsx, CLAUDE.md y scripts/{worker,webgl}.py. TBT móvil de 1890 ms a 628 ms en la primera terna final, aún fuera de objetivo. Pasaron 66 tests, build, recorrido a ambos anchos, tres vueltas con worker, respaldo, diez vueltas locales y restauración. Pendiente la fluidez con GPU.
+
+## 2026-12-22 · Codex · codex/velocidad-wasi (PR 17)
 - Desactivé precargas de rutas en Footer.tsx y en ventas/{Buscar,CambiaTuFoco,SolarReal}.tsx. Se conserva la navegación al pulsar y las sugerencias del buscador. scripts/peso.py suma también los recursos del worker. En la prueba de integración pasamos de 95 a 60 recursos del documento, 1 598 588 a 1 470 946 bytes incluyendo el worker. La primera visita a un enlace sin precargar puede requerir red.
 
 ## 2026-12-22 · Codex · codex/velocidad-wasi (PR 17)
